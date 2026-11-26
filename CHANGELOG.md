@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed a line with only a pipe, such as `|`, being added to a table as an empty row; now it ends the table, as in GFM (#1197)
+
 ## [2.10.11] - 2026-12-01
 
 ### Changed
