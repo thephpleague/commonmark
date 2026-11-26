@@ -15,6 +15,7 @@ namespace League\CommonMark\Tests\Unit\Parser;
 
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Exception\UnexpectedEncodingException;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\CloseBracketParser;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\OpenBracketParser;
@@ -145,6 +146,24 @@ final class InlineParserEngineTest extends TestCase
         foreach (["\xff", "caf\xc3", "*em*\xff"] as $contents) {
             yield [$contents, false];
             yield [$contents, true];
+        }
+    }
+
+    public function testBuiltInParsersFlagUnmatchedTextDelimiters(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $engine = new InlineParserEngine($environment, new ReferenceMap());
+
+        foreach (['*literal', '[literal', '![literal'] as $markdown) {
+            $paragraph = new Paragraph();
+            $engine->parse($markdown, $paragraph);
+
+            $text = $paragraph->firstChild();
+            $this->assertInstanceOf(Text::class, $text);
+            $this->assertSame($markdown, $text->getLiteral());
+            $this->assertTrue($text->isDelimiter);
+            $this->assertFalse($text->data->has('delim'));
         }
     }
 
