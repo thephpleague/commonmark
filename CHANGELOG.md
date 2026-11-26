@@ -9,6 +9,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed a description list description whose blocks are separated by a blank line, such as two paragraphs, being rendered as tight; its paragraphs are now wrapped in `<p>` tags instead of being merged together, as in Markdown Extra (#1191)
 - Fixed a PHP 8.5 deprecation warning about `ReflectionProperty::setAccessible()` in `FallbackNodeXmlRenderer` (#1198)
+- Fixed a line with only a pipe, such as `|`, being added to a table as an empty row; now it ends the table, as in GFM (#1197)
 
 ## [2.10.11] - 2026-12-01
 
