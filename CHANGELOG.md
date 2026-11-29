@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the backlink of a footnote that ends with a block other than a paragraph, such as a list or a code block, being rendered inside that block (for example directly inside `<ul>` or `<table>`) or not at all; it now goes after the block, as in GitHub's `cmark-gfm`
+
 ## [2.10.14] - 2026-12-17
 
 ### Fixed
