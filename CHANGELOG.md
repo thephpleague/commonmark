@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed a delimiter row indented by four or more columns starting a table instead of continuing the paragraph, as in GFM (#1187)
+
 ## [2.10.10] - 2026-11-26
 
 ### Changed
