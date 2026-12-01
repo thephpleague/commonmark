@@ -93,6 +93,25 @@ final class UrlAutolinkParserTest extends TestCase
         // Issue 492: underscores in URLs (see https://github.com/thephpleague/commonmark/issues/492)
         yield ['http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)', '<p><a href="http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)">http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)</a></p>'];
 
+        // GFM valid domain: no underscores may be present in the last two segments of the domain
+        yield ['www.x_y.z', '<p>www.x_y.z</p>'];
+        yield ['www.a.b_c.d', '<p>www.a.b_c.d</p>'];
+        yield ['www.ab.c_d', '<p>www.ab.c_d</p>'];
+        yield ['https://x.y_z.com/', '<p>https://x.y_z.com/</p>'];
+        yield ['https://a_b.c', '<p>https://a_b.c</p>'];
+        yield ['www.a.b_c.d/x_y', '<p>www.a.b_c.d/x_y</p>'];
+        yield ['www.a_b.c.d', '<p><a href="http://www.a_b.c.d">www.a_b.c.d</a></p>'];
+        yield ['https://u_ser@example.com/a_b?c_d#e_f', '<p><a href="https://u_ser@example.com/a_b?c_d#e_f">https://u_ser@example.com/a_b?c_d#e_f</a></p>'];
+        yield ['www.example.com_', '<p><a href="http://www.example.com">www.example.com</a>_</p>'];
+        yield ['www.example.com_ text', '<p><a href="http://www.example.com">www.example.com</a>_ text</p>'];
+        yield ['www.example.com_/path', '<p>www.example.com_/path</p>'];
+        yield ['https://example.com_/path', '<p>https://example.com_/path</p>'];
+
+        // The domain ends at ASCII symbols too, so an underscore after them is not part of the domain
+        yield ['https://example.com<br_x>', '<p><a href="https://example.com">https://example.com</a>&lt;br_x&gt;</p>'];
+        yield ['www.a.b=c_d', '<p><a href="http://www.a.b">www.a.b</a>=c_d</p>'];
+        yield ['www.example.com<_foo', '<p><a href="http://www.example.com">www.example.com</a>&lt;_foo</p>'];
+
         // Regression: www. (with space) followed by a valid URL should not incorrectly link
         yield ['test text www. test https://commonmark.thephpleague.com/2.7/extensions/autolinks/ more text', '<p>test text www. test <a href="https://commonmark.thephpleague.com/2.7/extensions/autolinks/">https://commonmark.thephpleague.com/2.7/extensions/autolinks/</a> more text</p>'];
         yield ['www. example.com', '<p>www. example.com</p>'];
