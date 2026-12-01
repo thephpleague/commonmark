@@ -55,4 +55,33 @@ HTML;
 
         $this->assertSame($expected, $converter->convert($input)->getContent());
     }
+
+    public function testDescriptionWithBlankLineBetweenBlocksIsLoose(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $input = <<<MD
+Term
+:   First paragraph.
+
+    Second paragraph.
+:   Another description.
+MD;
+
+        $expected = <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+<dd>Another description.</dd>
+</dl>
+
+HTML;
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
 }
