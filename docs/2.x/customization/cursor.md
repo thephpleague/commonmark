@@ -67,6 +67,16 @@ You can then call any of the following methods to parse the string within that `
 | `restoreState($state)`             | Pass the result of `saveState()` back into here to restore the original state of the `Cursor`                                   |
 | `getLine()`                        | Returns the entire string (not taking the position into account)                                                                |
 
+The cursor only moves forward.  `advanceBy()` does not support negative counts, and passing one leaves the cursor in an unreliable state.  To go back, call `saveState()` before advancing and pass the result to `restoreState()`:
+
+```php
+$state = $cursor->saveState();
+$cursor->advanceBy(3);
+if ($cursor->match('/^foo/') === null) {
+    $cursor->restoreState($state); // back to where we were before advanceBy(3)
+}
+```
+
 ## Regular Expression Matching
 
 The `Cursor` offers two ways to match a regular expression at the current position.  They differ in what the pattern is matched against:

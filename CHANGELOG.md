@@ -9,6 +9,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed the autolink extension linking domains that have an underscore in their last two segments, such as `www.x_y.z` or `https://x.y_z.com`, and linking only the `www.ab.c` part of `www.ab.c_d`; the GFM spec does not treat these as valid domains
 
+## [2.10.11] - 2026-12-01
+
+### Changed
+- Improved the speed and memory usage of advancing the cursor through lines that contain tabs (#1183)
+- Documented that `Cursor::advanceBy()` does not support negative counts; this was never supported, and the documentation now says so explicitly. Use `saveState()` and `restoreState()` to move the cursor back instead (#1189, #1190)
+
 ## [2.10.10] - 2026-11-26
 
 ### Changed
@@ -950,7 +956,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.10...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.11...HEAD
+[2.10.11]: https://github.com/thephpleague/commonmark/compare/2.10.10...2.10.11
 [2.10.10]: https://github.com/thephpleague/commonmark/compare/2.10.9...2.10.10
 [2.10.9]: https://github.com/thephpleague/commonmark/compare/2.10.8...2.10.9
 [2.10.8]: https://github.com/thephpleague/commonmark/compare/2.10.7...2.10.8
