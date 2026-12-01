@@ -125,6 +125,10 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
+        if (! self::hasValidDomain($cursor->getLine(), $cursor->getBytePosition(), $matches[0])) {
+            return false;
+        }
+
         // Strip trailing punctuation; it's left on the cursor to be parsed as text
         $url = \rtrim($matches[0], '?!.,:*_~');
 
@@ -150,6 +154,32 @@ final class UrlAutolinkParser implements InlineParserInterface
         $inlineContext->getContainer()->appendChild(new Link($url, $url));
 
         return true;
+    }
+
+    /**
+     * GFM "valid domain": no underscores may be present in the last two segments of the domain.
+     *
+     * The domain is read from the line rather than from the match, since the regex stops in front
+     * of an underscore in the last segment (`www.ab.c_d` would otherwise link `www.ab.c`).
+     *
+     * @see https://github.github.com/gfm/#valid-domain
+     *
+     * @psalm-pure
+     */
+    private static function hasValidDomain(string $line, int $offset, string $match): bool
+    {
+        // Skip the scheme and any userinfo; a "www." URL starts with its domain
+        $hostOffset = \preg_match('~^[a-z][a-z0-9+.\-]*+://(?:[^@/?#]*+@)?~i', $match, $prefix) === 1 ? \strlen($prefix[0]) : 0;
+
+        // IPv6 hosts have no domain segments
+        if (($match[$hostOffset] ?? '') === '[') {
+            return true;
+        }
+
+        \preg_match('/[\pL\pN\pM\pS_.\-]*+/Au', $line, $domain, 0, $offset + $hostOffset);
+        $segments = \explode('.', \rtrim($domain[0] ?? '', '?!.,:*_~'));
+
+        return ! \str_contains(\implode('.', \array_slice($segments, -2)), '_');
     }
 
     /**

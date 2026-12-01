@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the autolink extension linking domains that have an underscore in their last two segments, such as `www.x_y.z` or `https://x.y_z.com`, and linking only the `www.ab.c` part of `www.ab.c_d`; the GFM spec does not treat these as valid domains
+
 ## [2.10.10] - 2026-11-26
 
 ### Changed
