@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- Improved the speed and memory usage of advancing the cursor through lines that contain tabs (#1183)
+
 ## [2.10.10] - 2026-11-26
 
 ### Changed
