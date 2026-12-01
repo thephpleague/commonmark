@@ -10,6 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Changed
 - Improved the speed and memory usage of advancing the cursor through lines that contain tabs (#1183)
+- Documented that `Cursor::advanceBy()` does not support negative counts; this was never supported, and the documentation now says so explicitly. Use `saveState()` and `restoreState()` to move the cursor back instead (#1189, #1190)
 
 ## [2.10.10] - 2026-11-26
 
