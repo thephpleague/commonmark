@@ -344,6 +344,9 @@ class Cursor
     /**
      * Move the cursor forwards
      *
+     * Negative counts are not supported and leave the cursor in an unreliable state;
+     * use saveState() and restoreState() to move back instead.
+     *
      * @param int  $characters       Number of characters to advance by
      * @param bool $advanceByColumns Whether to advance by columns instead of spaces
      */
