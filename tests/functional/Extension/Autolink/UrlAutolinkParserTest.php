@@ -129,6 +129,12 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://a.b_?.x end', '<p>http://a.b_?.x end</p>'];
         yield ['http://a.b_?. end', '<p><a href="http://a.b">http://a.b</a>_?. end</p>'];
         yield ['http://a.b_?%7 end', '<p><a href="http://a.b">http://a.b</a>_?%7 end</p>'];
+        yield ['http://foo_?"x" end', '<p><a href="http://foo">http://foo</a>_?&quot;x&quot; end</p>'];
+        yield ['http://foo_?&amp; end', '<p><a href="http://foo">http://foo</a>_?&amp; end</p>'];
+        yield ['http://foo_?.&frac12;. end', '<p><a href="http://foo">http://foo</a>_?.½. end</p>'];
+        yield ['http://foo_?&amp;x end', '<p>http://foo_?&amp;x end</p>'];
+        yield ['http://foo_?&; end', '<p>http://foo_?&amp;; end</p>'];
+        yield ["http://foo_?\u{0301} end", "<p><a href=\"http://foo\">http://foo</a>_?\u{0301} end</p>"];
 
         // Like cmark-gfm, hosts with more than 10 dots aren't checked
         yield ['www.a.b.c.d.e.f.g.h.i.j.k_l end', '<p><a href="http://www.a.b.c.d.e.f.g.h.i.j.k">www.a.b.c.d.e.f.g.h.i.j.k</a>_l end</p>'];
