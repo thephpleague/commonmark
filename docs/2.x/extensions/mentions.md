@@ -175,7 +175,7 @@ echo $converter->convert('Follow me on Twitter: @colinodell');
 When implementing `MentionGeneratorInterface` or a simple callable, you'll receive a single `Mention` parameter and must either:
 
 - Return the same passed `Mention` object along with setting the URL; or,
-- Return a new object that extends `\League\CommonMark\Inline\Element\AbstractInline`; or,
+- Return a new object that extends `\League\CommonMark\Node\Inline\AbstractInline`; or,
 - Return `null` (and not set a URL on the `Mention` object) if the mention isn't a match and should be skipped; not parsed.
 
 Here's a faux-real-world example of how you might use such a generator for your application. Imagine you
@@ -185,7 +185,7 @@ create a class like the following which integrates with the framework your appli
 ```php
 use League\CommonMark\Extension\Mention\Generator\MentionGeneratorInterface;
 use League\CommonMark\Extension\Mention\Mention;
-use League\CommonMark\Inline\Element\AbstractInline;
+use League\CommonMark\Node\Inline\AbstractInline;
 
 class UserMentionGenerator implements MentionGeneratorInterface
 {
@@ -204,8 +204,8 @@ class UserMentionGenerator implements MentionGeneratorInterface
     {
         // Determine mention visibility (i.e. member privacy).
         if (!$this->currentUser->hasPermission('access profiles')) {
-            $emphasis = new \League\CommonMark\Inline\Element\Emphasis();
-            $emphasis->appendChild(new \League\CommonMark\Inline\Element\Text('[members only]'));
+            $emphasis = new \League\CommonMark\Extension\CommonMark\Node\Inline\Emphasis();
+            $emphasis->appendChild(new \League\CommonMark\Node\Inline\Text('[members only]'));
             return $emphasis;
         }
 
