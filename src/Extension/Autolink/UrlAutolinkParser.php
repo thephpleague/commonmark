@@ -23,6 +23,8 @@ final class UrlAutolinkParser implements InlineParserInterface
 {
     private const ALLOWED_AFTER = [null, ' ', "\t", "\n", "\x0b", "\x0c", "\x0d", '*', '_', '~', '('];
 
+    private const TRAILING_PUNCTUATION = ['?' => true, '!' => true, '.' => true, ',' => true, ':' => true, '*' => true, '_' => true, '~' => true, "'" => true, '"' => true];
+
     // RegEx adapted from https://github.com/symfony/symfony/blob/6.3/src/Symfony/Component/Validator/Constraints/UrlValidator.php
     private const REGEX = '~
         (
@@ -35,9 +37,9 @@ final class UrlAutolinkParser implements InlineParserInterface
                 (?:
                     (?:xn--[a-z0-9-]++\.)*+xn--[a-z0-9-]++            # a domain name using punycode
                         |
-                    (?:[\pL\pN\pS\pM\-\_]++\.){1,127}[\pL\pN\pM]++    # a multi-level domain name; total length must be 253 bytes or less
+                    (?:[\pL\pN\pS\pM\-\_]++\.){1,127}[\pL\pN\pM]++(?:-++[\pL\pN\pM]++)*+ # a multi-level domain name; total length must be 253 bytes or less
                         |
-                    [a-z0-9\-\_]++                                    # a single-level domain name
+                    [\pL\pN\pM\-\_]++                                 # a single-level domain name
                 )\.?
                     |                                                 # or
                 \d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}                    # an IP address
@@ -47,10 +49,14 @@ final class UrlAutolinkParser implements InlineParserInterface
                 \]  # an IPv6 address
             )
             (?::[0-9]++)?                                                         # a port (optional)
-            (?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%%[0-9A-Fa-f]{2})*+ )?+       # a path
-            (?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%%[0-9A-Fa-f]{2})*+ )?+ # a query (optional)
-            (?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%%[0-9A-Fa-f]{2})*+ )?+     # a fragment (optional)
         )~ixuA';
+
+    // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
+    private const PATH_QUERY_FRAGMENT_REGEX = '~
+        (?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+       # a path
+        (?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+ # a query (optional)
+        (?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+     # a fragment (optional)
+    ~ixuA';
 
     /**
      * @var string[]
@@ -112,11 +118,20 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
+        $line     = $cursor->getLine();
+        $position = $cursor->getBytePosition();
+
+        // The prefixes are matched case-insensitively so schemes like "HTTP://" work, but GFM only recognizes a lowercase "www."
+        $isWww = \substr_compare($line, 'www.', $position, 4, true) === 0;
+        if ($isWww && \substr_compare($line, 'www.', $position, 4) !== 0) {
+            return false;
+        }
+
         // Check if we have a valid URL. The regex is anchored (the "A" modifier) and matched
         // against the full line at the current byte offset rather than against a fresh copy of
         // the remaining text. This avoids re-allocating and re-validating (the "u" modifier) the
         // entire remainder on every prefix occurrence, which would otherwise be quadratic.
-        $result = \preg_match($this->finalRegex, $cursor->getLine(), $matches, 0, $cursor->getBytePosition());
+        $result = \preg_match($this->finalRegex, $line, $matches, 0, $position);
         if ($result === false) {
             $this->failedCursor = \WeakReference::create($cursor);
         }
@@ -125,23 +140,51 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
-        // Strip trailing punctuation; it's left on the cursor to be parsed as text
-        $url = \rtrim($matches[0], '?!.,:*_~');
-
-        // Does the URL end with something that looks like an entity reference?
-        if (\substr($url, -1) === ';' && \preg_match('/&[A-Za-z0-9]++;$/D', $url, $matches, \PREG_OFFSET_CAPTURE) === 1 && $matches[0][1] > 0) {
-            $url = \substr($url, 0, $matches[0][1]);
+        $matchEnd  = $position + \strlen($matches[0]);
+        $hostStart = $isWww ? $position : (int) \strpos($line, '://', $position) + 3;
+        if (($matches[2] ?? '') !== '') {
+            $hostStart = (int) \strpos($line, '@', $hostStart) + 1;
         }
 
-        // Does the URL need unmatched parens chopped off?
-        if (\substr($url, -1) === ')' && ($diff = self::diffParens($url)) > 0) {
-            $url = \substr($url, 0, -$diff);
+        // IPv6 literals are fully validated by the regex, but other hosts must pass GFM's domain checks
+        $isValidDomain = true;
+        if ($line[$hostStart] !== '[') {
+            if (! $isWww && ! self::isHostChar($line, $hostStart)) {
+                return false;
+            }
+
+            $isValidDomain = self::checkDomain($line, $hostStart);
+            if ($isValidDomain === false) {
+                return false;
+            }
+        }
+
+        $result = \preg_match(self::PATH_QUERY_FRAGMENT_REGEX, $line, $rest, 0, $matchEnd);
+        if ($result === false) {
+            $this->failedCursor = \WeakReference::create($cursor);
+        }
+
+        if ($result !== 1) {
+            return false;
+        }
+
+        // Don't link a host that the regex only partially matched (as in "http://a.b:80x"), unless it's too long to check
+        if ($isValidDomain === true && $rest[0] === '' && self::continuesHost($line, $matchEnd)) {
+            return false;
+        }
+
+        $url = self::trimTrailingDelimiters($matches[0] . $rest[0]);
+
+        // Trimming can consume the entire host (as in "www.___" or "http://_."), leaving only the prefix
+        $prefixLength = $hostStart - $position + ($isWww ? \strlen('www.') : 0);
+        if (\strlen($url) <= $prefixLength) {
+            return false;
         }
 
         $cursor->advanceBy(\mb_strlen($url, 'UTF-8'));
 
         // Auto-prefix 'http(s)://' onto 'www' URLs
-        if (\substr($url, 0, 4) === 'www.') {
+        if ($isWww) {
             $inlineContext->getContainer()->appendChild(new Link($this->defaultProtocol . '://' . $url, $url));
 
             return true;
@@ -153,21 +196,180 @@ final class UrlAutolinkParser implements InlineParserInterface
     }
 
     /**
+     * Mirrors cmark-gfm's autolink_delim(): trailing punctuation, unbalanced closing parens and a trailing
+     * entity-like "&name;" are peeled off the end one at a time, in whatever order they appear. Unlike cmark-gfm,
+     * entity names may contain digits (like "&frac12;"), as the GFM spec says.
+     *
      * @psalm-pure
      */
-    private static function diffParens(string $content): int
+    private static function trimTrailingDelimiters(string $url): string
     {
-        // Scan the entire autolink for the total number of parentheses.
-        // If there is a greater number of closing parentheses than opening ones,
-        // we don’t consider ANY of the last characters as part of the autolink,
-        // in order to facilitate including an autolink inside a parenthesis.
-        \preg_match_all('/[()]/', $content, $matches);
+        $end     = \strlen($url);
+        $opening = \substr_count($url, '(');
+        $closing = \substr_count($url, ')');
 
-        $charCount = ['(' => 0, ')' => 0];
-        foreach ($matches[0] as $char) {
-            $charCount[$char]++;
+        while ($end > 0) {
+            $c = $url[$end - 1];
+
+            if ($c === ')') {
+                if ($closing <= $opening) {
+                    break;
+                }
+
+                $closing--;
+                $end--;
+            } elseif (isset(self::TRAILING_PUNCTUATION[$c])) {
+                $end--;
+            } elseif ($c === ';') {
+                $start = $end - 2;
+                while ($start > 0 && self::isAsciiAlnum($url[$start])) {
+                    $start--;
+                }
+
+                if ($start >= 0 && $start < $end - 2 && $url[$start] === '&') {
+                    $end = $start;
+                } else {
+                    $end--;
+                }
+            } else {
+                break;
+            }
         }
 
-        return $charCount[')'] - $charCount['('];
+        return \substr($url, 0, $end);
+    }
+
+    /**
+     * Mirrors cmark-gfm's check_domain(): hosts with an underscore in either of their last two labels aren't linked.
+     * Like cmark-gfm, hosts with more than 10 dots aren't checked (null is returned), which keeps scans from
+     * overlapping "www." prefixes linear. Unlike cmark-gfm, underscores and dots at the very end of the host are
+     * ignored unless a port, path, query, fragment or userinfo follows, since they're trimmed anyway and are likely
+     * emphasis (as in "_www.example.com_.").
+     *
+     * @psalm-pure
+     */
+    private static function checkDomain(string $line, int $hostStart): ?bool
+    {
+        $length = \strlen($line);
+        $dots   = 0;
+
+        for ($end = $hostStart + \max(1, self::hostCharLength($line, $hostStart)); $end < $length; $end++) {
+            if ($line[$end] === '\\' && $end + 1 < $length) {
+                $end++;
+            }
+
+            $c = $line[$end];
+            if ($c === '.') {
+                if (++$dots > 10) {
+                    return null;
+                }
+            } elseif ($c !== '_' && $c !== '-') {
+                $charLength = self::hostCharLength($line, $end);
+                if ($charLength === 0) {
+                    break;
+                }
+
+                $end += $charLength - 1;
+            }
+        }
+
+        if (! self::continuesUrl($line, $end)) {
+            while ($end > $hostStart + 1 && ($line[$end - 1] === '_' || $line[$end - 1] === '.')) {
+                $end--;
+            }
+        }
+
+        $underscores         = 0;
+        $previousUnderscores = 0;
+        for ($i = $hostStart + 1; $i < $end; $i++) {
+            if ($line[$i] === '_') {
+                $underscores++;
+            } elseif ($line[$i] === '.') {
+                $previousUnderscores = $underscores;
+                $underscores         = 0;
+            }
+        }
+
+        return $previousUnderscores === 0 && $underscores === 0;
+    }
+
+    /**
+     * Whether a port, path, query, fragment or userinfo starts at $offset
+     *
+     * @psalm-pure
+     */
+    private static function continuesUrl(string $line, int $offset): bool
+    {
+        $c = $line[$offset] ?? '';
+        if ($c === '/' || $c === '#' || $c === '@') {
+            return true;
+        }
+
+        return ($c === ':' || $c === '?') && self::isAsciiAlnum($line[$offset + 1] ?? '');
+    }
+
+    /**
+     * Whether $offset is followed by more of a host name, or by hyphens or underscores and then more of the URL
+     *
+     * @psalm-pure
+     */
+    private static function continuesHost(string $line, int $offset): bool
+    {
+        $skipped = \strspn($line, '-_', $offset);
+        $offset += $skipped;
+        if ($offset >= \strlen($line)) {
+            return false;
+        }
+
+        if ($skipped > 0 && self::continuesUrl($line, $offset)) {
+            return true;
+        }
+
+        if (\ord($line[$offset]) < 0x80) {
+            return self::isAsciiAlnum($line[$offset]);
+        }
+
+        return \preg_match('/^[\pL\pN\pM]/u', \substr($line, $offset, 4)) === 1;
+    }
+
+    /**
+     * Whether the character at $offset is neither whitespace nor punctuation
+     *
+     * @psalm-pure
+     */
+    private static function isHostChar(string $line, int $offset): bool
+    {
+        return self::hostCharLength($line, $offset) > 0;
+    }
+
+    /**
+     * Returns the byte length of the host character at $offset (or of the whole run of them, if non-ASCII), or 0 if
+     * it's whitespace or punctuation
+     *
+     * @psalm-pure
+     */
+    private static function hostCharLength(string $line, int $offset): int
+    {
+        $byte = \ord($line[$offset]);
+        if ($byte < 0x80) {
+            $isSpace       = $byte === 0x09 || $byte === 0x0A || $byte === 0x0C || $byte === 0x0D || $byte === 0x20;
+            $isPunctuation = ($byte >= 0x21 && $byte <= 0x2F) || ($byte >= 0x3A && $byte <= 0x40) || ($byte >= 0x5B && $byte <= 0x60) || ($byte >= 0x7B && $byte <= 0x7E);
+
+            return $isSpace || $isPunctuation ? 0 : 1;
+        }
+
+        if (\preg_match('/[^\x00-\x7F\p{P}\x{A0}\x{1680}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}]++/uA', $line, $matches, 0, $offset) !== 1) {
+            return 0;
+        }
+
+        return \strlen($matches[0]);
+    }
+
+    /**
+     * @psalm-pure
+     */
+    private static function isAsciiAlnum(string $c): bool
+    {
+        return ($c >= 'a' && $c <= 'z') || ($c >= 'A' && $c <= 'Z') || ($c >= '0' && $c <= '9');
     }
 }

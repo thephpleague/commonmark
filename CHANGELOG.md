@@ -6,6 +6,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- GFM URL autolinks now follow the GFM spec's domain rules more closely, so some URLs that were linked before are now left as text:
+  - A host with an underscore in either of its last two labels is no longer linked, unless it has more than 10 dots; for example `http://my_host/`, `www.a_b.example` or `http://user@my_host.com/`. Underscores at the end of a host are still treated as trailing punctuation, so emphasized URLs like `_www.example.com_` are still linked, and underscores in userinfo are allowed
+  - A host starting with punctuation, such as `http://_a.b` or `http://-a.b`, is no longer linked
+  - Only a lowercase `www.` starts an autolink, as in GFM; schemes such as `HTTP://` are still matched case-insensitively
+  - A trailing `'` or `;` is now left out of the link, like other trailing punctuation
+
+### Fixed
+- Fixed GFM URL autolinks with more `)` than `(` losing characters other than `)` from their end, which could split a multi-byte character and produce invalid UTF-8; for example, `https://x.y/)a)` now links `https://x.y/)a` instead of `https://x.y/)`. Unmatched `)`, trailing punctuation and entity references are now trimmed one at a time, in any order; for example, `https://x.y/a.).)` and `https://x.y/a&amp;&lt;` now link `https://x.y/a`
+- Fixed GFM URL autolinks linking only part of their host, which made the link point to a different host; for example, `http://a.b-c/d` linked `http://a.b`, `http://münchen/` linked `http://m`, and `http://a.b_c/p` linked `http://a.b`. Hyphens are now allowed inside every host label and non-ASCII letters in single-label hosts, and a host with 10 or fewer dots that is followed by more host characters (as in `http://a.b:80x`) is left as text
+- Fixed GFM URL autolinks such as `www.___` or `http://___` linking just `www` or `http://` after their trailing punctuation was removed; they are now left as text
+- Fixed GFM URL autolinks starting with an uppercase or mixed-case `www.`, such as `WWW.example.com`, being rendered as a relative link with no `http://` added
+
 ## [2.10.11] - 2026-12-01
 
 ### Changed

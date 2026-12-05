@@ -760,6 +760,36 @@ $cases = [
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => \str_repeat('(http://a.b/', $n) . "\n",
     ],
+    'Rejected URL autolink hosts followed by long paths' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('(http://a_b/', $n) . "\n",
+    ],
+    'Rejected www autolink hosts followed by long paths' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('(www.a_b.c/', $n) . "\n",
+    ],
+    'URL autolink hosts starting with punctuation followed by long paths' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('(http://-a.b/', $n) . "\n",
+    ],
+    'Non-ASCII URL autolink hosts' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => 'www.' . \str_repeat('é', $n) . "\n",
+    ],
+    'Overlapping www. autolink prefixes in one long host' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('_www.a', $n) . "\n",
+    ],
+    'Overlapping www. autolink prefixes with long labels' => [
+        'extension' => 'autolink',
+        'sizes' => [100, 1_000, 10_000],
+        'input' => static fn($n) => \str_repeat('_www.' . \str_repeat('a', 100), $n) . "\n",
+    ],
 ];
 
 print("Running " . \count($cases) . " pathological test cases with pcre.jit=$jit\n\n");
