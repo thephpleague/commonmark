@@ -31,7 +31,7 @@ final class EmojiExtension implements ExtensionInterface
         $environment
             // TODO: Create the EmojiParser, Emoji, and EmojiRenderer classes
             ->addInlineParser(new EmojiParser(), 20)
-            ->addInlineRenderer(Emoji::class, new EmojiRenderer(), 0)
+            ->addRenderer(Emoji::class, new EmojiRenderer(), 0)
         ;
     }
 }
