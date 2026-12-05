@@ -315,14 +315,30 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
-        $offset += 1 + \strspn($line, "?!.,:*_~'\");", $offset + 1);
-        $c       = $line[$offset] ?? '';
+        $offset++;
+        while (true) {
+            $offset += \strspn($line, "?!.,:*_~');", $offset);
+            $c       = $line[$offset] ?? '';
+            if ($c !== '&') {
+                break;
+            }
+
+            // Trimming also removes an entity-like "&name;", but a bare "&" stays
+            $nameLength = \strspn($line, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', $offset + 1);
+            if ($nameLength === 0 || ($line[$offset + 1 + $nameLength] ?? '') !== ';') {
+                return true;
+            }
+
+            $offset += $nameLength + 2;
+        }
+
         if ($c === '') {
             return false;
         }
 
         if (\ord($c) >= 0x80) {
-            return self::isLetterOrNumber($line, $offset);
+            // Unlike hosts, queries can't contain combining marks
+            return \preg_match('/[\pL\pN]/uA', $line, $matches, 0, $offset) === 1;
         }
 
         if ($c === '%') {
