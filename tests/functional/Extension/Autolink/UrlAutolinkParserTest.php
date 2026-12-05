@@ -119,6 +119,16 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://a.b-:80/x end', '<p>http://a.b-:80/x end</p>'];
         yield ['http://a.b_/c?d#e end', '<p>http://a.b_/c?d#e end</p>'];
         yield ['www.a.b.c.d.e.f.g.h.i.j_k end', '<p>www.a.b.c.d.e.f.g.h.i.j_k end</p>'];
+        yield ['http://a.b:80é中 end', '<p>http://a.b:80é中 end</p>'];
+        yield ['http://[::1]é中 end', '<p>http://[::1]é中 end</p>'];
+
+        // Any query that survives trimming counts as following the host, so its underscores are checked
+        yield ['http://foo_?é end', '<p>http://foo_?é end</p>'];
+        yield ['http://foo_?=1 end', '<p>http://foo_?=1 end</p>'];
+        yield ['http://a.b_?%71=x end', '<p>http://a.b_?%71=x end</p>'];
+        yield ['http://a.b_?.x end', '<p>http://a.b_?.x end</p>'];
+        yield ['http://a.b_?. end', '<p><a href="http://a.b">http://a.b</a>_?. end</p>'];
+        yield ['http://a.b_?%7 end', '<p><a href="http://a.b">http://a.b</a>_?%7 end</p>'];
 
         // Like cmark-gfm, hosts with more than 10 dots aren't checked
         yield ['www.a.b.c.d.e.f.g.h.i.j.k_l end', '<p><a href="http://www.a.b.c.d.e.f.g.h.i.j.k">www.a.b.c.d.e.f.g.h.i.j.k</a>_l end</p>'];

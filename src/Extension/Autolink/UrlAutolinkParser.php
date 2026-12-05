@@ -296,6 +296,8 @@ final class UrlAutolinkParser implements InlineParserInterface
     /**
      * Whether a port, path, query, fragment or userinfo starts at $offset
      *
+     * A query only counts if some of it would survive trimming, so "http://a.b_?." still ends at "http://a.b".
+     *
      * @psalm-pure
      */
     private static function continuesUrl(string $line, int $offset): bool
@@ -305,7 +307,29 @@ final class UrlAutolinkParser implements InlineParserInterface
             return true;
         }
 
-        return ($c === ':' || $c === '?') && self::isAsciiAlnum($line[$offset + 1] ?? '');
+        if ($c === ':') {
+            return self::isAsciiAlnum($line[$offset + 1] ?? '');
+        }
+
+        if ($c !== '?') {
+            return false;
+        }
+
+        $offset += 1 + \strspn($line, "?!.,:*_~'\");", $offset + 1);
+        $c       = $line[$offset] ?? '';
+        if ($c === '') {
+            return false;
+        }
+
+        if (\ord($c) >= 0x80) {
+            return self::isLetterOrNumber($line, $offset);
+        }
+
+        if ($c === '%') {
+            return \strspn($line, '0123456789abcdefABCDEF', $offset + 1, 2) === 2;
+        }
+
+        return self::isAsciiAlnum($c) || \strspn($c, '-$&[]()+=@/#') === 1;
     }
 
     /**
@@ -329,7 +353,15 @@ final class UrlAutolinkParser implements InlineParserInterface
             return self::isAsciiAlnum($line[$offset]);
         }
 
-        return \preg_match('/^[\pL\pN\pM]/u', \substr($line, $offset, 4)) === 1;
+        return self::isLetterOrNumber($line, $offset);
+    }
+
+    /**
+     * @psalm-pure
+     */
+    private static function isLetterOrNumber(string $line, int $offset): bool
+    {
+        return \preg_match('/[\pL\pN\pM]/uA', $line, $matches, 0, $offset) === 1;
     }
 
     /**
