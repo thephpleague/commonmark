@@ -32,6 +32,10 @@ final class TableStartParser implements BlockStartParserInterface
 
     public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
     {
+        if ($cursor->isIndented()) {
+            return BlockStart::none();
+        }
+
         $paragraph = $parserState->getParagraphContent();
         if ($paragraph === null) {
             return BlockStart::none();
