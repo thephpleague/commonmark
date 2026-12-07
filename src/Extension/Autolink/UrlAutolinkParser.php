@@ -125,6 +125,10 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
+        if (! self::hasValidDomain($cursor->getLine(), $cursor->getBytePosition(), $matches[0])) {
+            return false;
+        }
+
         // Strip trailing punctuation; it's left on the cursor to be parsed as text
         $url = \rtrim($matches[0], '?!.,:*_~');
 
@@ -150,6 +154,59 @@ final class UrlAutolinkParser implements InlineParserInterface
         $inlineContext->getContainer()->appendChild(new Link($url, $url));
 
         return true;
+    }
+
+    /**
+     * GFM "valid domain": no underscores may be present in the last two segments of the domain.
+     *
+     * The domain is read from the line rather than from the match, since the regex stops in front
+     * of an underscore in the last segment (`www.ab.c_d` would otherwise link `www.ab.c`).
+     *
+     * @see https://github.github.com/gfm/#valid-domain
+     *
+     * @psalm-pure
+     */
+    private static function hasValidDomain(string $line, int $offset, string $match): bool
+    {
+        // The match starts with "www." or a "scheme://" prefix, so the host follows right after it
+        $hostOffset = 0;
+        if (\strncasecmp($match, 'www.', 4) !== 0) {
+            $schemeEnd = \strpos($match, '://');
+            if ($schemeEnd === false) {
+                return true;
+            }
+
+            $hostOffset = $schemeEnd + 3;
+
+            // Skip any userinfo
+            $authorityLength = \strcspn($match, '@/?#', $hostOffset);
+            if (($match[$hostOffset + $authorityLength] ?? '') === '@') {
+                $hostOffset += $authorityLength + 1;
+            }
+        }
+
+        // IPv6 hosts have no domain segments
+        if (($match[$hostOffset] ?? '') === '[') {
+            return true;
+        }
+
+        // The host ends at whitespace or punctuation, and ASCII symbols count as punctuation (like cmark-gfm).
+        // A domain is at most 253 characters, so a longer run is not a real domain: it is not checked,
+        // which also keeps this scan linear when many prefixes are repeated on one line.
+        $domainChar = '(?:[\pL\pN\pM_.\-]|[^\x00-\x7F\pP\pZ\pC])';
+        if (\preg_match('/' . $domainChar . '{0,253}+(?!' . $domainChar . ')/Au', $line, $domain, 0, $offset + $hostOffset) !== 1) {
+            return true;
+        }
+
+        $domain = $domain[0];
+
+        // Trailing "_" and "." are trimmed from the link when the domain is where the URL ends
+        // (like `www.example.com_ text`), but not when the URL goes on (like `example.com_/path`)
+        if (! \in_array($line[$offset + $hostOffset + \strlen($domain)] ?? '', ['/', '?', '#', ':'], true)) {
+            $domain = \rtrim($domain, '._');
+        }
+
+        return ! \str_contains(\implode('.', \array_slice(\explode('.', $domain), -2)), '_');
     }
 
     /**
