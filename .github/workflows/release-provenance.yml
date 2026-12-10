@@ -3,12 +3,8 @@ name: Release provenance
 on:
     release:
         types: [published]
-    # Backfill provenance for a release that already exists.
-    workflow_dispatch:
-        inputs:
-            tag:
-                description: 'Release tag to attest, such as 2.10.11'
-                required: true
+    # No workflow_dispatch backfill: the provenance records the ref and commit the
+    # run was started from, so a manual run for an older tag would name the wrong source.
 
 permissions: {}
 
@@ -22,7 +18,7 @@ jobs:
             attestations: write  # to record the attestation on GitHub
 
         env:
-            TAG: ${{ github.event.release.tag_name || inputs.tag }}
+            TAG: ${{ github.event.release.tag_name }}
 
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
