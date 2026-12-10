@@ -2,14 +2,20 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": [
         "config:base",
-        ":disableDependencyDashboard"
+        ":disableDependencyDashboard",
+        "helpers:pinGitHubActionDigests"
     ],
-    "enabledManagers": ["bundler", "github-actions", "composer"],
+    "enabledManagers": ["bundler", "dockerfile", "github-actions", "composer"],
     "packageRules": [
         {
-            "matchManagers": ["bundler", "github-actions"],
+            "matchManagers": ["bundler", "dockerfile", "github-actions"],
             "extends": ["schedule:weekly"],
             "automerge": true
+        },
+        {
+            "matchManagers": ["dockerfile", "github-actions"],
+            "matchDatasources": ["docker"],
+            "pinDigests": true
         },
         {
             "matchManagers": ["composer"],

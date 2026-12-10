@@ -10,6 +10,10 @@ on:
         # so every release started three builds at once (plus the push to main).
         types: [published]
 
+# The deploy pushes with JEKYLL_PAT, so GITHUB_TOKEN only needs to read the code.
+permissions:
+    contents: read
+
 # Every run force-pushes the built site to gh-pages, so never run two at once.
 concurrency:
     group: docs-deploy
@@ -21,7 +25,7 @@ jobs:
         runs-on: ubuntu-latest
 
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - uses: ./.github/workflows/build-jekyll-site-action
               with:
