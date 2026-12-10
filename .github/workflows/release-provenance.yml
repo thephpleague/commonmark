@@ -1,0 +1,56 @@
+name: Release provenance
+
+on:
+    release:
+        types: [published]
+    # No workflow_dispatch backfill: the provenance records the ref and commit the
+    # run was started from, so a manual run for an older tag would name the wrong source.
+
+permissions: {}
+
+jobs:
+    attest:
+        name: Attest release archives
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write      # to upload the archives and bundle to the release
+            id-token: write      # to sign with Sigstore
+            attestations: write  # to record the attestation on GitHub
+
+        env:
+            TAG: ${{ github.event.release.tag_name }}
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: refs/tags/${{ env.TAG }}
+                  persist-credentials: false
+
+            # git archive honours the export-ignore rules in .gitattributes, so these
+            # hold the same files as the dist archive Composer installs.
+            - name: Build archives
+              run: |
+                  git archive --format=tar.gz --prefix="commonmark-${TAG}/" -o "commonmark-${TAG}.tar.gz" "refs/tags/${TAG}"
+                  git archive --format=zip --prefix="commonmark-${TAG}/" -o "commonmark-${TAG}.zip" "refs/tags/${TAG}"
+                  sha256sum "commonmark-${TAG}".* > "commonmark-${TAG}.sha256"
+                  cat "commonmark-${TAG}.sha256"
+
+            - name: Attest build provenance
+              id: attest
+              uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+              with:
+                  subject-path: |
+                      commonmark-${{ env.TAG }}.tar.gz
+                      commonmark-${{ env.TAG }}.zip
+
+            - name: Upload to the release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+              run: |
+                  cp "$BUNDLE" "commonmark-${TAG}.sigstore.json"
+                  gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+                      "commonmark-${TAG}.tar.gz" \
+                      "commonmark-${TAG}.zip" \
+                      "commonmark-${TAG}.sha256" \
+                      "commonmark-${TAG}.sigstore.json"
