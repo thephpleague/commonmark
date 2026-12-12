@@ -7,8 +7,6 @@ parameters:
   ignoreErrors:
    - path: src/Reference/ReferenceParser.php
      message: '#Parameter .+ of class .+Reference constructor expects string, string\|null given#'
-   - path: src/Util/RegexHelper.php
-     message: '#Method .+RegexHelper::unescape\(\) should return string but returns string\|null#'
    - path: src/Delimiter/DelimiterStack.php
      message: '#unknown class WeakMap#'
    # PHPStan treats our `@psalm-readonly` and `@psalm-readonly-allow-private-mutation` annotations as its own,

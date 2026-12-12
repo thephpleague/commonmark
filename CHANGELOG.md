@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed escaped entities, such as `\&copy;`, being decoded in link destinations, link titles and info strings of fenced code blocks; now they are kept as text, like everywhere else
+
 ## [2.10.12] - 2026-12-10
 
 ### Fixed
