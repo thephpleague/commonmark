@@ -10,9 +10,6 @@ When a new **major** version is released (`1.0`, `2.0`, etc), the previous one (
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability within this package, please report it using any of the following methods:
-
-- [Open a private security advisory on GitHub](https://github.com/thephpleague/commonmark/security/advisories/new) (preferred)
-- Use the [Tidelift security contact form](https://tidelift.com/security)
+If you discover a security vulnerability within this package, please [open a private security advisory on GitHub](https://github.com/thephpleague/commonmark/security/advisories/new).
 
 All security vulnerabilities will be promptly addressed. Please do not disclose security-related issues publicly until a fix has been announced.

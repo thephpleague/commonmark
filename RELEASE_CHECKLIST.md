@@ -24,6 +24,5 @@
  - [ ] Go to GitHub and add release notes from the relevant `CHANGELOG` section.
  - [ ] Confirm the "Release provenance" workflow attached the archives, `.sha256` and `.sigstore.json` to the release. Anyone can then check an archive with `gh attestation verify commonmark-xx.yy.zz.zip --repo thephpleague/commonmark`.
  - [ ] Resync project on <https://libraries.io/packagist/league%2Fcommonmark/> (Packagist needs no action - it updates via webhook)
- - [ ] Update release notes and supported branches on Tidelift
  - [ ] ???
  - [ ] PROFIT!!
