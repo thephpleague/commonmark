@@ -60,6 +60,16 @@ And another which does not render the checkbox:
 
  - <del>[x] Checkbox inside of strikeout</del>
 
+Only the first block can start a task:
+
+- [x] first paragraph
+
+  [ ] second paragraph
+
+- # Heading
+
+  [x] after heading
+
 EOT;
 
         $expected = <<<'EOT'
@@ -109,6 +119,17 @@ EOT;
 <p>And another which does not render the checkbox:</p>
 <ul>
 <li><del>[x] Checkbox inside of strikeout</del></li>
+</ul>
+<p>Only the first block can start a task:</p>
+<ul>
+<li>
+<p><input checked="" disabled="" type="checkbox"> first paragraph</p>
+<p>[ ] second paragraph</p>
+</li>
+<li>
+<h1>Heading</h1>
+<p>[x] after heading</p>
+</li>
 </ul>
 
 EOT;

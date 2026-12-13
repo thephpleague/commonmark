@@ -31,8 +31,8 @@ final class TaskListItemMarkerParser implements InlineParserInterface
     {
         $container = $inlineContext->getContainer();
 
-        // Checkbox must come at the beginning of the first paragraph of the list item
-        if ($container->hasChildren() || ! ($container instanceof Paragraph && $container->parent() && $container->parent() instanceof ListItem)) {
+        // The first block of the list item must be a paragraph starting with the marker
+        if (! $container instanceof Paragraph || ! $container->parent() instanceof ListItem || $container->previous() !== null || $container->hasChildren()) {
             return false;
         }
 
