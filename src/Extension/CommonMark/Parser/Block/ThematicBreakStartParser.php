@@ -26,14 +26,16 @@ final class ThematicBreakStartParser implements BlockStartParserInterface
             return BlockStart::none();
         }
 
-        // No regex here: a line of markers can be long enough to hit PCRE's limits
-        $rest   = \ltrim(\substr($cursor->getLine(), $cursor->getBytePosition()), " \t");
-        $marker = $rest[0] ?? '';
+        $marker = $cursor->getNextNonSpaceCharacter();
         if ($marker !== '*' && $marker !== '-' && $marker !== '_') {
             return BlockStart::none();
         }
 
-        if (\strspn($rest, $marker . " \t") !== \strlen($rest) || \substr_count($rest, $marker) < 3) {
+        // Scan in place to avoid copying the remaining line at each nesting level.
+        // No regex here: a line of markers can be long enough to hit PCRE's limits.
+        $line   = $cursor->getLine();
+        $offset = $cursor->getBytePosition();
+        if (\strspn($line, $marker . " \t", $offset) !== \strlen($line) - $offset || \substr_count($line, $marker, $offset) < 3) {
             return BlockStart::none();
         }
 
