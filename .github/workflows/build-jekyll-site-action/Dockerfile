@@ -1,4 +1,4 @@
-FROM ruby:3.4-alpine@sha256:0660237f3c57561fc4b18f360caaa4ba00bc4dae5f1ccc23130b32c822af6ec9
+FROM ruby:3.4-alpine@sha256:3af758c1d12f4eb19bd17502f489eadea68849810d609a4cf700ae323934b3ea
 
 RUN apk add --no-cache git build-base libffi-dev
 
