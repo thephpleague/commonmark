@@ -268,6 +268,29 @@ $cases = [
         'input' => static fn($n) => \str_repeat('> ', $n) . "a\n",
         'expected' => static fn($n) => \str_repeat("<blockquote>\n", $n) . "<p>a</p>\n" . \str_repeat("</blockquote>\n", $n),
     ],
+    'Deeply nested lists' => [
+        'ref' => 'https://github.com/thephpleague/commonmark/issues/1186',
+        'extension' => 'commonmark',
+        'sizes' => [1_000, 10_000],
+        'input' => static fn($n) => \str_repeat('- ', $n) . 'x',
+        'expected' => static fn($n) => \str_repeat("<ul>\n<li>\n", $n - 1) . "<ul>\n<li>x</li>\n</ul>" . \str_repeat("\n</li>\n</ul>", $n - 1) . "\n",
+    ],
+    'Deeply nested blockquotes' => [
+        'ref' => 'https://github.com/thephpleague/commonmark/issues/1186',
+        'extension' => 'commonmark',
+        'sizes' => [1_000, 35_000],
+        'input' => static fn($n) => \str_repeat('> ', $n) . 'x',
+        'expected' => static fn($n) => \str_repeat("<blockquote>\n", $n) . "<p>x</p>\n" . \str_repeat("</blockquote>\n", $n),
+    ],
+    'Deeply nested alternating blockquotes and lists' => [
+        'ref' => 'https://github.com/thephpleague/commonmark/issues/1186',
+        'extension' => 'commonmark',
+        'sizes' => [1_000, 10_000],
+        'input' => static fn($n) => \str_repeat('> - > - ', $n) . 'x',
+        'expected' => static fn($n) => \str_repeat("<blockquote>\n<ul>\n<li>\n<blockquote>\n<ul>\n<li>\n", $n - 1)
+            . "<blockquote>\n<ul>\n<li>\n<blockquote>\n<ul>\n<li>x</li>\n</ul>\n</blockquote>\n</li>\n</ul>\n</blockquote>"
+            . \str_repeat("\n</li>\n</ul>\n</blockquote>\n</li>\n</ul>\n</blockquote>", $n - 1) . "\n",
+    ],
     'Backticks' => [
         'ref' => 'https://github.com/commonmark/commonmark.js/issues/129',
         'sizes' => [500, 1_000, 2_000, 4_000],
