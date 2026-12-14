@@ -16,10 +16,11 @@ namespace League\CommonMark\Extension\DescriptionList\Renderer;
 use League\CommonMark\Extension\DescriptionList\Node\DescriptionList;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 
-final class DescriptionListRenderer implements NodeRendererInterface
+final class DescriptionListRenderer implements ContainerNodeRendererInterface
 {
     /**
      * @param DescriptionList $node
@@ -35,5 +36,21 @@ final class DescriptionListRenderer implements NodeRendererInterface
         $separator = $childRenderer->getBlockSeparator();
 
         return new HtmlElement('dl', [], $separator . $childRenderer->renderNodes($node->children()) . $separator);
+    }
+
+    /**
+     * @param DescriptionList $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        DescriptionList::assertInstanceOf($node);
+
+        $separator = $childRenderer->getBlockSeparator();
+
+        return RenderedContainer::element('dl', [], $node->children(), $separator, $separator);
     }
 }

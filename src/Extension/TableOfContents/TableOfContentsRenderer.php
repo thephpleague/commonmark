@@ -15,10 +15,11 @@ namespace League\CommonMark\Extension\TableOfContents;
 
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
 use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class TableOfContentsRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class TableOfContentsRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /** @var NodeRendererInterface&XmlNodeRendererInterface */
     private $innerRenderer;
@@ -38,6 +39,18 @@ final class TableOfContentsRenderer implements NodeRendererInterface, XmlNodeRen
      */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer)
     {
+        return $this->innerRenderer->render($node, $childRenderer);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer)
+    {
+        if ($this->innerRenderer instanceof ContainerNodeRendererInterface) {
+            return $this->innerRenderer->renderContainer($node, $childRenderer);
+        }
+
         return $this->innerRenderer->render($node, $childRenderer);
     }
 

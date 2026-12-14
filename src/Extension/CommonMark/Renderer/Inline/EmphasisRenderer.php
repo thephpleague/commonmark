@@ -19,11 +19,12 @@ namespace League\CommonMark\Extension\CommonMark\Renderer\Inline;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Emphasis;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class EmphasisRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class EmphasisRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Emphasis $node
@@ -39,6 +40,20 @@ final class EmphasisRenderer implements NodeRendererInterface, XmlNodeRendererIn
         $attrs = $node->data->get('attributes');
 
         return new HtmlElement('em', $attrs, $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Emphasis $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Emphasis::assertInstanceOf($node);
+
+        return RenderedContainer::element('em', $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

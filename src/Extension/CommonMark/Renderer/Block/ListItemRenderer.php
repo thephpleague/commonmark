@@ -22,11 +22,12 @@ use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Block\TightBlockInterface;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class ListItemRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class ListItemRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param ListItem $node
@@ -54,6 +55,25 @@ final class ListItemRenderer implements NodeRendererInterface, XmlNodeRendererIn
         $attrs = $node->data->get('attributes');
 
         return new HtmlElement('li', $attrs, $contents);
+    }
+
+    /**
+     * @param ListItem $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        ListItem::assertInstanceOf($node);
+
+        $inTightList = ($parent = $node->parent()) && $parent instanceof TightBlockInterface && $parent->isTight();
+
+        $innerPrefix = $this->needsBlockSeparator($node->firstChild(), $inTightList) ? "\n" : '';
+        $innerSuffix = $this->needsBlockSeparator($node->lastChild(), $inTightList) ? "\n" : '';
+
+        return RenderedContainer::element('li', $node->data->get('attributes'), $node->children(), $innerPrefix, $innerSuffix);
     }
 
     public function getXmlTagName(Node $node): string

@@ -18,11 +18,12 @@ namespace League\CommonMark\Extension\Table;
 use League\CommonMark\Extension\Attributes\Util\AttributesHelper;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class TableCellRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class TableCellRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     private const DEFAULT_ATTRIBUTES = [
         TableCell::ALIGN_LEFT   => ['align' => 'left'],
@@ -60,6 +61,27 @@ final class TableCellRenderer implements NodeRendererInterface, XmlNodeRendererI
         $tag = $node->getType() === TableCell::TYPE_HEADER ? 'th' : 'td';
 
         return new HtmlElement($tag, $attrs, $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param TableCell $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        TableCell::assertInstanceOf($node);
+
+        $attrs = $node->data->get('attributes');
+        if (($alignment = $node->getAlign()) !== null) {
+            $attrs = AttributesHelper::mergeAttributes($attrs, $this->alignmentAttributes[$alignment]);
+        }
+
+        $tag = $node->getType() === TableCell::TYPE_HEADER ? 'th' : 'td';
+
+        return RenderedContainer::element($tag, $attrs, $node->children());
     }
 
     public function getXmlTagName(Node $node): string

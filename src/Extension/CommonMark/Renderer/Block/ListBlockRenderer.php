@@ -19,11 +19,12 @@ namespace League\CommonMark\Extension\CommonMark\Renderer\Block;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListBlock;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class ListBlockRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class ListBlockRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param ListBlock $node
@@ -49,6 +50,32 @@ final class ListBlockRenderer implements NodeRendererInterface, XmlNodeRendererI
         $innerSeparator = $childRenderer->getInnerSeparator();
 
         return new HtmlElement($tag, $attrs, $innerSeparator . $childRenderer->renderNodes($node->children()) . $innerSeparator);
+    }
+
+    /**
+     * @param ListBlock $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        ListBlock::assertInstanceOf($node);
+
+        $listData = $node->getListData();
+
+        $tag = $listData->type === ListBlock::TYPE_BULLET ? 'ul' : 'ol';
+
+        $attrs = $node->data->get('attributes');
+
+        if ($listData->start !== null && $listData->start !== 1) {
+            $attrs['start'] = (string) $listData->start;
+        }
+
+        $innerSeparator = $childRenderer->getInnerSeparator();
+
+        return RenderedContainer::element($tag, $attrs, $node->children(), $innerSeparator, $innerSeparator);
     }
 
     public function getXmlTagName(Node $node): string

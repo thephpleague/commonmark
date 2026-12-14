@@ -15,11 +15,12 @@ namespace League\CommonMark\Extension\Strikethrough;
 
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class StrikethroughRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class StrikethroughRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Strikethrough $node
@@ -33,6 +34,20 @@ final class StrikethroughRenderer implements NodeRendererInterface, XmlNodeRende
         Strikethrough::assertInstanceOf($node);
 
         return new HtmlElement('del', $node->data->get('attributes'), $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Strikethrough $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Strikethrough::assertInstanceOf($node);
+
+        return RenderedContainer::element('del', $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

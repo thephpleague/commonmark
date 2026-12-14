@@ -19,11 +19,12 @@ namespace League\CommonMark\Extension\CommonMark\Renderer\Block;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class BlockQuoteRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class BlockQuoteRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param BlockQuote $node
@@ -49,6 +50,23 @@ final class BlockQuoteRenderer implements NodeRendererInterface, XmlNodeRenderer
             $attrs,
             $innerSeparator . $filling . $innerSeparator
         );
+    }
+
+    /**
+     * @param BlockQuote $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        BlockQuote::assertInstanceOf($node);
+
+        $attrs          = $node->data->get('attributes');
+        $innerSeparator = $childRenderer->getInnerSeparator();
+
+        return RenderedContainer::element('blockquote', $attrs, $node->children(), $innerSeparator, $innerSeparator, '');
     }
 
     public function getXmlTagName(Node $node): string

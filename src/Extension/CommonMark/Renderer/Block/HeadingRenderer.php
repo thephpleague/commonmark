@@ -19,11 +19,12 @@ namespace League\CommonMark\Extension\CommonMark\Renderer\Block;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class HeadingRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class HeadingRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Heading $node
@@ -41,6 +42,20 @@ final class HeadingRenderer implements NodeRendererInterface, XmlNodeRendererInt
         $attrs = $node->data->get('attributes');
 
         return new HtmlElement($tag, $attrs, $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Heading $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Heading::assertInstanceOf($node);
+
+        return RenderedContainer::element('h' . $node->getLevel(), $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

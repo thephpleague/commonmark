@@ -17,11 +17,12 @@ namespace League\CommonMark\Extension\Table;
 
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class TableSectionRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class TableSectionRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param TableSection $node
@@ -45,6 +46,28 @@ final class TableSectionRenderer implements NodeRendererInterface, XmlNodeRender
         $tag = $node->getType() === TableSection::TYPE_HEAD ? 'thead' : 'tbody';
 
         return new HtmlElement($tag, $attrs, $separator . $childRenderer->renderNodes($node->children()) . $separator);
+    }
+
+    /**
+     * @param TableSection $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer)
+    {
+        TableSection::assertInstanceOf($node);
+
+        if (! $node->hasChildren()) {
+            return '';
+        }
+
+        $attrs     = $node->data->get('attributes');
+        $separator = $childRenderer->getInnerSeparator();
+        $tag       = $node->getType() === TableSection::TYPE_HEAD ? 'thead' : 'tbody';
+
+        return RenderedContainer::element($tag, $attrs, $node->children(), $separator, $separator);
     }
 
     public function getXmlTagName(Node $node): string

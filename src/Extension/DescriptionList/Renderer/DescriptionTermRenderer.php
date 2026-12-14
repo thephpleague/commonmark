@@ -16,10 +16,11 @@ namespace League\CommonMark\Extension\DescriptionList\Renderer;
 use League\CommonMark\Extension\DescriptionList\Node\DescriptionTerm;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 
-final class DescriptionTermRenderer implements NodeRendererInterface
+final class DescriptionTermRenderer implements ContainerNodeRendererInterface
 {
     /**
      * @param DescriptionTerm $node
@@ -33,5 +34,19 @@ final class DescriptionTermRenderer implements NodeRendererInterface
         DescriptionTerm::assertInstanceOf($node);
 
         return new HtmlElement('dt', [], $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param DescriptionTerm $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        DescriptionTerm::assertInstanceOf($node);
+
+        return RenderedContainer::element('dt', [], $node->children());
     }
 }

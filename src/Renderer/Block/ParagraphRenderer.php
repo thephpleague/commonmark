@@ -20,11 +20,12 @@ use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Block\TightBlockInterface;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class ParagraphRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class ParagraphRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Paragraph $node
@@ -44,6 +45,24 @@ final class ParagraphRenderer implements NodeRendererInterface, XmlNodeRendererI
         $attrs = $node->data->get('attributes');
 
         return new HtmlElement('p', $attrs, $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Paragraph $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Paragraph::assertInstanceOf($node);
+
+        if ($this->inTightList($node)) {
+            return new RenderedContainer('', '', $node->children());
+        }
+
+        return RenderedContainer::element('p', $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

@@ -17,13 +17,14 @@ namespace League\CommonMark\Extension\Footnote\Renderer;
 use League\CommonMark\Extension\Footnote\Node\FootnoteContainer;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 use League\Config\ConfigurationAwareInterface;
 use League\Config\ConfigurationInterface;
 
-final class FootnoteContainerRenderer implements NodeRendererInterface, XmlNodeRendererInterface, ConfigurationAwareInterface
+final class FootnoteContainerRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface, ConfigurationAwareInterface
 {
     private ConfigurationInterface $config;
 
@@ -49,6 +50,27 @@ final class FootnoteContainerRenderer implements NodeRendererInterface, XmlNodeR
         }
 
         return new HtmlElement('div', $attrs->export(), $contents);
+    }
+
+    /**
+     * @param FootnoteContainer $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        FootnoteContainer::assertInstanceOf($node);
+
+        $attrs = $node->data->getData('attributes');
+
+        $attrs->append('class', $this->config->get('footnote/container_class'));
+        $attrs->set('role', 'doc-endnotes');
+
+        $innerPrefix = $this->config->get('footnote/container_add_hr') ? '<hr /><ol>' : '<ol>';
+
+        return RenderedContainer::element('div', $attrs->export(), $node->children(), $innerPrefix, '</ol>');
     }
 
     public function setConfiguration(ConfigurationInterface $configuration): void

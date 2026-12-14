@@ -19,10 +19,11 @@ namespace League\CommonMark\Renderer\Block;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class DocumentRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class DocumentRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Document $node
@@ -38,6 +39,20 @@ final class DocumentRenderer implements NodeRendererInterface, XmlNodeRendererIn
         $wholeDoc = $childRenderer->renderNodes($node->children());
 
         return $wholeDoc === '' ? '' : $wholeDoc . "\n";
+    }
+
+    /**
+     * @param Document $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Document::assertInstanceOf($node);
+
+        return new RenderedContainer('', "\n", $node->children(), '');
     }
 
     public function getXmlTagName(Node $node): string

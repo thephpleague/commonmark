@@ -16,12 +16,13 @@ namespace League\CommonMark\Extension\InlinesOnly;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 
 /**
  * Simply renders child elements as-is, adding newlines as needed.
  */
-final class ChildRenderer implements NodeRendererInterface
+final class ChildRenderer implements ContainerNodeRendererInterface
 {
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): string
     {
@@ -31,5 +32,15 @@ final class ChildRenderer implements NodeRendererInterface
         }
 
         return $out;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        $suffix = $node instanceof Document ? '' : $childRenderer->getBlockSeparator();
+
+        return new RenderedContainer('', $suffix, $node->children());
     }
 }

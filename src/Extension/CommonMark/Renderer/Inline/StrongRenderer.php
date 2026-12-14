@@ -19,11 +19,12 @@ namespace League\CommonMark\Extension\CommonMark\Renderer\Inline;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Strong;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class StrongRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class StrongRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Strong $node
@@ -39,6 +40,20 @@ final class StrongRenderer implements NodeRendererInterface, XmlNodeRendererInte
         $attrs = $node->data->get('attributes');
 
         return new HtmlElement('strong', $attrs, $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Strong $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Strong::assertInstanceOf($node);
+
+        return RenderedContainer::element('strong', $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

@@ -15,11 +15,12 @@ namespace League\CommonMark\Extension\Highlight;
 
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class MarkRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class MarkRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param Mark $node
@@ -33,6 +34,20 @@ final class MarkRenderer implements NodeRendererInterface, XmlNodeRendererInterf
         Mark::assertInstanceOf($node);
 
         return new HtmlElement('mark', $node->data->get('attributes'), $childRenderer->renderNodes($node->children()));
+    }
+
+    /**
+     * @param Mark $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        Mark::assertInstanceOf($node);
+
+        return RenderedContainer::element('mark', $node->data->get('attributes'), $node->children());
     }
 
     public function getXmlTagName(Node $node): string

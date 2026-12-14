@@ -17,11 +17,12 @@ namespace League\CommonMark\Extension\Table;
 
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
+use League\CommonMark\Renderer\ContainerNodeRendererInterface;
+use League\CommonMark\Renderer\RenderedContainer;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Xml\XmlNodeRendererInterface;
 
-final class TableRowRenderer implements NodeRendererInterface, XmlNodeRendererInterface
+final class TableRowRenderer implements ContainerNodeRendererInterface, XmlNodeRendererInterface
 {
     /**
      * @param TableRow $node
@@ -39,6 +40,22 @@ final class TableRowRenderer implements NodeRendererInterface, XmlNodeRendererIn
         $separator = $childRenderer->getInnerSeparator();
 
         return new HtmlElement('tr', $attrs, $separator . $childRenderer->renderNodes($node->children()) . $separator);
+    }
+
+    /**
+     * @param TableRow $node
+     *
+     * {@inheritDoc}
+     *
+     * @psalm-suppress MoreSpecificImplementedParamType
+     */
+    public function renderContainer(Node $node, ChildNodeRendererInterface $childRenderer): RenderedContainer
+    {
+        TableRow::assertInstanceOf($node);
+
+        $separator = $childRenderer->getInnerSeparator();
+
+        return RenderedContainer::element('tr', $node->data->get('attributes'), $node->children(), $separator, $separator);
     }
 
     public function getXmlTagName(Node $node): string
