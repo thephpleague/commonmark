@@ -16,12 +16,47 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Tests\Unit\Reference;
 
+use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Reference\ReferenceInterface;
 use League\CommonMark\Reference\ReferenceParser;
 use PHPUnit\Framework\TestCase;
 
 final class ReferenceParserTest extends TestCase
 {
+    public function testDefinitionAfterParagraphTextRemainsLiteral(): void
+    {
+        $parser = new ReferenceParser();
+        $parser->parse('Привет');
+        $parser->parse('[foo]: /url');
+
+        $this->assertSame([], $this->getReferences($parser));
+        $this->assertSame("Привет\n[foo]: /url", $parser->getParagraphContent());
+    }
+
+    public function testEmptyLineBeforeIndentedMultilineDefinition(): void
+    {
+        $parser = new ReferenceParser();
+        $parser->parse('');
+        $parser->parse(" \t[foo]:");
+        $parser->parse('/url');
+        $parser->parse('"title"');
+
+        $references = $this->getReferences($parser);
+        $this->assertCount(1, $references);
+        $this->assertSame('/url', $references[0]->getDestination());
+        $this->assertSame('title', $references[0]->getTitle());
+        $this->assertSame('', $parser->getParagraphContent());
+    }
+
+    public function testInvalidEncodingInParagraphStillThrows(): void
+    {
+        $parser = new ReferenceParser();
+        $parser->parse('text');
+
+        $this->expectException(UnexpectedEncodingException::class);
+        $parser->parse("\xff");
+    }
+
     public function testUnclosedTitleIsNotUsed(): void
     {
         $parser = new ReferenceParser();
