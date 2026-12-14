@@ -18,6 +18,7 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListBlock;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListItem;
 use League\CommonMark\Extension\CommonMark\Parser\Block\ListBlockStartParser;
+use League\CommonMark\Parser\Block\ParagraphParser;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Parser\MarkdownParserStateInterface;
 use League\Config\ConfigurationInterface;
@@ -26,6 +27,44 @@ use PHPUnit\Framework\TestCase;
 
 final class ListBlockStartParserTest extends TestCase
 {
+    public function testCustomMarkerAfterMultibytePrefixAndTab(): void
+    {
+        $cursor = new Cursor("é\t^ item");
+        $cursor->advance();
+
+        $parser = new ListBlockStartParser();
+        $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['^']]]));
+        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+
+        $this->assertNotNull($start);
+        $block = $start->getBlockParsers()[0]->getBlock();
+        \assert($block instanceof ListBlock);
+        $this->assertSame('^', $block->getListData()->bulletChar);
+        $this->assertSame(3, $block->getListData()->markerOffset);
+        $this->assertSame('item', $cursor->getRemainder());
+    }
+
+    public function testEmptyOrderedItemAfterPrefixCannotInterruptParagraph(): void
+    {
+        $cursor = new Cursor("é 1) \t");
+        $cursor->advance();
+        $state = $this->createMock(MarkdownParserStateInterface::class);
+        $state->method('getLastMatchedBlockParser')->willReturn(new ParagraphParser());
+
+        $this->assertNull((new ListBlockStartParser())->tryStart($cursor, $state));
+        $this->assertSame(1, $cursor->getPosition());
+    }
+
+    public function testDoesNotSearchAheadForListMarkers(): void
+    {
+        $cursor = new Cursor('> x 1. - item');
+        $cursor->advanceBy(2);
+
+        $parser = new ListBlockStartParser();
+        $this->assertNull($parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class)));
+        $this->assertSame(2, $cursor->getPosition());
+    }
+
     public function testOrderedListStartingAtOne(): void
     {
         $cursor = new Cursor('1. Foo');
