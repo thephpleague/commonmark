@@ -39,7 +39,7 @@ final class HtmlRenderer implements DocumentRendererInterface, ChildNodeRenderer
     {
         $this->environment->dispatch(new DocumentPreRenderEvent($document, 'html'));
 
-        $output = new RenderedContent($document, (string) $this->renderNode($document));
+        $output = new RenderedContent($document, $this->renderNodes([$document]));
 
         $event = new DocumentRenderedEvent($output);
         $this->environment->dispatch($event);
@@ -52,25 +52,78 @@ final class HtmlRenderer implements DocumentRendererInterface, ChildNodeRenderer
      */
     public function renderNodes(iterable $nodes): string
     {
+        $list = self::toNodeList($nodes);
+        if ($list === []) {
+            return '';
+        }
+
         $output = '';
 
-        $isFirstItem = true;
+        /** @var array<int, array{0: array<int, Node>, 1: int, 2: int, 3: ?RenderedContainer, 4: int}> $stack */
+        $stack = [
+            [$list, 0, \count($list), null, 0],
+        ];
+        $top   = 0;
 
-        foreach ($nodes as $node) {
-            if (! $isFirstItem && $node instanceof AbstractBlock) {
+        while ($top >= 0) {
+            $index = $stack[$top][1];
+            if ($index >= $stack[$top][2]) {
+                $container = $stack[$top][3];
+                if ($container !== null) {
+                    $output .= \strlen($output) > $stack[$top][4]
+                        ? $container->suffix
+                        : $container->emptySuffix;
+                }
+
+                unset($stack[$top]);
+                $top--;
+                continue;
+            }
+
+            $node           = $stack[$top][0][$index];
+            $stack[$top][1] = $index + 1;
+
+            if ($index > 0 && $node instanceof AbstractBlock) {
                 $output .= $this->getBlockSeparator();
             }
 
-            $output .= $this->renderNode($node);
+            $result = $this->renderNode($node);
+            if ($result instanceof RenderedContainer) {
+                $output .= $result->prefix;
 
-            $isFirstItem = false;
+                $children = self::toNodeList($result->children);
+                if ($children === []) {
+                    $output .= $result->emptySuffix;
+                    continue;
+                }
+
+                $top++;
+                $stack[$top] = [$children, 0, \count($children), $result, \strlen($output)];
+                continue;
+            }
+
+            $output .= $result;
         }
 
         return $output;
     }
 
     /**
-     * @return \Stringable|string
+     * @param iterable<Node> $nodes
+     *
+     * @return array<int, Node>
+     */
+    private static function toNodeList(iterable $nodes): array
+    {
+        if (\is_array($nodes)) {
+            return \array_values($nodes);
+        }
+
+        return \iterator_to_array($nodes, false);
+    }
+
+    /**
+     * @return RenderedContainer|\Stringable|string
      *
      * @throws NoMatchingRendererException
      */
@@ -80,7 +133,10 @@ final class HtmlRenderer implements DocumentRendererInterface, ChildNodeRenderer
 
         foreach ($renderers as $renderer) {
             \assert($renderer instanceof NodeRendererInterface);
-            if (($result = $renderer->render($node, $this)) !== null) {
+            $result = $renderer instanceof ContainerNodeRendererInterface
+                ? $renderer->renderContainer($node, $this)
+                : $renderer->render($node, $this);
+            if ($result !== null) {
                 return $result;
             }
         }
