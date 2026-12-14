@@ -1,4 +1,4 @@
-FROM php:7.4-cli-alpine
+FROM php:7.4-cli-alpine@sha256:0d67d81f60f4a400f1b68e3a41e910c98c5e08f49e515f6855561a0f24d37852
 
 ENV PHPIZE_DEPS \
     autoconf \
