@@ -76,7 +76,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
         // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
         $lastPosition = -1;
         $parsed       = true;
-        foreach ($this->matchParsers($contents) as $key => $matches) {
+        foreach ($this->matchParsers($cursor) as $key => $matches) {
             $matchPosition = \intdiv($key, $this->slotCount);
 
             if ($matchPosition !== $lastPosition) {
@@ -182,9 +182,10 @@ final class InlineParserEngine implements InlineParserEngineInterface
      *
      * @return array<int, string|non-empty-array<string>|list<non-empty-array<string>>>
      */
-    private function matchParsers(string $contents): array
+    private function matchParsers(Cursor $cursor): array
     {
-        $isMultibyte = ! \mb_check_encoding($contents, 'ASCII');
+        $contents    = $cursor->getLine();
+        $isMultibyte = $cursor->isMultibyte();
         $slotCount   = $this->slotCount;
 
         // Marks the string as valid UTF-8, so that /u matches against it at an offset, such as those in
