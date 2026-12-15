@@ -104,9 +104,13 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
             return null;
         }
 
-        // If it interrupts paragraph, make sure first line isn't blank
-        if ($inParagraph && ! \preg_match(RegexHelper::REGEX_NON_SPACE, $line, $matches, 0, $offset + $markerLength)) {
-            return null;
+        // An empty list item cannot interrupt a paragraph.
+        if ($inParagraph) {
+            // The cursor counts characters, but preg_match expects a byte offset.
+            $markerBytes = $data->type === ListBlock::TYPE_BULLET ? \strlen((string) $cursor->getCharacter($position)) : $markerLength;
+            if (! \preg_match(RegexHelper::REGEX_NON_SPACE, $line, $matches, 0, $offset + $markerBytes)) {
+                return null;
+            }
         }
 
         $cursor->advanceToNextNonSpaceOrTab(); // to start of marker

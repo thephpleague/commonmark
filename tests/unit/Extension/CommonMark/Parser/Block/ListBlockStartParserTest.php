@@ -44,6 +44,19 @@ final class ListBlockStartParserTest extends TestCase
         $this->assertSame('item', $cursor->getRemainder());
     }
 
+    public function testEmptyMultibyteBulletCannotInterruptParagraph(): void
+    {
+        $cursor = new Cursor('•');
+        $state  = $this->createMock(MarkdownParserStateInterface::class);
+        $state->method('getLastMatchedBlockParser')->willReturn(new ParagraphParser());
+
+        $parser = new ListBlockStartParser();
+        $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['•']]]));
+
+        $this->assertNull($parser->tryStart($cursor, $state));
+        $this->assertSame(0, $cursor->getPosition());
+    }
+
     public function testEmptyOrderedItemAfterPrefixCannotInterruptParagraph(): void
     {
         $cursor = new Cursor("é 1) \t");
