@@ -107,6 +107,7 @@ Custom parsers/renderers can be bundled into extensions which extend CommonMark.
  - [Marker Extension](https://github.com/noah1400/commonmark-marker-extension) - Adds support of highlighted text (`<mark>` HTML tag).
  - [Pygments Highlighter extension](https://github.com/DanielEScherzer/commonmark-ext-pygments-highlighter) - Adds support for highlighting code with the Pygments library.
  - [LatexRenderer extension](https://github.com/samwilson/commonmark-latex) - For rendering Markdown to LaTeX.
+ - [Phactorial Math extension](https://github.com/One-Learning-Community/phactorial/tree/main/packages/commonmark) - Renders math written in GitHub's syntax as SVG or MathML on the server. No JavaScript needed.
 
 Others can be found on [Packagist under the `commonmark-extension` package type](https://packagist.org/packages/league/commonmark?type=commonmark-extension).
 
