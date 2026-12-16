@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Parser;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\CloseBracketParser;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\OpenBracketParser;
@@ -81,6 +82,41 @@ final class InlineParserEngineTest extends TestCase
         $child = $paragraph->firstChild();
         $this->assertTrue($child instanceof Text);
         $this->assertSame('The quick brown fox jumps over the lazy dog', $child->getLiteral());
+    }
+
+    public function testNoMatchesWithAnEmptyOrPlainCell(): void
+    {
+        $environment = new Environment();
+        $environment->addInlineParser(new FakeInlineParser(InlineParserMatch::string('!')));
+        $engine    = new InlineParserEngine($environment, new ReferenceMap());
+        $paragraph = new Paragraph();
+
+        $engine->parse(" \t ", $paragraph);
+        $this->assertFalse($paragraph->hasChildren());
+
+        $engine->parse('  café 中文  ', $paragraph);
+        $this->assertCount(1, $paragraph->children());
+        $this->assertSame('café 中文', $paragraph->firstChild()->getLiteral());
+    }
+
+    public function testNoMatchesStillMergesExistingText(): void
+    {
+        $paragraph = new Paragraph();
+        $paragraph->appendChild(new Text('a'));
+        $paragraph->appendChild(new Text('b'));
+
+        (new InlineParserEngine(new Environment(), new ReferenceMap()))->parse('c', $paragraph);
+
+        $this->assertCount(1, $paragraph->children());
+        $this->assertSame('abc', $paragraph->firstChild()->getLiteral());
+    }
+
+    public function testNoMatchesStillRejectsInvalidUtf8(): void
+    {
+        $engine = new InlineParserEngine(new Environment(), new ReferenceMap());
+
+        $this->expectException(UnexpectedEncodingException::class);
+        $engine->parse("\xff", new Paragraph());
     }
 
     public function testParseWithMultipleMatchesAtMultibyteOffsets(): void

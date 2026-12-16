@@ -68,15 +68,25 @@ final class InlineParserEngine implements InlineParserEngineInterface
 
     public function parse(string $contents, AbstractBlock $block): void
     {
-        $contents = \trim($contents);
-        $cursor   = new Cursor($contents);
+        $contents   = \trim($contents);
+        $candidates = $this->matchParsers($contents);
+
+        // A fresh block with no matches needs neither delimiter processing nor adjacent text merging.
+        if ($candidates === [] && ! $block->hasChildren() && \mb_check_encoding($contents, 'UTF-8')) {
+            if ($contents !== '') {
+                $block->appendChild(new Text($contents));
+            }
+
+            return;
+        }
+
+        $cursor = new Cursor($contents);
 
         $inlineParserContext = new InlineParserContext($cursor, $block, $this->referenceMap, $this->environment->getConfiguration()->get('max_delimiters_per_line'));
 
-        // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
         $lastPosition = -1;
         $parsed       = true;
-        foreach ($this->matchParsers($contents) as $key => $matches) {
+        foreach ($candidates as $key => $matches) {
             $matchPosition = \intdiv($key, $this->slotCount);
 
             if ($matchPosition !== $lastPosition) {
@@ -114,6 +124,8 @@ final class InlineParserEngine implements InlineParserEngineInterface
                 }
             }
         }
+
+        unset($candidates);
 
         if (! $parsed) {
             $this->addPlainText((string) $cursor->getCurrentCharacter(), $block);
@@ -252,9 +264,8 @@ final class InlineParserEngine implements InlineParserEngineInterface
                 continue;
             }
 
-            // preg_replace_callback() re-validates UTF-8 on every call, even for a line already known to be
-            // valid, so skip it when the regex can't match at all
-            if ($isUtf8Regex && \preg_match($regex, $contents) !== 1) {
+            // Avoid setting up a replacement callback for parsers with no matches, including on ASCII input.
+            if (\preg_match($regex, $contents) !== 1) {
                 continue;
             }
 
