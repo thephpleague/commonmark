@@ -14,7 +14,9 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Extension\TaskList;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\TaskList\TaskListExtension;
 use League\CommonMark\MarkdownConverter;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +61,16 @@ Here's a test using `<del>`:
 And another which does not render the checkbox:
 
  - <del>[x] Checkbox inside of strikeout</del>
+
+Only the first block can start a task:
+
+- [x] first paragraph
+
+  [ ] second paragraph
+
+- # Heading
+
+  [x] after heading
 
 EOT;
 
@@ -110,6 +122,17 @@ EOT;
 <ul>
 <li><del>[x] Checkbox inside of strikeout</del></li>
 </ul>
+<p>Only the first block can start a task:</p>
+<ul>
+<li>
+<p><input checked="" disabled="" type="checkbox"> first paragraph</p>
+<p>[ ] second paragraph</p>
+</li>
+<li>
+<h1>Heading</h1>
+<p>[x] after heading</p>
+</li>
+</ul>
 
 EOT;
 
@@ -120,5 +143,25 @@ EOT;
         $converter = new MarkdownConverter($environment);
 
         $this->assertEquals($expected, $converter->convert($input)->getContent());
+    }
+
+    public function testTaskMarkersAfterAttributesAndFootnoteDefinitions(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TaskListExtension());
+        $environment->addExtension(new AttributesExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertStringContainsString(
+            '<li class="done"><input checked="" disabled="" type="checkbox"> Ship it</li>',
+            $converter->convert("- {.done}\n  [x] Ship it")->getContent()
+        );
+        $this->assertStringContainsString(
+            '<li><input checked="" disabled="" type="checkbox"> bar</li>',
+            $converter->convert("- [^1]: note\n\n  [x] bar\n\n[^1]")->getContent()
+        );
     }
 }
