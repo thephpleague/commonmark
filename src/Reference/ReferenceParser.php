@@ -300,10 +300,9 @@ final class ReferenceParser
             return false;
         }
 
-        // Did we find the end delimiter?
-        $endDelimiterFound = false;
-        if (\substr($title, -1) === $this->titleDelimiter) {
-            $endDelimiterFound = true;
+        // Did we find the end delimiter? The source must be checked, as the title can end with an escaped delimiter or an entity.
+        $endDelimiterFound = \preg_match('/(?<!\\\\)(?:\\\\{2})*' . \preg_quote($this->titleDelimiter, '/') . '$/D', $cursor->getPreviousText()) === 1;
+        if ($endDelimiterFound) {
             // Chop it off
             $title = \substr($title, 0, -1);
         }

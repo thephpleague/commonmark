@@ -55,3 +55,26 @@ title"
 [text-after-2]: /text-after-2 [other-2]: /other-2
 
 [after-valid] [text-after-2] [other-2]
+
+[escaped-quote]: /escaped-quote "say \"hi\"
+twice"
+
+[escaped-quote]
+
+[entity]: /entity 'it&#39;s &apos;
+fine'
+
+[entity]
+
+[escaped-paren]: /escaped-paren (one \)
+two)
+
+[escaped-paren]
+
+[escaped-backslash]: /escaped-backslash "C:\\"
+
+[escaped-backslash]
+
+[never-closed]: /never-closed "closed\"
+
+[never-closed]
