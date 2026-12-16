@@ -73,18 +73,20 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
     {
         $indent = $cursor->getIndent();
 
-        $tmpCursor = clone $cursor;
-        $tmpCursor->advanceToNextNonSpaceOrTab();
-        $rest = $tmpCursor->getRemainder();
+        // Match in place to avoid copying the rest of the line at each nesting level.
+        // Each skipped space or tab occupies one byte, regardless of its column width.
+        $line     = $cursor->getLine();
+        $position = $cursor->getNextNonSpacePosition();
+        $offset   = $cursor->getBytePosition() + $position - $cursor->getPosition();
 
-        if (\preg_match($this->listMarkerRegex ?? $this->generateListMarkerRegex(), $rest) === 1) {
+        if (\preg_match($this->listMarkerRegex ?? $this->generateListMarkerRegex(), $line, $matches, 0, $offset) === 1) {
             $data               = new ListData();
             $data->markerOffset = $indent;
             $data->type         = ListBlock::TYPE_BULLET;
             $data->delimiter    = null;
-            $data->bulletChar   = $rest[0];
+            $data->bulletChar   = $matches[0];
             $markerLength       = 1;
-        } elseif (($matches = RegexHelper::matchFirst('/^(\d{1,9})([.)])/', $rest)) && (! $inParagraph || (int) $matches[1] === 1)) {
+        } elseif (\preg_match('/\G(\d{1,9})([.)])/', $line, $matches, 0, $offset) === 1 && (! $inParagraph || (int) $matches[1] === 1)) {
             $data               = new ListData();
             $data->markerOffset = $indent;
             $data->type         = ListBlock::TYPE_ORDERED;
@@ -97,14 +99,18 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
         }
 
         // Make sure we have spaces after
-        $nextChar = $tmpCursor->peek($markerLength);
+        $nextChar = $cursor->getCharacter($position + $markerLength);
         if (! ($nextChar === null || $nextChar === "\t" || $nextChar === ' ')) {
             return null;
         }
 
-        // If it interrupts paragraph, make sure first line isn't blank
-        if ($inParagraph && ! RegexHelper::matchAt(RegexHelper::REGEX_NON_SPACE, $rest, $markerLength)) {
-            return null;
+        // An empty list item cannot interrupt a paragraph.
+        if ($inParagraph) {
+            // The cursor counts characters, but preg_match expects a byte offset.
+            $markerBytes = $data->type === ListBlock::TYPE_BULLET ? \strlen((string) $cursor->getCharacter($position)) : $markerLength;
+            if (! \preg_match(RegexHelper::REGEX_NON_SPACE, $line, $matches, 0, $offset + $markerBytes)) {
+                return null;
+            }
         }
 
         $cursor->advanceToNextNonSpaceOrTab(); // to start of marker
@@ -145,12 +151,12 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
     {
         // No configuration given - use the defaults
         if ($this->config === null) {
-            return $this->listMarkerRegex = '/^[*+-]/';
+            return $this->listMarkerRegex = '/\G[*+-]/';
         }
 
         $markers = $this->config->get('commonmark/unordered_list_markers');
         \assert(\is_array($markers));
 
-        return $this->listMarkerRegex = '/^[' . \preg_quote(\implode('', $markers), '/') . ']/';
+        return $this->listMarkerRegex = '/\G[' . \preg_quote(\implode('', $markers), '/') . ']/';
     }
 }
