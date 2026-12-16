@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Reference;
 
+use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\LinkParserHelper;
 
@@ -99,14 +100,30 @@ final class ReferenceParser
 
         $this->paragraph .= $line;
 
+        if ($line === '') {
+            return;
+        }
+
+        // Definitions can only precede paragraph text and must start with '[' after indentation.
+        // Lines continuing a definition still need the cursor, regardless of their first character.
+        if (
+            $this->state === self::PARAGRAPH ||
+            ($this->state === self::START_DEFINITION && ($line[\strspn($line, " \t")] ?? '') !== '[')
+        ) {
+            // Preserve the encoding check normally performed by the cursor.
+            if (! \mb_check_encoding($line, 'UTF-8')) {
+                throw new UnexpectedEncodingException('Unexpected encoding - UTF-8 or ASCII was expected');
+            }
+
+            $this->state = self::PARAGRAPH;
+
+            return;
+        }
+
         $cursor = new Cursor($line);
         while (! $cursor->isAtEnd()) {
             $result = false;
             switch ($this->state) {
-                case self::PARAGRAPH:
-                    // We're in a paragraph now. Link reference definitions can only appear at the beginning, so once
-                    // we're in a paragraph, there's no going back.
-                    return;
                 case self::START_DEFINITION:
                     $result = $this->parseStartDefinition($cursor);
                     break;
