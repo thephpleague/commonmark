@@ -28,24 +28,24 @@ to enhance your experience out-of-the-box depending on your specific use-cases.
 | Extension | Purpose | Version Introduced | GFM |
 | --------- | ------- | ------------------ | --- |
 | [Attributes] | Add HTML attributes (like `id` and `class`) from within the Markdown content | `1.5.0` | |
-| [Autolinks] | Enables automatic linking of URLs within text without needing to wrap them with Markdown syntax | `1.3.0`  | <i class="fab fa-github"></i> |
-| [Default Attributes] | Easily apply default HTML classes using configuration options to match your site's styles  | `2.0.0` | |
+| [Autolinks] | Enables automatic linking of URLs within text without needing to wrap them with Markdown syntax | `1.3.0` | <i class="fab fa-github"></i> |
+| [Default Attributes] | Easily apply default HTML classes using configuration options to match your site's styles | `2.0.0` | |
 | [Description Lists] | Create `<dl>` description lists using Markdown Extra's syntax | `2.0.0` | |
-| [Disallowed Raw HTML] | Disables certain kinds of HTML tags that could affect page rendering | `1.3.0`  | <i class="fab fa-github"></i> |
+| [Disallowed Raw HTML] | Disables certain kinds of HTML tags that could affect page rendering | `1.3.0` | <i class="fab fa-github"></i> |
 | [Embed] | Embed rich content (like videos, tweets, and more) from other websites | `2.3.0` | |
 | [External Links] | Tags external links with additional markup | `1.3.0` | |
 | [Footnotes] | Add footnote references throughout the document and show a listing of them at the bottom | `1.5.0` | |
-| [Front Matter] | Parses YAML front matter from your Markdown input |  `2.0.0` | |
+| [Front Matter] | Parses YAML front matter from your Markdown input | `2.0.0` | |
 | **[GitHub Flavored Markdown]** | Enables full support for GFM. Automatically includes the extensions noted in the `GFM` column (though you can certainly add them individually if you wish): | `1.3.0` | |
 | [Heading Permalinks] | Makes heading elements linkable | `1.4.0` | |
 | [Highlight] | Mark text as being highlighted for reference or notation purposes | `2.8.0` | |
 | [Inlines Only] | Only includes standard CommonMark inline elements - perfect for handling comments and other short bits of text where you only want bold, italic, links, etc. | `1.3.0` | |
 | [Mentions] | Easy parsing of `@mention` and `#123`-style references | `1.5.0` | |
 | [Normalize Headings] | Rewrites heading levels to produce a valid outline within a configured min/max range | `2.9.0` | |
-| [Strikethrough] | Allows using tilde characters (`~~`) for ~strikethrough~ formatting | `1.3.0`  | <i class="fab fa-github"></i> |
-| [Tables] | Enables you to create HTML tables | `1.3.0`  | <i class="fab fa-github"></i> |
+| [Strikethrough] | Allows using tilde characters (`~~`) for ~strikethrough~ formatting | `1.3.0` | <i class="fab fa-github"></i> |
+| [Tables] | Enables you to create HTML tables | `1.3.0` | <i class="fab fa-github"></i> |
 | [Table of Contents] | Automatically inserts links to the headings at the top of your document | `1.4.0` | |
-| [Task Lists] | Allows the creation of task lists | `1.3.0`  | <i class="fab fa-github"></i> |
+| [Task Lists] | Allows the creation of task lists | `1.3.0` | <i class="fab fa-github"></i> |
 | [Smart Punctuation] | Intelligently converts ASCII quotes, dashes, and ellipses to their fancy Unicode equivalents | `1.3.0` | |
 
 ## Usage
