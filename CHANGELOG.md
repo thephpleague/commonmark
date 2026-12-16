@@ -9,6 +9,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed escaped entities, such as `\&copy;`, being decoded in link destinations, link titles and info strings of fenced code blocks; now they are kept as text, like everywhere else
 - Fixed the title of a link reference definition ending too early, with the rest of it rendered as text, when a line of the title ends with an escaped quote or an entity such as `&quot;`
+- Fixed a multibyte character in the `commonmark/unordered_list_markers` option, such as `•`, also starting list items for other characters that share its first byte, such as `–` and `€`; the list's `bulletChar` now holds the full character instead of a single byte (#1214)
 
 ## [2.10.12] - 2026-12-10
 

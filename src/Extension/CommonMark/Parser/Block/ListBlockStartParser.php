@@ -30,11 +30,11 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
     private ?ConfigurationInterface $config = null;
 
     /**
-     * @psalm-var non-empty-string|null
+     * @var array<string, true>|null
      *
      * @psalm-readonly-allow-private-mutation
      */
-    private ?string $listMarkerRegex = null;
+    private ?array $bulletMarkers = null;
 
     public function setConfiguration(ConfigurationInterface $configuration): void
     {
@@ -79,13 +79,15 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
         $position = $cursor->getNextNonSpacePosition();
         $offset   = $cursor->getBytePosition() + $position - $cursor->getPosition();
 
-        if (\preg_match($this->listMarkerRegex ?? $this->generateListMarkerRegex(), $line, $matches, 0, $offset) === 1) {
+        $marker = $cursor->getNextNonSpaceCharacter();
+        if ($marker !== null && isset(($this->bulletMarkers ?? $this->loadBulletMarkers())[$marker])) {
             $data               = new ListData();
             $data->markerOffset = $indent;
             $data->type         = ListBlock::TYPE_BULLET;
             $data->delimiter    = null;
-            $data->bulletChar   = $matches[0];
+            $data->bulletChar   = $marker;
             $markerLength       = 1;
+            $markerBytes        = \strlen($marker);
         } elseif (\preg_match('/\G(\d{1,9})([.)])/', $line, $matches, 0, $offset) === 1 && (! $inParagraph || (int) $matches[1] === 1)) {
             $data               = new ListData();
             $data->markerOffset = $indent;
@@ -94,6 +96,7 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
             $data->delimiter    = $matches[2] === '.' ? ListBlock::DELIM_PERIOD : ListBlock::DELIM_PAREN;
             $data->bulletChar   = null;
             $markerLength       = \strlen($matches[0]);
+            $markerBytes        = $markerLength;
         } else {
             return null;
         }
@@ -106,8 +109,6 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
 
         // An empty list item cannot interrupt a paragraph.
         if ($inParagraph) {
-            // The cursor counts characters, but preg_match expects a byte offset.
-            $markerBytes = $data->type === ListBlock::TYPE_BULLET ? \strlen((string) $cursor->getCharacter($position)) : $markerLength;
             if (! \preg_match(RegexHelper::REGEX_NON_SPACE, $line, $matches, 0, $offset + $markerBytes)) {
                 return null;
             }
@@ -145,18 +146,27 @@ final class ListBlockStartParser implements BlockStartParserInterface, Configura
     }
 
     /**
-     * @psalm-return non-empty-string
+     * @return array<string, true>
      */
-    private function generateListMarkerRegex(): string
+    private function loadBulletMarkers(): array
     {
         // No configuration given - use the defaults
         if ($this->config === null) {
-            return $this->listMarkerRegex = '/\G[*+-]/';
+            return $this->bulletMarkers = ['*' => true, '+' => true, '-' => true];
         }
 
         $markers = $this->config->get('commonmark/unordered_list_markers');
         \assert(\is_array($markers));
 
-        return $this->listMarkerRegex = '/\G[' . \preg_quote(\implode('', $markers), '/') . ']/';
+        // Each configured string contributes every (UTF-8) character it contains
+        $this->bulletMarkers = [];
+        foreach ($markers as $marker) {
+            $chars = \preg_split('//u', (string) $marker, -1, \PREG_SPLIT_NO_EMPTY);
+            foreach ($chars === false ? \str_split((string) $marker) : $chars as $char) {
+                $this->bulletMarkers[(string) $char] = true;
+            }
+        }
+
+        return $this->bulletMarkers;
     }
 }

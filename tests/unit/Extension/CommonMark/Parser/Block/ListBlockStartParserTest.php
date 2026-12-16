@@ -57,6 +57,36 @@ final class ListBlockStartParserTest extends TestCase
         $this->assertSame(0, $cursor->getPosition());
     }
 
+    public function testMultibyteBulletCharIsTheFullCharacter(): void
+    {
+        $cursor = new Cursor("é\t• item");
+        $cursor->advance();
+
+        $parser = new ListBlockStartParser();
+        $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['-', '•']]]));
+        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+
+        $this->assertNotNull($start);
+        $block = $start->getBlockParsers()[0]->getBlock();
+        \assert($block instanceof ListBlock);
+        $this->assertSame('•', $block->getListData()->bulletChar);
+        $this->assertSame(3, $block->getListData()->markerOffset);
+        $this->assertSame(2, $block->getListData()->padding);
+        $this->assertSame('item', $cursor->getRemainder());
+    }
+
+    public function testMultibyteBulletDoesNotMatchCharactersSharingItsLeadByte(): void
+    {
+        $parser = new ListBlockStartParser();
+        $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['-', '•']]]));
+
+        foreach (['– item', '€ item'] as $line) {
+            $cursor = new Cursor($line);
+            $this->assertNull($parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class)), $line);
+            $this->assertSame(0, $cursor->getPosition());
+        }
+    }
+
     public function testEmptyOrderedItemAfterPrefixCannotInterruptParagraph(): void
     {
         $cursor = new Cursor("é 1) \t");
