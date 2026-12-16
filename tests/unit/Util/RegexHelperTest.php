@@ -276,9 +276,27 @@ final class RegexHelperTest extends TestCase
         $this->assertRegexMatches($regex, '</p>');
     }
 
-    public function testUnescape(): void
+    /**
+     * @dataProvider dataForTestUnescape
+     */
+    #[DataProvider('dataForTestUnescape')]
+    public function testUnescape(string $input, string $expected): void
     {
-        $this->assertEquals('foo(and(bar))', RegexHelper::unescape('foo(and\\(bar\\))'));
+        $this->assertSame($expected, RegexHelper::unescape($input));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function dataForTestUnescape(): iterable
+    {
+        yield 'escaped characters' => ['foo(and\\(bar\\))', 'foo(and(bar))'];
+        yield 'character that cannot be escaped' => ['\\a', '\\a'];
+        yield 'entities' => ['&copy; &#42; &#x2A;', '© * *'];
+        yield 'escaped entity' => ['\\&copy; \\&#42;', '&copy; &#42;'];
+        yield 'entity with an escaped semicolon' => ['&copy\\;', '&copy;'];
+        yield 'entity after an escaped backslash' => ['\\\\&copy;', '\\©'];
+        yield 'escaped character written as an entity' => ['&#92;*', '\\*'];
     }
 
     public function testIsEscapable(): void
