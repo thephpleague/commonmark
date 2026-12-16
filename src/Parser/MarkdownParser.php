@@ -32,6 +32,7 @@ use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
 use League\CommonMark\Parser\Block\DocumentBlockParser;
 use League\CommonMark\Parser\Block\ParagraphParser;
+use League\CommonMark\Parser\Block\RawLineContainerInterface;
 use League\CommonMark\Parser\Block\RawLineParserInterface;
 use League\CommonMark\Reference\MemoryLimitedReferenceMap;
 use League\CommonMark\Reference\ReferenceInterface;
@@ -117,14 +118,13 @@ final class MarkdownParser implements MarkdownParserInterface
         // replace NUL characters for security
         $line = \str_replace("\0", "\u{FFFD}", $line);
 
-        // Nested blocks must first let their containers consume prefixes and indentation.
-        $count = \count($this->activeBlockParsers);
-        if (
-            $count === 2
-            && $this->activeBlockParsers[1] instanceof RawLineParserInterface
-            && $this->activeBlockParsers[1]->tryAddLine($line)
-        ) {
-            return;
+        $count  = \count($this->activeBlockParsers);
+        $active = $this->activeBlockParsers[$count - 1];
+        if ($active instanceof RawLineParserInterface) {
+            $offset = $count === 2 ? 0 : $this->getContentOffset($line, $count);
+            if ($offset !== null && $active->tryAddLine($offset === 0 ? $line : \substr($line, $offset))) {
+                return;
+            }
         }
 
         $cursor = new Cursor($line);
@@ -199,6 +199,24 @@ final class MarkdownParser implements MarkdownParserInterface
                 $this->getActiveBlockParser()->addLine($cursor->getRemainder());
             }
         }
+    }
+
+    private function getContentOffset(string $line, int $count): ?int
+    {
+        $offset = 0;
+        for ($i = 1; $i < $count - 1; $i++) {
+            $container = $this->activeBlockParsers[$i];
+            if (! $container instanceof RawLineContainerInterface) {
+                return null;
+            }
+
+            $offset = $container->getContentOffset($line, $offset);
+            if ($offset === null) {
+                return null;
+            }
+        }
+
+        return $offset;
     }
 
     private function parseBlockContinuation(Cursor $cursor, int $count): ?int

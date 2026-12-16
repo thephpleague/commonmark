@@ -57,4 +57,13 @@ final class IndentedCodeParserTest extends TestCase
         self::assertSame(4, $block->getEndLine());
         self::assertSame("<pre><code>first\nsecond\n\nthird\n</code></pre>\n<p>next</p>\n", (string) $result);
     }
+
+    public function testIndentedCodeInsideAQuoteWithABlankLine(): void
+    {
+        $markdown = ">     first\n>     second\n>\n>     third\n";
+        self::assertSame(
+            "<blockquote>\n<pre><code>first\nsecond\n\nthird\n</code></pre>\n</blockquote>\n",
+            (string) (new CommonMarkConverter())->convert($markdown)
+        );
+    }
 }

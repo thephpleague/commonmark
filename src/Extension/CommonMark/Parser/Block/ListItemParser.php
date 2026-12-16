@@ -19,9 +19,10 @@ use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\RawLineContainerInterface;
 use League\CommonMark\Parser\Cursor;
 
-final class ListItemParser extends AbstractBlockContinueParser
+final class ListItemParser extends AbstractBlockContinueParser implements RawLineContainerInterface
 {
     /** @psalm-readonly */
     private ListItem $block;
@@ -44,6 +45,21 @@ final class ListItemParser extends AbstractBlockContinueParser
     public function canContain(AbstractBlock $childBlock): bool
     {
         return ! $childBlock instanceof ListItem;
+    }
+
+    /** @internal */
+    public function getContentOffset(string $line, int $offset): ?int
+    {
+        // A blank line consumes all indentation, even beyond the item prefix.
+        // Leave potentially blank lines and tab expansion to the cursor.
+        if ($line === '' || $line[-1] === ' ' || $line[-1] === "\t") {
+            return null;
+        }
+
+        $data  = $this->block->getListData();
+        $width = $data->markerOffset + $data->padding;
+
+        return \strspn($line, ' ', $offset, $width) === $width ? $offset + $width : null;
     }
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue

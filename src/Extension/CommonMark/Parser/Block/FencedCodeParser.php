@@ -44,8 +44,18 @@ final class FencedCodeParser extends AbstractBlockContinueParser implements RawL
     /** @internal */
     public function tryAddLine(string $line): bool
     {
-        if ($this->block->getOffset() !== 0 || \strpos($line, $this->block->getChar()) !== false || ! \mb_check_encoding($line, 'UTF-8')) {
+        if (\strpos($line, $this->block->getChar()) !== false || ! \mb_check_encoding($line, 'UTF-8')) {
             return false;
+        }
+
+        $indent = $this->block->getOffset();
+        if ($indent !== 0) {
+            $spaces = \strspn($line, ' ', 0, $indent);
+            if ($spaces < $indent && ($line[$spaces] ?? '') === "\t") {
+                return false;
+            }
+
+            $line = \substr($line, $spaces);
         }
 
         $this->addLine($line);

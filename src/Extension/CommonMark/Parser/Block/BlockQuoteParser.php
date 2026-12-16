@@ -18,9 +18,10 @@ use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\RawLineContainerInterface;
 use League\CommonMark\Parser\Cursor;
 
-final class BlockQuoteParser extends AbstractBlockContinueParser
+final class BlockQuoteParser extends AbstractBlockContinueParser implements RawLineContainerInterface
 {
     /** @psalm-readonly */
     private BlockQuote $block;
@@ -43,6 +44,12 @@ final class BlockQuoteParser extends AbstractBlockContinueParser
     public function canContain(AbstractBlock $childBlock): bool
     {
         return true;
+    }
+
+    /** @internal */
+    public function getContentOffset(string $line, int $offset): ?int
+    {
+        return ($line[$offset] ?? '') === '>' && ($line[$offset + 1] ?? '') === ' ' ? $offset + 2 : null;
     }
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue

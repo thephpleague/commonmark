@@ -19,7 +19,7 @@ namespace League\CommonMark\Parser\Block;
 interface RawLineParserInterface extends BlockContinueParserInterface
 {
     /**
-     * Consume an entire top-level line or return false without changing parser state.
+     * Consume the line after any container prefixes or return false without changing parser state.
      */
     public function tryAddLine(string $line): bool;
 }

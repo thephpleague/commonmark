@@ -33,10 +33,17 @@ final class FencedCodeParserTest extends TestCase
         self::assertSame("\tλ  \n\n", $parser->getBlock()->getLiteral());
     }
 
-    public function testIndentedFenceNeedsCursor(): void
+    public function testIndentedFenceStripsAtMostItsIndentAndDefersPartialTabs(): void
     {
         $parser = new FencedCodeParser(3, '~', 2);
-        self::assertFalse($parser->tryAddLine('  text'));
+        $parser->addLine('');
+        self::assertTrue($parser->tryAddLine('  text'));
+        self::assertTrue($parser->tryAddLine(' x'));
+        self::assertTrue($parser->tryAddLine("   \tmore"));
+        self::assertFalse($parser->tryAddLine(" \tpartial"));
+        $parser->closeBlock();
+
+        self::assertSame("text\nx\n \tmore\n", $parser->getBlock()->getLiteral());
     }
 
     public function testContainerPrefixesAndPotentialClosers(): void
@@ -46,6 +53,16 @@ final class FencedCodeParserTest extends TestCase
         self::assertSame(
             "<blockquote>\n<pre><code>one\n</code></pre>\n</blockquote>\n<pre><code>a\u{FFFD}b\n~~\n</code></pre>\n",
             (string) $converter->convert($markdown)
+        );
+    }
+
+    public function testNestedFenceFallsBackOnBlankLinesTabsAndMissingPrefixes(): void
+    {
+        $markdown = "> - ~~~\n>   first\n>    \n>   second\n>   ~~~\n\n- ~~~\n\tthird\noutside\n";
+
+        self::assertSame(
+            "<blockquote>\n<ul>\n<li>\n<pre><code>first\n\nsecond\n</code></pre>\n</li>\n</ul>\n</blockquote>\n<ul>\n<li>\n<pre><code>  third\n</code></pre>\n</li>\n</ul>\n<p>outside</p>\n",
+            (string) (new CommonMarkConverter())->convert($markdown)
         );
     }
 }
