@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.10.13] - 2026-12-15
+
 ### Changed
 - Improved the speed of parsing deeply nested lists that are followed by long lines, by matching list markers and thematic breaks without copying the rest of the line (#1209, #1210)
 - Improved the speed of parsing paragraphs by not creating a cursor for lines that cannot start a link reference definition (#1212)
@@ -971,7 +973,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.12...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.13...HEAD
+[2.10.13]: https://github.com/thephpleague/commonmark/compare/2.10.12...2.10.13
 [2.10.12]: https://github.com/thephpleague/commonmark/compare/2.10.11...2.10.12
 [2.10.11]: https://github.com/thephpleague/commonmark/compare/2.10.10...2.10.11
 [2.10.10]: https://github.com/thephpleague/commonmark/compare/2.10.9...2.10.10
