@@ -101,10 +101,17 @@ class Cursor
             throw new UnexpectedEncodingException('Unexpected encoding - UTF-8 or ASCII was expected');
         }
 
-        $this->line            = $line;
-        $this->length          = \mb_strlen($line, 'UTF-8') ?: 0;
-        $this->isMultibyte     = $this->length !== \strlen($line);
-        $this->lastTabPosition = $this->isMultibyte ? \mb_strrpos($line, "\t", 0, 'UTF-8') : \strrpos($line, "\t");
+        $this->line        = $line;
+        $this->length      = \mb_strlen($line, 'UTF-8') ?: 0;
+        $this->isMultibyte = $this->length !== \strlen($line);
+
+        // A forward byte search is cheaper than scanning backwards on tab-free lines.
+        // A tab byte cannot occur inside a multibyte UTF-8 character.
+        if (\strpos($line, "\t") === false) {
+            $this->lastTabPosition = false;
+        } else {
+            $this->lastTabPosition = $this->isMultibyte ? \mb_strrpos($line, "\t", 0, 'UTF-8') : \strrpos($line, "\t");
+        }
 
         if (! $this->isMultibyte) {
             return;
@@ -559,6 +566,12 @@ class Cursor
             \substr($this->line, $position);
 
         return $prefix . $subString;
+    }
+
+    /** @internal */
+    public function isMultibyte(): bool
+    {
+        return $this->isMultibyte;
     }
 
     public function getLine(): string
