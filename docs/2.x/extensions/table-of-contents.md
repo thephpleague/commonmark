@@ -150,13 +150,13 @@ All links in your table of contents will be shown in a flat, single-level list:
 ```html
 <ul class="table-of-contents">
     <li>
-        <p><a href="#level-2-heading">Level 2 Heading</a></p>
+        <a href="#content-level-2-heading">Level 2 Heading</a>
     </li>
     <li>
-        <p><a href="#level-4-heading">Level 4 Heading</a></p>
+        <a href="#content-level-4-heading">Level 4 Heading</a>
     </li>
     <li>
-        <p><a href="#level-3-heading">Level 3 Heading</a></p>
+        <a href="#content-level-3-heading">Level 3 Heading</a>
     </li>
 </ul>
 
@@ -172,17 +172,17 @@ Level 1 headings (`<h1>`) will appear on the first level of the list, with level
     <li>
         <ul>
             <li>
-                <p><a href="#level-2-heading">Level 2 Heading</a></p>
+                <a href="#content-level-2-heading">Level 2 Heading</a>
                 <ul>
                     <li>
                         <ul>
                             <li>
-                                <p><a href="#level-4-heading">Level 4 Heading</a></p>
+                                <a href="#content-level-4-heading">Level 4 Heading</a>
                             </li>
                         </ul>
                     </li>
                     <li>
-                        <p><a href="#level-3-heading">Level 3 Heading</a></p>
+                        <a href="#content-level-3-heading">Level 3 Heading</a>
                     </li>
                 </ul>
             </li>
@@ -200,15 +200,15 @@ Applies nesting, but handles edge cases (like incorrect nesting levels) as you'd
 ```html
 <ul class="table-of-contents">
     <li>
-        <p><a href="#level-2-heading">Level 2 Heading</a></p>
+        <a href="#content-level-2-heading">Level 2 Heading</a>
         <ul>
             <li>
-                <p><a href="#level-4-heading">Level 4 Heading</a></p>
+                <a href="#content-level-4-heading">Level 4 Heading</a>
             </li>
         </ul>
         <ul>
             <li>
-                <p><a href="#level-3-heading">Level 3 Heading</a></p>
+                <a href="#content-level-3-heading">Level 3 Heading</a>
             </li>
         </ul>
     </li>
