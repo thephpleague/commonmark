@@ -47,12 +47,12 @@ Result:
     Lorem ipsum dolor sit amet, consectetur adipiscing elit.
     Morbi<sup id="fnref:note1"><a class="footnote-ref" href="#fn:note1" role="doc-noteref">1</a></sup> leo risus, porta ac consectetur ac.
 </p>
-<div class="footnotes">
+<div class="footnotes" role="doc-endnotes">
     <hr />
     <ol>
-        <li class="footnote" id="fn:note1">
+        <li class="footnote" id="fn:note1" role="doc-endnote">
             <p>
-                Elit Malesuada Ridiculus <a class="footnote-backref" rev="footnote" href="#fnref:note1">↩</a>
+                Elit Malesuada Ridiculus&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:note1" role="doc-backlink">↩</a>
             </p>
         </li>
     </ol>
