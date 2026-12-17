@@ -23,6 +23,5 @@
  - [ ] Create a signed tag locally and push it up. Tag should be named `xx.yy.zz`. Confirm it with `git verify-tag`.
  - [ ] Go to GitHub and add release notes from the relevant `CHANGELOG` section.
  - [ ] Confirm the "Release provenance" workflow attached the archives, `.sha256` and `.sigstore.json` to the release. Anyone can then check an archive with `gh attestation verify commonmark-xx.yy.zz.zip --repo thephpleague/commonmark`.
- - [ ] Resync project on <https://libraries.io/packagist/league%2Fcommonmark/> (Packagist needs no action - it updates via webhook)
  - [ ] ???
  - [ ] PROFIT!!
