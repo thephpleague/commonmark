@@ -26,6 +26,7 @@ These custom options can be defined from within your [custom extension](/2.x/cus
 
 ```php
 use League\Config\ConfigurationBuilderInterface;
+use League\CommonMark\Environment\EnvironmentBuilderInterface;
 use League\CommonMark\Extension\ConfigurableExtensionInterface;
 use Nette\Schema\Expect;
 
