@@ -111,17 +111,16 @@ Because the `Environment` implements PSR-14's `ListenerProviderInterface` you'll
 Here's an example of a listener which uses the `DocumentParsedEvent` to add an `external-link` class to external URLs:
 
 ```php
-use League\CommonMark\Environment\EnvironmentInterface;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 
 class ExternalLinkProcessor
 {
-    private $environment;
+    private $host;
 
-    public function __construct(EnvironmentInterface $environment)
+    public function __construct(string $host)
     {
-        $this->environment = $environment;
+        $this->host = $host;
     }
 
     public function onDocumentParsed(DocumentParsedEvent $event): void
@@ -152,7 +151,7 @@ class ExternalLinkProcessor
 
         $host = parse_url($url, PHP_URL_HOST);
 
-        return $host != $this->environment->getConfiguration()->get('host');
+        return $host != $this->host;
     }
 }
 ```
@@ -160,16 +159,18 @@ class ExternalLinkProcessor
 And here's how you'd use it:
 
 ```php
-use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\MarkdownConverter;
 
 $env = new Environment();
+$env->addExtension(new CommonMarkCoreExtension());
 
-$listener = new ExternalLinkProcessor($env);
+$listener = new ExternalLinkProcessor('commonmark.thephpleague.com');
 $env->addEventListener(DocumentParsedEvent::class, [$listener, 'onDocumentParsed']);
 
-$converter = new CommonMarkConverter(['host' => 'commonmark.thephpleague.com'], $env);
+$converter = new MarkdownConverter($env);
 
 $input = 'My two favorite sites are <https://google.com> and <https://commonmark.thephpleague.com>';
 
