@@ -83,7 +83,7 @@ This configuration option also accepts an array of multiple strings and/or regex
 ```php
 $config = [
     'external_link' => [
-        'internal_hosts' => ['foo.example.com', 'bar.example.com', '/(^|\.)google\.com$/],
+        'internal_hosts' => ['foo.example.com', 'bar.example.com', '/(^|\.)google\.com$/'],
     ],
 ];
 ```
@@ -115,6 +115,7 @@ When an external link is detected, the `ExternalLinkProcessor` will set the `ext
 
 ```php
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
 use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
