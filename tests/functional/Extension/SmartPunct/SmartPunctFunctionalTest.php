@@ -76,6 +76,21 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
             'output'  => "<p><em>’90s</em>’</p>\n",
         ];
 
+        yield 'quote pair keeps an emphasis opener between its delimiters' => [
+            'input'   => "'I *can't* believe it,' he said.",
+            'output'  => "<p>‘I <em>can’t</em> believe it,’ he said.</p>\n",
+        ];
+
+        yield 'emphasis crossing a double quote pair' => [
+            'input'   => '"*a" b*',
+            'output'  => "<p>“<em>a” b</em></p>\n",
+        ];
+
+        yield 'quote pair keeps a quote opener of the other kind between its delimiters' => [
+            'input'   => "\"'a\" b'",
+            'output'  => "<p>“‘a” b’</p>\n",
+        ];
+
         yield 'quote pair at the start of link text' => [
             'input'   => "['a'](u)",
             'output'  => "<p><a href=\"u\">‘a’</a></p>\n",

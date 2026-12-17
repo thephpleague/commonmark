@@ -162,6 +162,25 @@ final class DelimiterStack
         $this->removeDelimiter($delimiter);
     }
 
+    /**
+     * Returns the last of the given openers that is still on the stack, dropping the ones after it that aren't
+     *
+     * @param list<DelimiterInterface> $openers
+     */
+    private function nearestOpenerOnStack(array &$openers): ?DelimiterInterface
+    {
+        while (($opener = \end($openers)) !== false) {
+            // removeDelimiter() clears both links, and a delimiter still on the stack without either is the top
+            if ($opener->getPrevious() !== null || $opener->getNext() !== null || $opener === $this->top) {
+                return $opener;
+            }
+
+            \array_pop($openers);
+        }
+
+        return null;
+    }
+
     private function removeDelimitersBetween(DelimiterInterface $opener, DelimiterInterface $closer): void
     {
         $delimiter      = $closer->getPrevious();
@@ -245,6 +264,10 @@ final class DelimiterStack
         /** @var array<string, int> $openersBottom */
         $openersBottom = [];
 
+        // Potential openers for processors that never move the nodes between a pair, by character
+        /** @var array<string, list<DelimiterInterface>> $nonWrappingOpeners */
+        $nonWrappingOpeners = [];
+
         $stackBottomPosition = \is_int($stackBottom) ? $stackBottom : self::getIndex($stackBottom);
 
         // Find first closer above stackBottom
@@ -256,6 +279,10 @@ final class DelimiterStack
 
             $delimiterProcessor = $processors->getDelimiterProcessor($closingDelimiterChar);
             if (! $closer->canClose() || $delimiterProcessor === null) {
+                if ($delimiterProcessor instanceof NonWrappingDelimiterProcessorInterface && $closer->canOpen()) {
+                    $nonWrappingOpeners[$closingDelimiterChar][] = $closer;
+                }
+
                 $closer = $closer->getNext();
                 continue;
             }
@@ -272,6 +299,12 @@ final class DelimiterStack
             $openerFound          = false;
             $potentialOpenerFound = false;
             $opener               = $closer->getPrevious();
+            if ($delimiterProcessor instanceof NonWrappingDelimiterProcessorInterface) {
+                // Pairs of these leave the delimiters between them on the stack, so start from the nearest
+                // opener of this kind instead of walking back over those delimiters again for every closer
+                $opener = isset($nonWrappingOpeners[$openingDelimiterChar]) ? $this->nearestOpenerOnStack($nonWrappingOpeners[$openingDelimiterChar]) : null;
+            }
+
             while ($opener !== null && ($openerPosition = self::getIndex($opener)) > $stackBottomPosition && $openerPosition >= ($openersBottom[$openersBottomCacheKey] ?? 0)) {
                 if ($opener->canOpen() && $opener->getChar() === $openingDelimiterChar) {
                     $potentialOpenerFound = true;
@@ -299,6 +332,10 @@ final class DelimiterStack
                     $this->removeDelimiter($closer);
                     $closer = $next;
                 } else {
+                    if ($delimiterProcessor instanceof NonWrappingDelimiterProcessorInterface && $closer->canOpen()) {
+                        $nonWrappingOpeners[$closingDelimiterChar][] = $closer;
+                    }
+
                     $closer = $closer->getNext();
                 }
 
@@ -317,11 +354,12 @@ final class DelimiterStack
             $openerNode->setLiteral(\substr($openerNode->getLiteral(), 0, -$useDelims));
             $closerNode->setLiteral(\substr($closerNode->getLiteral(), 0, -$useDelims));
 
-            $this->removeDelimitersBetween($opener, $closer);
-            // The delimiter processor can re-parent the nodes between opener and closer,
-            // so make sure they're contiguous already. Exclusive because we want to keep opener/closer themselves.
-            // Not needed when the processor never moves the nodes between them.
+            // A processor that never moves the nodes between opener and closer leaves the delimiters between them
+            // on the stack, so they can still pair with delimiters outside (as in commonmark.js and cmark)
             if (! $delimiterProcessor instanceof NonWrappingDelimiterProcessorInterface) {
+                $this->removeDelimitersBetween($opener, $closer);
+                // The delimiter processor can re-parent the nodes between opener and closer,
+                // so make sure they're contiguous already. Exclusive because we want to keep opener/closer themselves.
                 AdjacentTextMerger::mergeTextNodesBetweenExclusive($openerNode, $closerNode);
             }
 

@@ -17,6 +17,8 @@ namespace League\CommonMark\Delimiter\Processor;
  * Marker for delimiter processors that never wrap or move the nodes between a matched
  * opener and closer (for example, smart quotes, which only replace the delimiters themselves)
  *
+ * The delimiters between such a pair stay on the stack and can still pair with delimiters outside of it.
+ *
  * @internal
  */
 interface NonWrappingDelimiterProcessorInterface extends DelimiterProcessorInterface

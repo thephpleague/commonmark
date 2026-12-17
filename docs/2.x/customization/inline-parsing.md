@@ -145,6 +145,7 @@ Let's say you want to automatically convert smilies (or "frownies") to emoticon 
 
 ```php
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Parser\Inline\InlineParserInterface;
 use League\CommonMark\Parser\Inline\InlineParserMatch;
@@ -177,7 +178,7 @@ class SmilieParser implements InlineParserInterface
 
 $environment = new Environment();
 $environment->addExtension(new CommonMarkCoreExtension());
-$environment->addInlineParser(new SmilieParserParser());
+$environment->addInlineParser(new SmilieParser());
 ```
 
 ## Tips
