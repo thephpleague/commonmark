@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed SmartPunct quote pairs dropping the emphasis delimiters between them, so `'I *can't* believe it,' he said.` lost its emphasis; like in commonmark.js and cmark, a pair of quotes no longer stops the delimiters inside it from pairing with ones outside
+
 ## [2.10.13] - 2026-12-15
 
 ### Changed
