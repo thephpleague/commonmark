@@ -7,8 +7,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed SmartPunct quote pairs dropping the emphasis delimiters between them, so `'I *can't* believe it,' he said.` lost its emphasis; like in commonmark.js and cmark, a pair of quotes no longer stops the delimiters inside it from pairing with ones outside
-- Fixed a space from an entity such as `&#32;` counting towards a hard line break when typed spaces follow it at the end of a line, so `a&#32; ` followed by a newline became a hard break and lost the entity's space; now only the typed spaces count, like in commonmark.js and cmark
+- Fixed SmartPunct quote pairs dropping the emphasis delimiters between them, so `'I *can't* believe it,' he said.` lost its emphasis; like in commonmark.js, a pair of quotes no longer stops the delimiters inside it from pairing with ones outside (#1221)
+- Fixed a space from an entity such as `&#32;` counting towards a hard line break when typed spaces follow it at the end of a line, so `a&#32; ` followed by a newline became a hard break and lost the entity's space; now only the typed spaces count, like in commonmark.js and cmark (#1222)
 
 ## [2.10.13] - 2026-12-15
 
