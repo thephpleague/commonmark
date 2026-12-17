@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed a space from an entity such as `&#32;` counting towards a hard line break when typed spaces follow it at the end of a line, so `a&#32; ` followed by a newline became a hard break and lost the entity's space; now only the typed spaces count, like in commonmark.js and cmark
+
 ## [2.10.13] - 2026-12-15
 
 ### Changed
