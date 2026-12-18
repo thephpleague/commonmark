@@ -739,6 +739,18 @@ $cases = [
         'input' => static fn($n) => \str_repeat('a.', $n) . "\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('a.', $n) . '</p>',
     ],
+    'Email autolink followed by many trailing periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.com' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p><a href="mailto:a@b.com">a@b.com</a>' . \str_repeat('.', $n) . '</p>',
+    ],
+    'Email autolink candidate ending in many periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p>a@b.' . \str_repeat('.', $n) . '</p>',
+    ],
     'Unterminated footnote references' => [
         'extension' => 'footnotes',
         'sizes' => [1_000, 10_000, 100_000],

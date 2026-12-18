@@ -33,15 +33,20 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     public function parse(InlineParserContext $inlineContext): bool
     {
-        $email = $inlineContext->getFullMatch();
-        // The last character cannot be - or _
-        if (\in_array(\substr($email, -1), ['-', '_'], true)) {
+        $fullMatch = $inlineContext->getFullMatch();
+        // Strip any trailing dots; they remain on the cursor to be parsed as text
+        $email = \rtrim($fullMatch, '.');
+
+        // Match cmark-gfm: the address must end with an ASCII letter
+        $lastChar       = \substr($email, -1);
+        $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
+        if (! $endsWithLetter) {
             return false;
         }
 
-        // Does the URL end with punctuation that should be stripped?
-        if (\substr($email, -1) === '.') {
-            $email = \substr($email, 0, -1);
+        // The regex requires a dot in the domain, but trimming trailing dots can remove it (e.g. foo@bar..)
+        if ($email !== $fullMatch && \strpos($email, '.', (int) \strpos($email, '@')) === false) {
+            return false;
         }
 
         $inlineContext->getCursor()->advanceBy(\strlen($email));

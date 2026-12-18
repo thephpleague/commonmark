@@ -57,6 +57,28 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b.c+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:+d@e.f">+d@e.f</a></p>'];
         yield [\str_repeat('a.', 5000) . ' no at sign', '<p>' . \str_repeat('a.', 5000) . ' no at sign</p>'];
 
+        // cmark-gfm parity: drop all trailing dots and require the address to end with a letter
+        yield ['Upgrade to react@18.3 first.', '<p>Upgrade to react@18.3 first.</p>'];
+        yield ['Prettier@3.9.0', '<p>Prettier@3.9.0</p>'];
+        yield ['- @astrojs/vite-plugin-astro@0.1.6', "<ul>\n<li>@astrojs/vite-plugin-astro@0.1.6</li>\n</ul>"];
+        yield ['foo@bar.a1', '<p>foo@bar.a1</p>'];
+        yield ['user@host.lab2', '<p>user@host.lab2</p>'];
+        yield ['user@host.lab2.', '<p>user@host.lab2.</p>'];
+        yield ['react@18.3.', '<p>react@18.3.</p>'];
+        yield ['foo@bar.com-.', '<p>foo@bar.com-.</p>'];
+        yield ['foo@bar.com_.', '<p>foo@bar.com_.</p>'];
+        yield ['foo@example.com...', '<p><a href="mailto:foo@example.com">foo@example.com</a>...</p>'];
+        yield ['foo@bar..', '<p>foo@bar..</p>'];
+        yield ['first.last@bar..', '<p>first.last@bar..</p>'];
+        yield ['user@example.xn--11b4c3d', '<p><a href="mailto:user@example.xn--11b4c3d">user@example.xn--11b4c3d</a></p>'];
+        yield ['user@example.xn--p1ai', '<p><a href="mailto:user@example.xn--p1ai">user@example.xn--p1ai</a></p>'];
+        yield ['a@b.1+d@e.f', '<p>a@b.1<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['foo@example.COM', '<p><a href="mailto:foo@example.COM">foo@example.COM</a></p>'];
+        yield ['foo@1.2.com', '<p><a href="mailto:foo@1.2.com">foo@1.2.com</a></p>'];
+
+        // Angle-bracket email autolinks use the CommonMark grammar and are not affected
+        yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
+
         // Regression: CommonMark autolinks should not be double-linked
         yield ['<foo@example.com>', '<p><a href="mailto:foo@example.com">foo@example.com</a></p>'];
         yield ['[me@mydomain.com](mailto:me@mydomain.com)', '<p><a href="mailto:me@mydomain.com">me@mydomain.com</a></p>'];
