@@ -81,10 +81,12 @@ final class UrlAutolinkParser implements InlineParserInterface
      */
     public function __construct(array $allowedProtocols = ['http', 'https', 'ftp'], string $defaultProtocol = 'http')
     {
+        $quotedProtocols = \array_map(static fn (string $protocol): string => \preg_quote($protocol, '~'), $allowedProtocols);
+
         /**
          * @psalm-suppress PropertyTypeCoercion
          */
-        $this->finalRegex = \sprintf(self::REGEX, \implode('|', $allowedProtocols));
+        $this->finalRegex = \sprintf(self::REGEX, \implode('|', $quotedProtocols));
 
         foreach ($allowedProtocols as $protocol) {
             $this->prefixes[] = $protocol . '://';
