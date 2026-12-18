@@ -17,11 +17,12 @@ use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\RawLineParserInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\ArrayCollection;
 use League\CommonMark\Util\RegexHelper;
 
-final class FencedCodeParser extends AbstractBlockContinueParser
+final class FencedCodeParser extends AbstractBlockContinueParser implements RawLineParserInterface
 {
     /** @psalm-readonly */
     private FencedCode $block;
@@ -38,6 +39,18 @@ final class FencedCodeParser extends AbstractBlockContinueParser
     public function getBlock(): FencedCode
     {
         return $this->block;
+    }
+
+    /** @internal */
+    public function tryAddLine(string $line): bool
+    {
+        if ($this->block->getOffset() !== 0 || \strpos($line, $this->block->getChar()) !== false || ! \mb_check_encoding($line, 'UTF-8')) {
+            return false;
+        }
+
+        $this->addLine($line);
+
+        return true;
     }
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
