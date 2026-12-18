@@ -20,9 +20,10 @@ use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\RawLineContainerInterface;
 use League\CommonMark\Parser\Cursor;
 
-final class ListBlockParser extends AbstractBlockContinueParser
+final class ListBlockParser extends AbstractBlockContinueParser implements RawLineContainerInterface
 {
     /** @psalm-readonly */
     private ListBlock $block;
@@ -45,6 +46,12 @@ final class ListBlockParser extends AbstractBlockContinueParser
     public function canContain(AbstractBlock $childBlock): bool
     {
         return $childBlock instanceof ListItem;
+    }
+
+    /** @internal */
+    public function getContentOffset(string $line, int $offset): ?int
+    {
+        return $offset;
     }
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
