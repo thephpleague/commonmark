@@ -22,6 +22,22 @@ use PHPUnit\Framework\TestCase;
 
 final class FootnoteExtensionTest extends TestCase
 {
+    public function testRepeatedReferenceSkipsExplicitLabels(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+        $html      = (string) $converter->convert("A[^a] B[^a] C[^a__2] D[^b]\n\n[^a]: One\n\n[^a__2]: Two\n\n[^b]: Three");
+
+        $this->assertSame(1, \substr_count($html, 'id="fnref:a__2"'));
+        $this->assertStringContainsString('id="fnref:a__3"', $html);
+        $this->assertStringContainsString('href="#fnref:a__3"', $html);
+        $this->assertStringContainsString('href="#fn:a__2" role="doc-noteref">2</a>', $html);
+        $this->assertStringContainsString('href="#fn:b" role="doc-noteref">3</a>', $html);
+    }
+
     /**
      * @dataProvider dataForIntegrationTest
      *
