@@ -6,6 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Added
+- Added `BlockContinueParserWithFastPathInterface`, which lets a block parser add plain lines to its block without `MarkdownParser` creating a cursor for each one (#1216)
+
+### Changed
+- Improved the speed of parsing fenced and indented code blocks that aren't inside another block, by adding their plain lines without creating a cursor (#1216)
+
 ## [2.10.16] - 2026-12-21
 
 ### Changed

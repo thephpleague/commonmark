@@ -27,6 +27,7 @@ use League\CommonMark\Input\MarkdownInput;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\BlockContinueParserWithFastPathInterface;
 use League\CommonMark\Parser\Block\BlockContinueParserWithInlinesInterface;
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
@@ -49,9 +50,6 @@ final class MarkdownParser implements MarkdownParserInterface
 
     /** @psalm-readonly-allow-private-mutation */
     private int $lineNumber = 0;
-
-    /** @psalm-readonly-allow-private-mutation */
-    private Cursor $cursor;
 
     /**
      * @var array<int, BlockContinueParserInterface>
@@ -119,14 +117,26 @@ final class MarkdownParser implements MarkdownParserInterface
         // replace NUL characters for security
         $line = \str_replace("\0", "\u{FFFD}", $line);
 
-        $this->cursor = new Cursor($line);
+        // Only a top-level block may skip the cursor; nested blocks need their containers to consume prefixes first.
+        // Invalid UTF-8 is left for the Cursor to reject, as it would be without the fast path.
+        $count = \count($this->activeBlockParsers);
+        if (
+            $count === 2
+            && $this->activeBlockParsers[1] instanceof BlockContinueParserWithFastPathInterface
+            && \mb_check_encoding($line, 'UTF-8')
+            && $this->activeBlockParsers[1]->tryContinueWithoutCursor($line)
+        ) {
+            return;
+        }
 
-        $matches = $this->parseBlockContinuation();
+        $cursor = new Cursor($line);
+
+        $matches = $this->parseBlockContinuation($cursor, $count);
         if ($matches === null) {
             return;
         }
 
-        $unmatchedBlocks = \count($this->activeBlockParsers) - $matches;
+        $unmatchedBlocks = $count - $matches;
         $blockParser     = $this->activeBlockParsers[$matches - 1];
         $startedNewBlock = false;
 
@@ -135,8 +145,8 @@ final class MarkdownParser implements MarkdownParserInterface
         $tryBlockStarts = $blockParser->getBlock() instanceof Paragraph || $blockParser->isContainer();
         while ($tryBlockStarts) {
             // this is a little performance optimization
-            if ($this->cursor->isBlank()) {
-                $this->cursor->advanceToEnd();
+            if ($cursor->isBlank()) {
+                $cursor->advanceToEnd();
                 break;
             }
 
@@ -144,14 +154,14 @@ final class MarkdownParser implements MarkdownParserInterface
                 break;
             }
 
-            $blockStart = $this->findBlockStart($blockParser);
+            $blockStart = $this->findBlockStart($cursor, $blockParser);
             if ($blockStart === null || $blockStart->isAborting()) {
-                $this->cursor->advanceToNextNonSpaceOrTab();
+                $cursor->advanceToNextNonSpaceOrTab();
                 break;
             }
 
             if (($state = $blockStart->getCursorState()) !== null) {
-                $this->cursor->restoreState($state);
+                $cursor->restoreState($state);
             }
 
             $startedNewBlock = true;
@@ -176,8 +186,8 @@ final class MarkdownParser implements MarkdownParserInterface
         // What remains at the offset is a text line. Add the text to the appropriate block.
 
         // First check for a lazy paragraph continuation:
-        if (! $startedNewBlock && ! $this->cursor->isBlank() && $this->getActiveBlockParser()->canHaveLazyContinuationLines()) {
-            $this->getActiveBlockParser()->addLine($this->cursor->getRemainder());
+        if (! $startedNewBlock && ! $cursor->isBlank() && $this->getActiveBlockParser()->canHaveLazyContinuationLines()) {
+            $this->getActiveBlockParser()->addLine($cursor->getRemainder());
         } else {
             // finalize any blocks not matched
             if ($unmatchedBlocks > 0) {
@@ -185,34 +195,34 @@ final class MarkdownParser implements MarkdownParserInterface
             }
 
             if (! $blockParser->isContainer()) {
-                $this->getActiveBlockParser()->addLine($this->cursor->getRemainder());
-            } elseif (! $this->cursor->isBlank()) {
+                $this->getActiveBlockParser()->addLine($cursor->getRemainder());
+            } elseif (! $cursor->isBlank()) {
                 $this->addChild(new ParagraphParser());
-                $this->getActiveBlockParser()->addLine($this->cursor->getRemainder());
+                $this->getActiveBlockParser()->addLine($cursor->getRemainder());
             }
         }
     }
 
-    private function parseBlockContinuation(): ?int
+    private function parseBlockContinuation(Cursor $cursor, int $count): ?int
     {
         // For each containing block, try to parse the associated line start.
         // The document will always match, so we can skip the first block parser and start at 1 matches
         $matches = 1;
-        for ($i = 1; $i < \count($this->activeBlockParsers); $i++) {
+        for ($i = 1; $i < $count; $i++) {
             $blockParser   = $this->activeBlockParsers[$i];
-            $blockContinue = $blockParser->tryContinue(clone $this->cursor, $this->getActiveBlockParser());
+            $blockContinue = $blockParser->tryContinue(clone $cursor, $this->activeBlockParsers[$count - 1]);
             if ($blockContinue === null) {
                 break;
             }
 
             if ($blockContinue->isFinalize()) {
-                $this->closeBlockParsers(\count($this->activeBlockParsers) - $i, $this->lineNumber);
+                $this->closeBlockParsers($count - $i, $this->lineNumber);
 
                 return null;
             }
 
             if (($state = $blockContinue->getCursorState()) !== null) {
-                $this->cursor->restoreState($state);
+                $cursor->restoreState($state);
             }
 
             $matches++;
@@ -221,13 +231,13 @@ final class MarkdownParser implements MarkdownParserInterface
         return $matches;
     }
 
-    private function findBlockStart(BlockContinueParserInterface $lastMatchedBlockParser): ?BlockStart
+    private function findBlockStart(Cursor $cursor, BlockContinueParserInterface $lastMatchedBlockParser): ?BlockStart
     {
         $matchedBlockParser = new MarkdownParserState($this->getActiveBlockParser(), $lastMatchedBlockParser);
 
         foreach ($this->environment->getBlockStartParsers() as $blockStartParser) {
             \assert($blockStartParser instanceof BlockStartParserInterface);
-            if (($result = $blockStartParser->tryStart(clone $this->cursor, $matchedBlockParser)) !== null) {
+            if (($result = $blockStartParser->tryStart(clone $cursor, $matchedBlockParser)) !== null) {
                 return $result;
             }
         }
