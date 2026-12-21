@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.10.16] - 2026-12-21
+
 ### Changed
 - GFM URL autolinks now follow the GFM spec's domain rules more closely, so some URLs that were linked before are now left as text (#1192):
   - A host with an underscore in either of its last two labels is no longer linked, unless it has more than 10 dots; for example `http://my_host/` or `www.a_b.example`. Underscores at the end of a host are still treated as trailing punctuation when only whitespace or punctuation follows, so emphasized URLs like `_www.example.com_` are still linked, but `www.a.b_#x` and `http://a.b_?x` are now left as text, as on GitHub
@@ -16,7 +18,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Improved the speed of converting GFM tables, and of inline parsing for text that no inline parser can match (#1217)
 
 ### Fixed
-- Fixed a line after a table that holds only an HTML tag, such as `<br>`, `<img src="logo.png">` or `</span>`, being added to the table as a row; now it ends the table and starts an HTML block, as in GFM
+- Fixed a line after a table that holds only an HTML tag, such as `<br>`, `<img src="logo.png">` or `</span>`, being added to the table as a row; now it ends the table and starts an HTML block, as in GFM (#1232)
 - Fixed a repeated footnote reference taking the label of a different footnote with an explicit `label__N` name, which numbered notes wrongly and could render a footnote outside the list (#1229)
 - Fixed the Autolink extension linking email-like strings that don't end with a letter, such as `react@18.3` or a bare `user@host.lab2`, and mishandling dots in or after an address, such as `foo@example.com...`, or treating a rejected domain as the start of the next address, such as in `user@localhost+tag@example.com`; all now match GitHub (#1227, #1228)
 - Fixed GFM URL autolinks with more `)` than `(` losing characters other than `)` from their end, which could split a multi-byte character and produce invalid UTF-8; for example, `https://x.y/)a)` now links `https://x.y/)a` instead of `https://x.y/)`. Unmatched `)`, trailing punctuation and entity references are now trimmed one at a time, in any order; for example, `https://x.y/a.).)` and `https://x.y/a&amp;&lt;` now link `https://x.y/a` (#1192)
@@ -1002,7 +1004,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.15...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.16...HEAD
+[2.10.16]: https://github.com/thephpleague/commonmark/compare/2.10.15...2.10.16
 [2.10.15]: https://github.com/thephpleague/commonmark/compare/2.10.14...2.10.15
 [2.10.14]: https://github.com/thephpleague/commonmark/compare/2.10.13...2.10.14
 [2.10.13]: https://github.com/thephpleague/commonmark/compare/2.10.12...2.10.13
