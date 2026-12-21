@@ -850,6 +850,11 @@ $cases = [
         'sizes' => [100, 1_000, 10_000],
         'input' => static fn($n) => \str_repeat('_www.' . \str_repeat('a', 100), $n) . "\n",
     ],
+    'Rejected www autolink hosts followed by symbols' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('~www.a_a+', $n) . "\n",
+    ],
 ];
 
 print("Running " . \count($cases) . " pathological test cases with pcre.jit=$jit\n\n");

@@ -61,6 +61,7 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://___ end', '<p>http://___ end</p>'];
         yield ['http://_. end', '<p>http://_. end</p>'];
         yield ['ftp://___ end', '<p>ftp://___ end</p>'];
+        yield ['see http://', '<p>see http://</p>'];
 
         // Only a lowercase "www." starts an autolink, but schemes are case-insensitive
         yield ['WWW.x.y end', '<p>WWW.x.y end</p>'];
@@ -94,6 +95,7 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['www.a.b_ end', '<p><a href="http://www.a.b">www.a.b</a>_ end</p>'];
         yield ['see _www.example.com_ here', '<p>see <em><a href="http://www.example.com">www.example.com</a></em> here</p>'];
         yield ['see _http://example.com_ here', '<p>see <em><a href="http://example.com">http://example.com</a></em> here</p>'];
+        yield ['_www.example.com_: x', '<p><em><a href="http://www.example.com">www.example.com</a></em>: x</p>'];
         yield ['_www.example.com_. end', '<p><em><a href="http://www.example.com">www.example.com</a></em>. end</p>'];
         yield ['__www.example.com__.', '<p><strong><a href="http://www.example.com">www.example.com</a></strong>.</p>'];
         yield ['_http://example.com_foo end', '<p>_http://example.com_foo end</p>'];
@@ -101,11 +103,13 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['www.example.com_/ end', '<p>www.example.com_/ end</p>'];
         yield ['http://a.b_:80 end', '<p>http://a.b_:80 end</p>'];
 
-        // Underscores in userinfo don't count, but the host after it is checked
-        yield ['http://user_name@example.com/ end', '<p><a href="http://user_name@example.com/">http://user_name@example.com/</a> end</p>'];
-        yield ['ftp://my_user:pw@ftp.example.com/ end', '<p><a href="ftp://my_user:pw@ftp.example.com/">ftp://my_user:pw@ftp.example.com/</a> end</p>'];
-        yield ['http://user@my_host.com/ end', '<p>http://<a href="mailto:user@my_host.com">user@my_host.com</a>/ end</p>'];
-        yield ['http://user@___ end', '<p>http://user@___ end</p>'];
+        // Like cmark-gfm, the domain check starts after "://" and stops at the "@" of any userinfo
+        yield ['http://user_name@example.com/ end', '<p>http://<a href="mailto:user_name@example.com">user_name@example.com</a>/ end</p>'];
+        yield ['http://_u@a.b/ end', '<p>http://<a href="mailto:_u@a.b">_u@a.b</a>/ end</p>'];
+        yield ['ftp://my_user:pw@ftp.example.com/ end', '<p>ftp://my_user:<a href="mailto:pw@ftp.example.com">pw@ftp.example.com</a>/ end</p>'];
+        yield ['http://user@my_host.com/ end', '<p><a href="http://user@my_host.com/">http://user@my_host.com/</a> end</p>'];
+        yield ['http://user@_a.b/ end', '<p><a href="http://user@_a.b/">http://user@_a.b/</a> end</p>'];
+        yield ['http://user@___ end', '<p><a href="http://user@">http://user@</a>___ end</p>'];
         yield ['http://my_host/ end', '<p>http://my_host/ end</p>'];
 
         // IPv6 literals are linked
@@ -113,28 +117,25 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://[::1]:8080/x end', '<p><a href="http://[::1]:8080/x">http://[::1]:8080/x</a> end</p>'];
         yield ['http://[::1]x end', '<p>http://[::1]x end</p>'];
 
+        // Characters after a port aren't checked
+        yield ['http://a.b:80x end', '<p><a href="http://a.b:80">http://a.b:80</a>x end</p>'];
+        yield ['http://a.b:80_x end', '<p><a href="http://a.b:80">http://a.b:80</a>_x end</p>'];
+        yield ['http://a.b:80é中 end', '<p><a href="http://a.b:80">http://a.b:80</a>é中 end</p>'];
+        yield ['http://a.b:x end', '<p><a href="http://a.b">http://a.b</a>:x end</p>'];
+
         // A host the regex only partly matches is not linked
-        yield ['http://a.b:80x end', '<p>http://a.b:80x end</p>'];
         yield ['http://a.b-/c end', '<p>http://a.b-/c end</p>'];
         yield ['http://a.b-:80/x end', '<p>http://a.b-:80/x end</p>'];
         yield ['http://a.b_/c?d#e end', '<p>http://a.b_/c?d#e end</p>'];
         yield ['www.a.b.c.d.e.f.g.h.i.j_k end', '<p>www.a.b.c.d.e.f.g.h.i.j_k end</p>'];
-        yield ['http://a.b:80é中 end', '<p>http://a.b:80é中 end</p>'];
         yield ['http://[::1]é中 end', '<p>http://[::1]é中 end</p>'];
 
-        // Any query that survives trimming counts as following the host, so its underscores are checked
+        // Any query counts as following the host, so its underscores are checked
         yield ['http://foo_?é end', '<p>http://foo_?é end</p>'];
         yield ['http://foo_?=1 end', '<p>http://foo_?=1 end</p>'];
-        yield ['http://a.b_?%71=x end', '<p>http://a.b_?%71=x end</p>'];
-        yield ['http://a.b_?.x end', '<p>http://a.b_?.x end</p>'];
-        yield ['http://a.b_?. end', '<p><a href="http://a.b">http://a.b</a>_?. end</p>'];
-        yield ['http://a.b_?%7 end', '<p><a href="http://a.b">http://a.b</a>_?%7 end</p>'];
-        yield ['http://foo_?"x" end', '<p><a href="http://foo">http://foo</a>_?&quot;x&quot; end</p>'];
-        yield ['http://foo_?&amp; end', '<p><a href="http://foo">http://foo</a>_?&amp; end</p>'];
-        yield ['http://foo_?.&frac12;. end', '<p><a href="http://foo">http://foo</a>_?.½. end</p>'];
-        yield ['http://foo_?&amp;x end', '<p>http://foo_?&amp;x end</p>'];
-        yield ['http://foo_?&; end', '<p>http://foo_?&amp;; end</p>'];
-        yield ["http://foo_?\u{0301} end", "<p><a href=\"http://foo\">http://foo</a>_?\u{0301} end</p>"];
+        yield ['http://a.b_?. end', '<p>http://a.b_?. end</p>'];
+        yield ['http://foo_?&amp; end', '<p>http://foo_?&amp; end</p>'];
+        yield ['_www.example.com_? end', '<p><em>www.example.com</em>? end</p>'];
 
         // Like cmark-gfm, hosts with more than 10 dots aren't checked
         yield ['www.a.b.c.d.e.f.g.h.i.j.k_l end', '<p><a href="http://www.a.b.c.d.e.f.g.h.i.j.k">www.a.b.c.d.e.f.g.h.i.j.k</a>_l end</p>'];
@@ -150,6 +151,7 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://example.com*x* end', '<p><a href="http://example.com">http://example.com</a><em>x</em> end</p>'];
         yield ['访问www.example.com。', '<p>访问www.example.com。</p>'];
         yield ['访问 www.example.com。次', '<p>访问 <a href="http://www.example.com">www.example.com</a>。次</p>'];
+        yield ['www.a.b。x_y end', '<p><a href="http://www.a.b">www.a.b</a>。x_y end</p>'];
 
         // The host must start with a character that isn't punctuation
         yield ['http://_a.b end', '<p>http://_a.b end</p>'];

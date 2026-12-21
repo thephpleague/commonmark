@@ -31,7 +31,7 @@ final class UrlAutolinkParser implements InlineParserInterface
             # Must start with a supported scheme + auth, or "www"
             (?:
                 (?:%s)://                                                                                  # protocol
-                (?:(?:(?:[\_\.\pL\pN-]++|%%[0-9A-Fa-f]{2})++:)?((?:[\_\.\pL\pN-]++|%%[0-9A-Fa-f]{2})++)@)? # basic auth
+                (?:(?:(?:[\_\.\pL\pN-]++|%%[0-9A-Fa-f]{2})++:)?(?:[\_\.\pL\pN-]++|%%[0-9A-Fa-f]{2})++@)?   # basic auth
             |www\.)
             (?:
                 (?:
@@ -48,7 +48,7 @@ final class UrlAutolinkParser implements InlineParserInterface
                     (?:(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){6})(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:::(?:(?:(?:[0-9a-f]{1,4})):){5})(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:[0-9a-f]{1,4})))?::(?:(?:(?:[0-9a-f]{1,4})):){4})(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,1}(?:(?:[0-9a-f]{1,4})))?::(?:(?:(?:[0-9a-f]{1,4})):){3})(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,2}(?:(?:[0-9a-f]{1,4})))?::(?:(?:(?:[0-9a-f]{1,4})):){2})(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,3}(?:(?:[0-9a-f]{1,4})))?::(?:(?:[0-9a-f]{1,4})):)(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,4}(?:(?:[0-9a-f]{1,4})))?::)(?:(?:(?:(?:(?:[0-9a-f]{1,4})):(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9]))\.){3}(?:(?:25[0-5]|(?:[1-9]|1[0-9]|2[0-4])?[0-9])))))))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,5}(?:(?:[0-9a-f]{1,4})))?::)(?:(?:[0-9a-f]{1,4})))|(?:(?:(?:(?:(?:(?:[0-9a-f]{1,4})):){0,6}(?:(?:[0-9a-f]{1,4})))?::))))
                 \]  # an IPv6 address
             )
-            (?::[0-9]++)?                                                         # a port (optional)
+            (?::([0-9]++))?                                                       # a port (optional)
         )~ixuA';
 
     // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
@@ -129,23 +129,10 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
-        // Check if we have a valid URL. The regex is anchored (the "A" modifier) and matched
-        // against the full line at the current byte offset rather than against a fresh copy of
-        // the remaining text. This avoids re-allocating and re-validating (the "u" modifier) the
-        // entire remainder on every prefix occurrence, which would otherwise be quadratic.
-        $result = \preg_match($this->finalRegex, $line, $matches, 0, $position);
-        if ($result === false) {
-            $this->failedCursor = \WeakReference::create($cursor);
-        }
-
-        if ($result !== 1) {
-            return false;
-        }
-
-        $matchEnd  = $position + \strlen($matches[0]);
+        // Like cmark-gfm, check the domain (stopping at any userinfo's "@") before the costlier regex
         $hostStart = $isWww ? $position : (int) \strpos($line, '://', $position) + 3;
-        if (($matches[2] ?? '') !== '') {
-            $hostStart = (int) \strpos($line, '@', $hostStart) + 1;
+        if ($hostStart >= \strlen($line)) {
+            return false;
         }
 
         // IPv6 literals are fully validated by the regex, but other hosts must pass GFM's domain checks
@@ -161,6 +148,20 @@ final class UrlAutolinkParser implements InlineParserInterface
             }
         }
 
+        // The regex is anchored (the "A" modifier) and matched against the full line at the current byte offset
+        // rather than against a fresh copy of the remaining text. This avoids re-allocating and re-validating (the
+        // "u" modifier) the entire remainder on every prefix occurrence, which would otherwise be quadratic.
+        $result = \preg_match($this->finalRegex, $line, $matches, 0, $position);
+        if ($result === false) {
+            $this->failedCursor = \WeakReference::create($cursor);
+        }
+
+        if ($result !== 1) {
+            return false;
+        }
+
+        $matchEnd = $position + \strlen($matches[0]);
+
         $result = \preg_match(self::PATH_QUERY_FRAGMENT_REGEX, $line, $rest, 0, $matchEnd);
         if ($result === false) {
             $this->failedCursor = \WeakReference::create($cursor);
@@ -170,16 +171,17 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
-        // Don't link a host that the regex only partially matched (as in "http://a.b:80x"), unless it's too long to check
-        if ($isValidDomain === true && $rest[0] === '' && self::continuesHost($line, $matchEnd)) {
+        // Don't link a host that the regex only partially matched (as in "http://a.b-/c"), unless it's too long to check
+        // or a port follows it (like in 2.10, "http://a.b:80x" links "http://a.b:80")
+        if ($isValidDomain === true && $rest[0] === '' && ($matches[2] ?? '') === '' && self::continuesHost($line, $matchEnd)) {
             return false;
         }
 
         $url = self::trimTrailingDelimiters($matches[0] . $rest[0]);
 
-        // Trimming can consume the entire host (as in "www.___" or "http://_."), leaving only the prefix
-        $prefixLength = $hostStart - $position + ($isWww ? \strlen('www.') : 0);
-        if (\strlen($url) <= $prefixLength) {
+        // Trimming can consume the entire host (as in "www.___"), leaving only the prefix; other hosts start with a
+        // character that isn't trimmed
+        if ($isWww && \strlen($url) <= 4) {
             return false;
         }
 
@@ -298,56 +300,16 @@ final class UrlAutolinkParser implements InlineParserInterface
     /**
      * Whether a port, path, query, fragment or userinfo starts at $offset
      *
-     * A query only counts if some of it would survive trimming, so "http://a.b_?." still ends at "http://a.b".
-     *
      * @psalm-pure
      */
     private static function continuesUrl(string $line, int $offset): bool
     {
         $c = $line[$offset] ?? '';
-        if ($c === '/' || $c === '#' || $c === '@') {
-            return true;
-        }
-
         if ($c === ':') {
             return self::isAsciiAlnum($line[$offset + 1] ?? '');
         }
 
-        if ($c !== '?') {
-            return false;
-        }
-
-        $offset++;
-        while (true) {
-            $offset += \strspn($line, "?!.,:*_~');", $offset);
-            $c       = $line[$offset] ?? '';
-            if ($c !== '&') {
-                break;
-            }
-
-            // Trimming also removes an entity-like "&name;", but a bare "&" stays
-            $nameLength = \strspn($line, '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', $offset + 1);
-            if ($nameLength === 0 || ($line[$offset + 1 + $nameLength] ?? '') !== ';') {
-                return true;
-            }
-
-            $offset += $nameLength + 2;
-        }
-
-        if ($c === '') {
-            return false;
-        }
-
-        if (\ord($c) >= 0x80) {
-            // Unlike hosts, queries can't contain combining marks
-            return \preg_match('/[\pL\pN]/uA', $line, $matches, 0, $offset) === 1;
-        }
-
-        if ($c === '%') {
-            return \strspn($line, '0123456789abcdefABCDEF', $offset + 1, 2) === 2;
-        }
-
-        return self::isAsciiAlnum($c) || \strspn($c, '-$&[]()+=@/#') === 1;
+        return $c === '/' || $c === '?' || $c === '#' || $c === '@';
     }
 
     /**
