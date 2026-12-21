@@ -89,10 +89,12 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b.c.d..+e@f.g', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:..+e@f.g">..+e@f.g</a></p>'];
         yield ['a@b.c.d...q@r.s', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:...q@r.s">...q@r.s</a></p>'];
 
-        // cmark-gfm parity: the next address can't start inside a rejected candidate, unless an @ follows it
-        yield ['a@b..+d@e.f', '<p>a@b<a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        // A local part may start with a dot at the start of the line
         yield ['.a@b.c', '<p><a href="mailto:.a@b.c">.a@b.c</a></p>'];
         yield ['.a.b@c.d', '<p><a href="mailto:.a.b@c.d">.a.b@c.d</a></p>'];
+
+        // cmark-gfm parity: the next address can't start inside a rejected candidate, unless an @ follows it
+        yield ['a@b..+d@e.f', '<p>a@b<a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
         yield ['user@localhost+tag@example.com', '<p>user@localhost<a href="mailto:+tag@example.com">+tag@example.com</a></p>'];
         yield ['a@b+d@e.f', '<p>a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
         yield ['a@b.+d@e.f', '<p>a@b<a href="mailto:.+d@e.f">.+d@e.f</a></p>'];
