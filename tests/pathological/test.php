@@ -781,6 +781,24 @@ $cases = [
         'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . ".1 contact@example.com\n",
         'expected' => static fn($n) => '<p>a@b' . \str_repeat('.a', $n) . '.1 <a href="mailto:contact@example.com">contact@example.com</a></p>',
     ],
+    'Email autolink candidates without a domain' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@ ', $n) . "\n",
+        'expected' => static fn($n) => '<p>' . \rtrim(\str_repeat('a@ ', $n)) . '</p>',
+    ],
+    'Email autolink candidates each followed by another @' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a.1@', $n) . "\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a.1@', $n) . '</p>',
+    ],
+    'Email autolink candidates without a domain dot' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@b+', $n) . "\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a@b+', $n) . '</p>',
+    ],
     'Unterminated footnote references' => [
         'extension' => 'footnotes',
         'sizes' => [1_000, 10_000, 100_000],

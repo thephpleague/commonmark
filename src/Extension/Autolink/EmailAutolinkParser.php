@@ -27,7 +27,11 @@ final class EmailAutolinkParser implements InlineParserInterface
     // Each domain label costs a step of PCRE's match limit, so a match covers at most 64 labels; any more
     // are matched separately, starting at \G right after a label character, and parse() joins them up.
     // Otherwise a long enough domain would make the regex fail for the whole paragraph.
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])|(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+)(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+';
+    //
+    // A candidate that parse() will reject is still matched, so that the next one starts where it ended
+    // rather than inside it. The exception is one followed by another @: as in cmark-gfm, its domain is
+    // then the next candidate's local part, so the match fails and is retried from the domain.
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -44,7 +48,13 @@ final class EmailAutolinkParser implements InlineParserInterface
     {
         $match = $inlineContext->getFullMatch();
         // A match without an @ only continues the domain of an earlier match
-        if (\strpos($match, '@') === false) {
+        $atPosition = \strpos($match, '@');
+        if ($atPosition === false) {
+            return false;
+        }
+
+        // Match cmark-gfm: the domain must contain a dot
+        if (\strpos($match, '.', $atPosition) === false) {
             return false;
         }
 

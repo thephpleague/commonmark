@@ -89,6 +89,25 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b.c.d..+e@f.g', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:..+e@f.g">..+e@f.g</a></p>'];
         yield ['a@b.c.d...q@r.s', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:...q@r.s">...q@r.s</a></p>'];
 
+        // cmark-gfm parity: the next address can't start inside a rejected candidate, unless an @ follows it
+        yield ['a@b..+d@e.f', '<p>a@b<a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['a@b+d@e.f', '<p>a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b.+d@e.f', '<p>a@b<a href="mailto:.+d@e.f">.+d@e.f</a></p>'];
+        yield ['x a@b-c+d@e.f', '<p>x a@b-c<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b_+d@e.f', '<p>a@b_<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b.@c.d', '<p>a@b<a href="mailto:.@c.d">.@c.d</a></p>'];
+        yield ['a@+d@e.f', '<p>a@<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['é a@b+d@e.f', '<p>é a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b+c@d+e@f.g', '<p>a@b+c@d<a href="mailto:+e@f.g">+e@f.g</a></p>'];
+        yield ['a@b@c.d', '<p>a@<a href="mailto:b@c.d">b@c.d</a></p>'];
+        yield ['a@b-@c.d', '<p>a@<a href="mailto:b-@c.d">b-@c.d</a></p>'];
+        yield ['a@b.1@c.d', '<p>a@<a href="mailto:b.1@c.d">b.1@c.d</a></p>'];
+        yield ['a@b.c-@d.e', '<p>a@<a href="mailto:b.c-@d.e">b.c-@d.e</a></p>'];
+        yield ['a@b@c@d.e', '<p>a@b@<a href="mailto:c@d.e">c@d.e</a></p>'];
+
+        // Unlike cmark-gfm, a valid address is linked even when another @ follows it
+        yield ['a@b.c@d.e', '<p><a href="mailto:a@b.c">a@b.c</a>@d.e</p>'];
+
         $domain = 'b' . \str_repeat('.c', 200);
 
         // Domains with more labels than a single regex match covers
