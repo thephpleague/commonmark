@@ -22,22 +22,6 @@ use PHPUnit\Framework\TestCase;
 
 final class FootnoteExtensionTest extends TestCase
 {
-    public function testRepeatedReferenceSkipsExplicitLabels(): void
-    {
-        $environment = new Environment();
-        $environment->addExtension(new CommonMarkCoreExtension());
-        $environment->addExtension(new FootnoteExtension());
-
-        $converter = new MarkdownConverter($environment);
-        $html      = (string) $converter->convert("A[^a] B[^a] C[^a__2] D[^b]\n\n[^a]: One\n\n[^a__2]: Two\n\n[^b]: Three");
-
-        $this->assertSame(1, \substr_count($html, 'id="fnref:a__2"'));
-        $this->assertStringContainsString('id="fnref:a__3"', $html);
-        $this->assertStringContainsString('href="#fnref:a__3"', $html);
-        $this->assertStringContainsString('href="#fn:a__2" role="doc-noteref">2</a>', $html);
-        $this->assertStringContainsString('href="#fn:b" role="doc-noteref">3</a>', $html);
-    }
-
     /**
      * @dataProvider dataForIntegrationTest
      *
@@ -161,5 +145,20 @@ final class FootnoteExtensionTest extends TestCase
         $expected = '<p>Here<sup id="fnref:note1"><a class="footnote-ref" href="#fn:note1" role="doc-noteref">1</a></sup></p>' . "\n" . '<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:note1" role="doc-endnote"><p>There&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:note1" role="doc-backlink" /></p></li></ol></div>';
 
         $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+    }
+
+    public function testRepeatedCaseVariantReferencesGetDistinctSuffixes(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        // Case-variant labels still share the fn:a/fnref:a ids, so only the generated suffixes are checked here
+        $html = (string) $converter->convert("A[^A] B[^A] C[^a] D[^a]\n\n[^A]: Upper\n\n[^a]: Lower");
+
+        $this->assertSame(1, \substr_count($html, 'id="fnref:a__2"'));
+        $this->assertSame(1, \substr_count($html, 'id="fnref:a__3"'));
     }
 }

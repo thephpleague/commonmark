@@ -33,7 +33,7 @@ final class NumberFootnotesListener
 
         // Reserve even labels which appear later, using the same normalization as ReferenceMap.
         foreach ($document->iterator() as $node) {
-            if (! ($node instanceof FootnoteRef)) {
+            if (! $node instanceof FootnoteRef) {
                 continue;
             }
 
@@ -48,10 +48,12 @@ final class NumberFootnotesListener
             if (isset($counters[$label])) {
                 $counter = $counters[$label];
                 do {
-                    $candidate = $label . '__' . ++$suffixes[$label];
-                } while (isset($reserved[$normalizer->normalize($candidate)]));
+                    $candidate  = $label . '__' . ++$suffixes[$label];
+                    $normalized = $normalizer->normalize($candidate);
+                } while (isset($reserved[$normalized]));
 
-                $label = $candidate;
+                $reserved[$normalized] = true;
+                $label                 = $candidate;
             } else {
                 $counter          = \count($counters) + 1;
                 $counters[$label] = $counter;
