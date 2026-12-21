@@ -102,6 +102,17 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://a.b_/c end', '<p>http://a.b_/c end</p>'];
         yield ['www.example.com_/ end', '<p>www.example.com_/ end</p>'];
         yield ['http://a.b_:80 end', '<p>http://a.b_:80 end</p>'];
+        yield ['www.a.b_#x end', '<p>www.a.b_#x end</p>'];
+        yield ['http://a.b_@c.d end', '<p>http://<a href="mailto:a.b_@c.d">a.b_@c.d</a> end</p>'];
+        yield ['www.a-b_c.d end', '<p>www.a-b_c.d end</p>'];
+
+        // Whitespace ends a host before any later underscores
+        yield ["www.a.b\tc_d end", "<p><a href=\"http://www.a.b\">www.a.b</a>\tc_d end</p>"];
+        yield ["www.a.b\nc_d", "<p><a href=\"http://www.a.b\">www.a.b</a>\nc_d</p>"];
+        yield ["www.a.b\u{a0}c_d end", "<p><a href=\"http://www.a.b\">www.a.b</a>\u{a0}c_d end</p>"];
+
+        // A backslash at the very end of the line doesn't escape anything
+        yield ['www.a.b\\', '<p><a href="http://www.a.b">www.a.b</a>\\</p>'];
 
         // Like cmark-gfm, the domain check starts after "://" and stops at the "@" of any userinfo
         yield ['http://user_name@example.com/ end', '<p>http://<a href="mailto:user_name@example.com">user_name@example.com</a>/ end</p>'];
@@ -139,6 +150,8 @@ final class UrlAutolinkParserTest extends TestCase
 
         // Like cmark-gfm, hosts with more than 10 dots aren't checked
         yield ['www.a.b.c.d.e.f.g.h.i.j.k_l end', '<p><a href="http://www.a.b.c.d.e.f.g.h.i.j.k">www.a.b.c.d.e.f.g.h.i.j.k</a>_l end</p>'];
+
+        // Non-ASCII letters are allowed in single-label hosts
         yield ['http://münchen/ end', '<p><a href="http://münchen/">http://münchen/</a> end</p>'];
 
         // Hyphens may appear anywhere inside a host label, and are left out when trailing

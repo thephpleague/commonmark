@@ -248,7 +248,8 @@ final class UrlAutolinkParser implements InlineParserInterface
      * Like cmark-gfm, hosts with more than 10 dots aren't checked (null is returned), which keeps scans from
      * overlapping "www." prefixes linear. Unlike cmark-gfm, underscores and dots at the very end of the host are
      * ignored unless a port, path, query, fragment or userinfo follows, since they're trimmed anyway and are likely
-     * emphasis (as in "_www.example.com_.").
+     * emphasis (as in "_www.example.com_."). Also unlike cmark-gfm, which checks byte by byte and so stops partway
+     * through a multi-byte character, whole characters are checked, so "http://é_a.b" isn't linked.
      *
      * @psalm-pure
      */
