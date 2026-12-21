@@ -146,4 +146,19 @@ final class FootnoteExtensionTest extends TestCase
 
         $this->assertEquals($expected, \trim((string) $converter->convert($input)));
     }
+
+    public function testRepeatedCaseVariantReferencesGetDistinctSuffixes(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        // Case-variant labels still share the fn:a/fnref:a ids, so only the generated suffixes are checked here
+        $html = (string) $converter->convert("A[^A] B[^A] C[^a] D[^a]\n\n[^A]: Upper\n\n[^a]: Lower");
+
+        $this->assertSame(1, \substr_count($html, 'id="fnref:a__2"'));
+        $this->assertSame(1, \substr_count($html, 'id="fnref:a__3"'));
+    }
 }
