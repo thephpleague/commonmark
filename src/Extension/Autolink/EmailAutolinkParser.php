@@ -26,7 +26,7 @@ final class EmailAutolinkParser implements InlineParserInterface
     //
     // Each domain label costs a step of PCRE's match limit, so a match covers at most 64 labels; any more
     // are matched separately, starting at \G right after a label character, and parse() joins them up.
-    // Otherwise a long enough domain would make the regex fail for the whole line.
+    // Otherwise a long enough domain would make the regex fail for the whole paragraph.
     private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])|(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+)(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

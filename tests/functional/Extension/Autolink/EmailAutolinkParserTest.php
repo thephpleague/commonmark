@@ -94,6 +94,10 @@ final class EmailAutolinkParserTest extends TestCase
         // Domains with more labels than a single regex match covers
         yield ['a@' . $domain . '..+d@e.f', '<p><a href="mailto:a@' . $domain . '">a@' . $domain . '</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
         yield ['a@' . $domain . '.1 x@y.z', '<p>a@' . $domain . '.1 <a href="mailto:x@y.z">x@y.z</a></p>'];
+        yield ['é a@' . $domain, '<p>é <a href="mailto:a@' . $domain . '">a@' . $domain . '</a></p>'];
+        yield ['é a@' . $domain . '.1 x@y.z', '<p>é a@' . $domain . '.1 <a href="mailto:x@y.z">x@y.z</a></p>'];
+        yield ['a@b' . \str_repeat('.c', 64), '<p><a href="mailto:a@b' . \str_repeat('.c', 64) . '">a@b' . \str_repeat('.c', 64) . '</a></p>'];
+        yield ['a@b' . \str_repeat('.c', 65), '<p><a href="mailto:a@b' . \str_repeat('.c', 65) . '">a@b' . \str_repeat('.c', 65) . '</a></p>'];
 
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];

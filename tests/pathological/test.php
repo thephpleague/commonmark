@@ -775,6 +775,12 @@ $cases = [
         'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . " contact@example.com\n",
         'expected' => static fn($n) => '<p><a href="mailto:a@b' . \str_repeat('.a', $n) . '">a@b' . \str_repeat('.a', $n) . '</a> <a href="mailto:contact@example.com">contact@example.com</a></p>',
     ],
+    'Rejected email autolink with many domain labels' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . ".1 contact@example.com\n",
+        'expected' => static fn($n) => '<p>a@b' . \str_repeat('.a', $n) . '.1 <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
     'Unterminated footnote references' => [
         'extension' => 'footnotes',
         'sizes' => [1_000, 10_000, 100_000],
