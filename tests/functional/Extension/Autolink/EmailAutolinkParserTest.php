@@ -57,7 +57,7 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b.c+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:+d@e.f">+d@e.f</a></p>'];
         yield [\str_repeat('a.', 5000) . ' no at sign', '<p>' . \str_repeat('a.', 5000) . ' no at sign</p>'];
 
-        // cmark-gfm parity: drop all trailing dots and require the address to end with a letter
+        // cmark-gfm parity: the address must end with a letter
         yield ['Upgrade to react@18.3 first.', '<p>Upgrade to react@18.3 first.</p>'];
         yield ['Prettier@3.9.0', '<p>Prettier@3.9.0</p>'];
         yield ['- @astrojs/vite-plugin-astro@0.1.6', "<ul>\n<li>@astrojs/vite-plugin-astro@0.1.6</li>\n</ul>"];
