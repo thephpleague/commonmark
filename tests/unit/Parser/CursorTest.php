@@ -27,6 +27,27 @@ final class CursorTest extends TestCase
         $this->assertEquals('foo', $cursor->getLine());
     }
 
+    public function testMultibyteDetectionIsIndependentOfTabs(): void
+    {
+        $this->assertFalse((new Cursor(''))->isMultibyte());
+        $this->assertFalse((new Cursor('plain text'))->isMultibyte());
+        $this->assertFalse((new Cursor("a\tb"))->isMultibyte());
+        $this->assertTrue((new Cursor('café'))->isMultibyte());
+        $this->assertTrue((new Cursor("a\t中"))->isMultibyte());
+    }
+
+    public function testLastTabAfterMultibyteTextUsesCharacterPosition(): void
+    {
+        $cursor = new Cursor("é\t中\tend");
+        $cursor->advanceBy(3);
+
+        $this->assertSame(5, $cursor->getColumn());
+        $this->assertSame(3, $cursor->getIndent());
+        $cursor->advanceToNextNonSpaceOrTab();
+        $this->assertSame(8, $cursor->getColumn());
+        $this->assertSame('end', $cursor->getRemainder());
+    }
+
     public function testConstructorWithInvalidUTF8(): void
     {
         $this->expectException(UnexpectedEncodingException::class);
