@@ -757,6 +757,48 @@ $cases = [
         'input' => static fn($n) => \str_repeat('a.', $n) . "\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('a.', $n) . '</p>',
     ],
+    'Email autolink followed by many trailing periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.com' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p><a href="mailto:a@b.com">a@b.com</a>' . \str_repeat('.', $n) . '</p>',
+    ],
+    'Email autolink candidate ending in many periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p>a@b.' . \str_repeat('.', $n) . '</p>',
+    ],
+    'Email autolink with many domain labels' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p><a href="mailto:a@b' . \str_repeat('.a', $n) . '">a@b' . \str_repeat('.a', $n) . '</a> <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Rejected email autolink with many domain labels' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . ".1 contact@example.com\n",
+        'expected' => static fn($n) => '<p>a@b' . \str_repeat('.a', $n) . '.1 <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates without a domain' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@ ', $n) . "contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a@ ', $n) . '<a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates each followed by another @' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a.1@', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a.1@', $n) . ' <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates without a domain dot' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@b+', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a@b+', $n) . ' <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
     'Unterminated footnote references' => [
         'extension' => 'footnotes',
         'sizes' => [1_000, 10_000, 100_000],
