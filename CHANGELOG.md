@@ -12,10 +12,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 - Improved the speed of parsing fenced and indented code blocks that aren't inside another block, by adding their plain lines without creating a cursor (#1216)
 
+## [2.10.16] - 2026-12-21
+
+### Changed
+- GFM URL autolinks now follow the GFM spec's domain rules more closely, so some URLs that were linked before are now left as text (#1192):
+  - A host with an underscore in either of its last two labels is no longer linked, unless it has more than 10 dots; for example `http://my_host/` or `www.a_b.example`. Underscores at the end of a host are still treated as trailing punctuation when only whitespace or punctuation follows, so emphasized URLs like `_www.example.com_` are still linked, but `www.a.b_#x` and `http://a.b_?x` are now left as text, as on GitHub
+  - Like on GitHub, the underscore check for a URL with userinfo applies to the text from `://` up to the `@`, not to the host after it (which must still be fully matched by the URL pattern), so `http://us_er@example.com/` and `ftp://my_user:pw@ftp.example.com/` are no longer linked as URLs (the email address inside may be linked instead), while `http://user@my_host.com/` still is
+  - A host starting with punctuation, such as `http://_a.b` or `http://-a.b`, is no longer linked
+  - Only a lowercase `www.` starts an autolink, as in GFM, so `WWW.example.com` is no longer rendered as a relative link with no `http://` added; schemes such as `HTTP://` are still matched case-insensitively
+  - A trailing `'` or `;` is now left out of the link, like other trailing punctuation
+- Improved the speed of converting GFM tables, and of inline parsing for text that no inline parser can match (#1217)
+
 ### Fixed
-- Fixed a line after a table that holds only an HTML tag, such as `<br>`, `<img src="logo.png">` or `</span>`, being added to the table as a row; now it ends the table and starts an HTML block, as in GFM
+- Fixed a line after a table that holds only an HTML tag, such as `<br>`, `<img src="logo.png">` or `</span>`, being added to the table as a row; now it ends the table and starts an HTML block, as in GFM (#1232)
 - Fixed a repeated footnote reference taking the label of a different footnote with an explicit `label__N` name, which numbered notes wrongly and could render a footnote outside the list (#1229)
 - Fixed the Autolink extension linking email-like strings that don't end with a letter, such as `react@18.3` or a bare `user@host.lab2`, and mishandling dots in or after an address, such as `foo@example.com...`, or treating a rejected domain as the start of the next address, such as in `user@localhost+tag@example.com`; all now match GitHub (#1227, #1228)
+- Fixed GFM URL autolinks with more `)` than `(` losing characters other than `)` from their end, which could split a multi-byte character and produce invalid UTF-8; for example, `https://x.y/)a)` now links `https://x.y/)a` instead of `https://x.y/)`. Unmatched `)`, trailing punctuation and entity references are now trimmed one at a time, in any order; for example, `https://x.y/a.).)` and `https://x.y/a&amp;&lt;` now link `https://x.y/a` (#1192)
+- Fixed GFM URL autolinks linking only part of their host, which made the link point to a different host; for example, `http://a.b-c/d` linked `http://a.b`, `http://münchen/` linked `http://m`, and `http://a.b_c/p` linked `http://a.b`. Hyphens are now allowed inside every host label and non-ASCII letters in single-label hosts, and a host with 10 or fewer dots that the URL pattern only partly matches (as in `http://a.b-/c`) is left as text (#1192)
+- Fixed GFM URL autolinks such as `www.___` or `http://___` linking just `www` or `http://` after their trailing punctuation was removed; they are now left as text (#1192)
 
 ## [2.10.15] - 2026-12-17
 
@@ -996,7 +1010,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.15...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.16...HEAD
+[2.10.16]: https://github.com/thephpleague/commonmark/compare/2.10.15...2.10.16
 [2.10.15]: https://github.com/thephpleague/commonmark/compare/2.10.14...2.10.15
 [2.10.14]: https://github.com/thephpleague/commonmark/compare/2.10.13...2.10.14
 [2.10.13]: https://github.com/thephpleague/commonmark/compare/2.10.12...2.10.13
