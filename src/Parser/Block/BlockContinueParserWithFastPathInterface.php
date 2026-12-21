@@ -35,6 +35,10 @@ interface BlockContinueParserWithFastPathInterface extends BlockContinueParserIn
      * the normal path would: tryContinue() returning a BlockContinue that is not finalizing, followed by
      * addLine() with the remainder of the Cursor at that BlockContinue's state.
      *
+     * This is meant for leaf blocks: ones that aren't containers, aren't paragraph-like and have no lazy continuation
+     * lines. Accepting a line also skips the block start parsers, so container and paragraph-like parsers must not
+     * implement this interface.
+     *
      * Return false, without changing any state, whenever that isn't certain (for example, when the line might
      * close the block or needs column-aware handling of tabs). The line then takes the normal path through
      * tryContinue() and the block start parsers.

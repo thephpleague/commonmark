@@ -127,6 +127,16 @@ This method is called when the engine is ready to parse any inline child element
 
 **Note:** For performance reasons, this method is not part of `BlockContinueParserInterface`. If your block may contain inlines, you should make sure that your "continue parser" also implements `BlockContinueParserWithInlinesInterface`.
 
+### `tryContinueWithoutCursor()`
+
+```php
+public function tryContinueWithoutCursor(string $line): bool;
+```
+
+This optional method (available since 2.11) comes from `BlockContinueParserWithFastPathInterface`.  It lets a leaf block that holds many plain lines, like a code block, add those lines without the engine creating a `Cursor` for each one.  Leaf blocks are ones that aren't containers, aren't paragraph-like and have no lazy continuation lines; other parsers must not implement it.
+
+The engine only calls it while your block is the only open block in the document (not inside a block quote, list item or other container), and only with valid UTF-8.  Return `true` after adding the line to your block, but only when that gives exactly the same result as `tryContinue()` followed by `addLine()` with the cursor's remainder.  Otherwise, return `false` without changing anything, and the line will go through `tryContinue()` as usual.
+
 ## Tips
 
 Here are some additional tips to consider when writing your own custom parsers:

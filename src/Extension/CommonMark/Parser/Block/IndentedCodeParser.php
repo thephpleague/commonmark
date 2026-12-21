@@ -48,7 +48,7 @@ final class IndentedCodeParser extends AbstractBlockContinueParser implements Bl
             return true;
         }
 
-        // A tab in the indentation needs the cursor's column tracking.
+        // Anything but four literal spaces (tabs, shorter indents, the line ending the block) goes through the cursor
         if (\strncmp($line, '    ', Cursor::INDENT_LEVEL) !== 0) {
             return false;
         }
