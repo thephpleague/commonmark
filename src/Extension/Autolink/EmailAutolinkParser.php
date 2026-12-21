@@ -21,8 +21,9 @@ use League\CommonMark\Parser\InlineParserContext;
 final class EmailAutolinkParser implements InlineParserInterface
 {
     // A local part can only start where a run of local-part characters starts, or where the previous
-    // match ended (\G), so each run is scanned once rather than once per character
-    private const REGEX = '(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]++\.[A-Za-z0-9\-_.]++';
+    // match ended (\G), so each run is scanned once rather than once per character. As in cmark-gfm, a dot
+    // is only part of the domain when an alphanumeric follows it
+    private const REGEX = '(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+)++';
 
     public function getMatchDefinition(): InlineParserMatch
     {
@@ -33,19 +34,12 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     public function parse(InlineParserContext $inlineContext): bool
     {
-        $fullMatch = $inlineContext->getFullMatch();
-        // Strip any trailing dots; they remain on the cursor to be parsed as text
-        $email = \rtrim($fullMatch, '.');
+        $email = $inlineContext->getFullMatch();
 
         // Match cmark-gfm: the address must end with an ASCII letter
         $lastChar       = \substr($email, -1);
         $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
         if (! $endsWithLetter) {
-            return false;
-        }
-
-        // The regex requires a dot in the domain, but trimming trailing dots can remove it (e.g. foo@bar..)
-        if ($email !== $fullMatch && \strpos($email, '.', (int) \strpos($email, '@')) === false) {
             return false;
         }
 

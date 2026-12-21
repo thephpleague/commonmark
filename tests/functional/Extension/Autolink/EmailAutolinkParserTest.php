@@ -76,6 +76,15 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['foo@example.COM', '<p><a href="mailto:foo@example.COM">foo@example.COM</a></p>'];
         yield ['foo@1.2.com', '<p><a href="mailto:foo@1.2.com">foo@1.2.com</a></p>'];
 
+        // cmark-gfm parity: a dot is only part of the domain when an alphanumeric follows it
+        yield ['a@b..c', '<p>a@b..c</p>'];
+        yield ['a@b.-x', '<p>a@b.-x</p>'];
+        yield ['a@b.c..d', '<p><a href="mailto:a@b.c">a@b.c</a>..d</p>'];
+        yield ['x@y.z...q', '<p><a href="mailto:x@y.z">x@y.z</a>...q</p>'];
+        yield ['a@.b.c', '<p><a href="mailto:a@.b.c">a@.b.c</a></p>'];
+        yield ['foo@example.com...bar@baz.com', '<p><a href="mailto:foo@example.com">foo@example.com</a><a href="mailto:...bar@baz.com">...bar@baz.com</a></p>'];
+        yield ['a@b.c..+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
 

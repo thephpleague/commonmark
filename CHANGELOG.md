@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the Autolink extension linking email-like strings that don't end with a letter, such as `react@18.3`, and mishandling dots inside or after an address; both now match GitHub's `cmark-gfm`, so a bare `user@host.lab2` is no longer linked (#1227, #1228)
+
 ## [2.10.15] - 2026-12-17
 
 ### Fixed
