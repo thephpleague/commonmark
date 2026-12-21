@@ -91,6 +91,9 @@ final class EmailAutolinkParserTest extends TestCase
 
         // cmark-gfm parity: the next address can't start inside a rejected candidate, unless an @ follows it
         yield ['a@b..+d@e.f', '<p>a@b<a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['.a@b.c', '<p><a href="mailto:.a@b.c">.a@b.c</a></p>'];
+        yield ['.a.b@c.d', '<p><a href="mailto:.a.b@c.d">.a.b@c.d</a></p>'];
+        yield ['user@localhost+tag@example.com', '<p>user@localhost<a href="mailto:+tag@example.com">+tag@example.com</a></p>'];
         yield ['a@b+d@e.f', '<p>a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
         yield ['a@b.+d@e.f', '<p>a@b<a href="mailto:.+d@e.f">.+d@e.f</a></p>'];
         yield ['x a@b-c+d@e.f', '<p>x a@b-c<a href="mailto:+d@e.f">+d@e.f</a></p>'];
