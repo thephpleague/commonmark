@@ -57,6 +57,75 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b.c+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:+d@e.f">+d@e.f</a></p>'];
         yield [\str_repeat('a.', 5000) . ' no at sign', '<p>' . \str_repeat('a.', 5000) . ' no at sign</p>'];
 
+        // cmark-gfm parity: the address must end with a letter
+        yield ['Upgrade to react@18.3 first.', '<p>Upgrade to react@18.3 first.</p>'];
+        yield ['Prettier@3.9.0', '<p>Prettier@3.9.0</p>'];
+        yield ['- @astrojs/vite-plugin-astro@0.1.6', "<ul>\n<li>@astrojs/vite-plugin-astro@0.1.6</li>\n</ul>"];
+        yield ['foo@bar.a1', '<p>foo@bar.a1</p>'];
+        yield ['user@host.lab2', '<p>user@host.lab2</p>'];
+        yield ['user@host.lab2.', '<p>user@host.lab2.</p>'];
+        yield ['react@18.3.', '<p>react@18.3.</p>'];
+        yield ['foo@bar.com-.', '<p>foo@bar.com-.</p>'];
+        yield ['foo@bar.com_.', '<p>foo@bar.com_.</p>'];
+        yield ['foo@example.com...', '<p><a href="mailto:foo@example.com">foo@example.com</a>...</p>'];
+        yield ['foo@bar..', '<p>foo@bar..</p>'];
+        yield ['first.last@bar..', '<p>first.last@bar..</p>'];
+        yield ['user@example.xn--11b4c3d', '<p><a href="mailto:user@example.xn--11b4c3d">user@example.xn--11b4c3d</a></p>'];
+        yield ['user@example.xn--p1ai', '<p><a href="mailto:user@example.xn--p1ai">user@example.xn--p1ai</a></p>'];
+        yield ['a@b.1+d@e.f', '<p>a@b.1<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['foo@example.COM', '<p><a href="mailto:foo@example.COM">foo@example.COM</a></p>'];
+        yield ['foo@1.2.com', '<p><a href="mailto:foo@1.2.com">foo@1.2.com</a></p>'];
+
+        // cmark-gfm parity: a dot is only part of the domain when an alphanumeric follows it
+        yield ['a@b..c', '<p>a@b..c</p>'];
+        yield ['a@b.-x', '<p>a@b.-x</p>'];
+        yield ['a@b.c..d', '<p><a href="mailto:a@b.c">a@b.c</a>..d</p>'];
+        yield ['x@y.z...q', '<p><a href="mailto:x@y.z">x@y.z</a>...q</p>'];
+        yield ['a@.b.c', '<p><a href="mailto:a@.b.c">a@.b.c</a></p>'];
+        yield ['foo@example.com...bar@baz.com', '<p><a href="mailto:foo@example.com">foo@example.com</a><a href="mailto:...bar@baz.com">...bar@baz.com</a></p>'];
+        yield ['a@b.c..+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['x.y.z@a.b.c.d.e', '<p><a href="mailto:x.y.z@a.b.c.d.e">x.y.z@a.b.c.d.e</a></p>'];
+        yield ['a@b.c.1', '<p>a@b.c.1</p>'];
+        yield ['a@b.c.d..+e@f.g', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:..+e@f.g">..+e@f.g</a></p>'];
+        yield ['a@b.c.d...q@r.s', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:...q@r.s">...q@r.s</a></p>'];
+
+        // A local part may start with a dot at the start of the line
+        yield ['.a@b.c', '<p><a href="mailto:.a@b.c">.a@b.c</a></p>'];
+        yield ['.a.b@c.d', '<p><a href="mailto:.a.b@c.d">.a.b@c.d</a></p>'];
+
+        // cmark-gfm parity: the next address can't start inside a rejected candidate, unless an @ follows it
+        yield ['a@b..+d@e.f', '<p>a@b<a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['user@localhost+tag@example.com', '<p>user@localhost<a href="mailto:+tag@example.com">+tag@example.com</a></p>'];
+        yield ['a@b+d@e.f', '<p>a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b.+d@e.f', '<p>a@b<a href="mailto:.+d@e.f">.+d@e.f</a></p>'];
+        yield ['x a@b-c+d@e.f', '<p>x a@b-c<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b_+d@e.f', '<p>a@b_<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b.@c.d', '<p>a@b<a href="mailto:.@c.d">.@c.d</a></p>'];
+        yield ['a@+d@e.f', '<p>a@<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['é a@b+d@e.f', '<p>é a@b<a href="mailto:+d@e.f">+d@e.f</a></p>'];
+        yield ['a@b+c@d+e@f.g', '<p>a@b+c@d<a href="mailto:+e@f.g">+e@f.g</a></p>'];
+        yield ['a@b@c.d', '<p>a@<a href="mailto:b@c.d">b@c.d</a></p>'];
+        yield ['a@b-@c.d', '<p>a@<a href="mailto:b-@c.d">b-@c.d</a></p>'];
+        yield ['a@b.1@c.d', '<p>a@<a href="mailto:b.1@c.d">b.1@c.d</a></p>'];
+        yield ['a@b.c-@d.e', '<p>a@<a href="mailto:b.c-@d.e">b.c-@d.e</a></p>'];
+        yield ['a@b@c@d.e', '<p>a@b@<a href="mailto:c@d.e">c@d.e</a></p>'];
+
+        // Unlike cmark-gfm, a valid address is linked even when another @ follows it
+        yield ['a@b.c@d.e', '<p><a href="mailto:a@b.c">a@b.c</a>@d.e</p>'];
+
+        $domain = 'b' . \str_repeat('.c', 200);
+
+        // Domains with more labels than a single regex match covers
+        yield ['a@' . $domain . '..+d@e.f', '<p><a href="mailto:a@' . $domain . '">a@' . $domain . '</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['a@' . $domain . '.1 x@y.z', '<p>a@' . $domain . '.1 <a href="mailto:x@y.z">x@y.z</a></p>'];
+        yield ['é a@' . $domain, '<p>é <a href="mailto:a@' . $domain . '">a@' . $domain . '</a></p>'];
+        yield ['é a@' . $domain . '.1 x@y.z', '<p>é a@' . $domain . '.1 <a href="mailto:x@y.z">x@y.z</a></p>'];
+        yield ['a@b' . \str_repeat('.c', 64), '<p><a href="mailto:a@b' . \str_repeat('.c', 64) . '">a@b' . \str_repeat('.c', 64) . '</a></p>'];
+        yield ['a@b' . \str_repeat('.c', 65), '<p><a href="mailto:a@b' . \str_repeat('.c', 65) . '">a@b' . \str_repeat('.c', 65) . '</a></p>'];
+
+        // Angle-bracket email autolinks use the CommonMark grammar and are not affected
+        yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
+
         // Regression: CommonMark autolinks should not be double-linked
         yield ['<foo@example.com>', '<p><a href="mailto:foo@example.com">foo@example.com</a></p>'];
         yield ['[me@mydomain.com](mailto:me@mydomain.com)', '<p><a href="mailto:me@mydomain.com">me@mydomain.com</a></p>'];

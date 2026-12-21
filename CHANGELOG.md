@@ -6,6 +6,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed a line after a table that holds only an HTML tag, such as `<br>`, `<img src="logo.png">` or `</span>`, being added to the table as a row; now it ends the table and starts an HTML block, as in GFM
+- Fixed a repeated footnote reference taking the label of a different footnote with an explicit `label__N` name, which numbered notes wrongly and could render a footnote outside the list (#1229)
+- Fixed the Autolink extension linking email-like strings that don't end with a letter, such as `react@18.3` or a bare `user@host.lab2`, and mishandling dots in or after an address, such as `foo@example.com...`, or treating a rejected domain as the start of the next address, such as in `user@localhost+tag@example.com`; all now match GitHub (#1227, #1228)
+
+## [2.10.15] - 2026-12-17
+
+### Fixed
+- Fixed the backlink of a footnote that ends with a block other than a paragraph, such as a list or a code block, being rendered inside that block (for example directly inside `<ul>` or `<table>`) or not at all; it now goes after the block, as in GitHub's `cmark-gfm` (#1225)
+- Fixed a value in the `autolink/allowed_protocols` option that contains a regex character, such as `git+ssh` or `iris.beep`, never matching, so URLs with that scheme were not linked (#1226)
+
+## [2.10.14] - 2026-12-17
+
+### Fixed
+- Fixed SmartPunct quote pairs dropping the emphasis delimiters between them, so `'I *can't* believe it,' he said.` lost its emphasis; like in commonmark.js, a pair of quotes no longer stops the delimiters inside it from pairing with ones outside (#1221)
+- Fixed a space from an entity such as `&#32;` counting towards a hard line break when typed spaces follow it at the end of a line, so `a&#32; ` followed by a newline became a hard break and lost the entity's space; now only the typed spaces count, like in commonmark.js and cmark (#1222)
+
 ## [2.10.13] - 2026-12-15
 
 ### Changed
@@ -973,7 +990,9 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.13...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.15...HEAD
+[2.10.15]: https://github.com/thephpleague/commonmark/compare/2.10.14...2.10.15
+[2.10.14]: https://github.com/thephpleague/commonmark/compare/2.10.13...2.10.14
 [2.10.13]: https://github.com/thephpleague/commonmark/compare/2.10.12...2.10.13
 [2.10.12]: https://github.com/thephpleague/commonmark/compare/2.10.11...2.10.12
 [2.10.11]: https://github.com/thephpleague/commonmark/compare/2.10.10...2.10.11

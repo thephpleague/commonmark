@@ -506,6 +506,24 @@ $cases = [
         'sizes' => [200, 2_000, 20_000],
         'input' => static fn($n) => \str_repeat('[^a] ', $n) . "\n\n" . \str_repeat("[^a]: x\n\n", $n),
     ],
+    'Repeated footnote references with case-variant labels' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 4_000, 16_000],
+        'input' => static function ($n) {
+            $refs = $defs = '';
+            for ($i = 0; $i < $n; $i++) {
+                $label = '';
+                for ($bit = 0; $bit < 16; $bit++) {
+                    $label .= ($i >> $bit) & 1 ? 'A' : 'a';
+                }
+
+                $refs .= "x[^$label] y[^$label] ";
+                $defs .= "[^$label]: z\n\n";
+            }
+
+            return $refs . "\n\n" . $defs;
+        },
+    ],
     'Footnote labels containing key path delimiters' => [
         'extension' => 'footnotes',
         'sizes' => [64, 256, 1_024],
@@ -738,6 +756,48 @@ $cases = [
         'sizes' => [10_000, 100_000, 1_000_000],
         'input' => static fn($n) => \str_repeat('a.', $n) . "\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('a.', $n) . '</p>',
+    ],
+    'Email autolink followed by many trailing periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.com' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p><a href="mailto:a@b.com">a@b.com</a>' . \str_repeat('.', $n) . '</p>',
+    ],
+    'Email autolink candidate ending in many periods' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b.' . \str_repeat('.', $n) . "\n",
+        'expected' => static fn($n) => '<p>a@b.' . \str_repeat('.', $n) . '</p>',
+    ],
+    'Email autolink with many domain labels' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p><a href="mailto:a@b' . \str_repeat('.a', $n) . '">a@b' . \str_repeat('.a', $n) . '</a> <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Rejected email autolink with many domain labels' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => 'a@b' . \str_repeat('.a', $n) . ".1 contact@example.com\n",
+        'expected' => static fn($n) => '<p>a@b' . \str_repeat('.a', $n) . '.1 <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates without a domain' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@ ', $n) . "contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a@ ', $n) . '<a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates each followed by another @' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a.1@', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a.1@', $n) . ' <a href="mailto:contact@example.com">contact@example.com</a></p>',
+    ],
+    'Email autolink candidates without a domain dot' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 1_000_000],
+        'input' => static fn($n) => \str_repeat('a@b+', $n) . " contact@example.com\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('a@b+', $n) . ' <a href="mailto:contact@example.com">contact@example.com</a></p>',
     ],
     'Unterminated footnote references' => [
         'extension' => 'footnotes',
