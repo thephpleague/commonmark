@@ -17,10 +17,11 @@ use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\RawLineParserInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\ArrayCollection;
 
-final class IndentedCodeParser extends AbstractBlockContinueParser
+final class IndentedCodeParser extends AbstractBlockContinueParser implements RawLineParserInterface
 {
     /** @psalm-readonly */
     private IndentedCode $block;
@@ -37,6 +38,25 @@ final class IndentedCodeParser extends AbstractBlockContinueParser
     public function getBlock(): IndentedCode
     {
         return $this->block;
+    }
+
+    /** @internal */
+    public function tryAddLine(string $line): bool
+    {
+        if ($line === '') {
+            $this->addLine('');
+
+            return true;
+        }
+
+        // A tab in the indentation needs the cursor's column tracking.
+        if (\strncmp($line, '    ', Cursor::INDENT_LEVEL) !== 0 || ! \mb_check_encoding($line, 'UTF-8')) {
+            return false;
+        }
+
+        $this->addLine(\substr($line, Cursor::INDENT_LEVEL));
+
+        return true;
     }
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
