@@ -33,6 +33,7 @@ The `MarkdownConverter` class handles all of this for you, but you can execute t
 ```php
 use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Renderer\HtmlRenderer;
 
 $environment = new Environment([

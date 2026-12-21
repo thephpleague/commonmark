@@ -148,6 +148,29 @@ final class UrlAutolinkParserTest extends TestCase
         $this->assertSame("<p>http://insecure.example.com</p>\n", $html);
     }
 
+    public function testAllowedProtocolsWithRegexCharacters(): void
+    {
+        $environment = new Environment([
+            'autolink' => [
+                'allowed_protocols' => ['https', 'git+ssh', 'iris.beep'],
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AutolinkExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame(
+            '<p>Clone <a href="git+ssh://git@example.com/repo.git">git+ssh://git@example.com/repo.git</a></p>' . "\n",
+            $converter->convert('Clone git+ssh://git@example.com/repo.git')->getContent()
+        );
+
+        $this->assertSame(
+            '<p><a href="iris.beep://example.com">iris.beep://example.com</a></p>' . "\n",
+            $converter->convert('iris.beep://example.com')->getContent()
+        );
+    }
+
     /**
      * @dataProvider dataProviderForSchemes
      */
