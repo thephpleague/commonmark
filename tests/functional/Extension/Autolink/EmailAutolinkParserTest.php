@@ -84,6 +84,16 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@.b.c', '<p><a href="mailto:a@.b.c">a@.b.c</a></p>'];
         yield ['foo@example.com...bar@baz.com', '<p><a href="mailto:foo@example.com">foo@example.com</a><a href="mailto:...bar@baz.com">...bar@baz.com</a></p>'];
         yield ['a@b.c..+d@e.f', '<p><a href="mailto:a@b.c">a@b.c</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['x.y.z@a.b.c.d.e', '<p><a href="mailto:x.y.z@a.b.c.d.e">x.y.z@a.b.c.d.e</a></p>'];
+        yield ['a@b.c.1', '<p>a@b.c.1</p>'];
+        yield ['a@b.c.d..+e@f.g', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:..+e@f.g">..+e@f.g</a></p>'];
+        yield ['a@b.c.d...q@r.s', '<p><a href="mailto:a@b.c.d">a@b.c.d</a><a href="mailto:...q@r.s">...q@r.s</a></p>'];
+
+        $domain = 'b' . \str_repeat('.c', 200);
+
+        // Domains with more labels than a single regex match covers
+        yield ['a@' . $domain . '..+d@e.f', '<p><a href="mailto:a@' . $domain . '">a@' . $domain . '</a><a href="mailto:..+d@e.f">..+d@e.f</a></p>'];
+        yield ['a@' . $domain . '.1 x@y.z', '<p>a@' . $domain . '.1 <a href="mailto:x@y.z">x@y.z</a></p>'];
 
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
