@@ -37,18 +37,20 @@ final class NumberFootnotesListener
                 continue;
             }
 
-            $refs[]                                                              = $node;
-            $reserved[$normalizer->normalize($node->getReference()->getLabel())] = true;
+            $key            = $normalizer->normalize($node->getReference()->getLabel());
+            $refs[]         = [$node, $key];
+            $reserved[$key] = true;
         }
 
-        foreach ($refs as $node) {
+        foreach ($refs as [$node, $key]) {
             $existingReference = $node->getReference();
             $label             = $existingReference->getLabel();
 
             if (isset($counters[$label])) {
                 $counter = $counters[$label];
+                // Labels which normalize the same share a counter so they don't re-scan each other's suffixes
                 do {
-                    $candidate  = $label . '__' . ++$suffixes[$label];
+                    $candidate  = $label . '__' . ++$suffixes[$key];
                     $normalized = $normalizer->normalize($candidate);
                 } while (isset($reserved[$normalized]));
 
@@ -57,7 +59,7 @@ final class NumberFootnotesListener
             } else {
                 $counter          = \count($counters) + 1;
                 $counters[$label] = $counter;
-                $suffixes[$label] = 1;
+                $suffixes[$key] ??= 1;
             }
 
             // rewrite reference title to use a numeric link

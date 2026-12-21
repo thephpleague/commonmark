@@ -506,6 +506,24 @@ $cases = [
         'sizes' => [200, 2_000, 20_000],
         'input' => static fn($n) => \str_repeat('[^a] ', $n) . "\n\n" . \str_repeat("[^a]: x\n\n", $n),
     ],
+    'Repeated footnote references with case-variant labels' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 4_000, 16_000],
+        'input' => static function ($n) {
+            $refs = $defs = '';
+            for ($i = 0; $i < $n; $i++) {
+                $label = '';
+                for ($bit = 0; $bit < 16; $bit++) {
+                    $label .= ($i >> $bit) & 1 ? 'A' : 'a';
+                }
+
+                $refs .= "x[^$label] y[^$label] ";
+                $defs .= "[^$label]: z\n\n";
+            }
+
+            return $refs . "\n\n" . $defs;
+        },
+    ],
     'Footnote labels containing key path delimiters' => [
         'extension' => 'footnotes',
         'sizes' => [64, 256, 1_024],
