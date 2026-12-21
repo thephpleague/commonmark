@@ -180,45 +180,26 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
      */
     public static function split(string $line): array
     {
-        // Scan raw bytes: the only significant characters are ASCII, and copying the other bytes through one at a
-        // time reassembles multibyte sequences unchanged. This is several times faster than stepping a Cursor.
-        $line   = \trim($line);
-        $length = \strlen($line);
-
-        $i = 0;
-        if ($length > 0 && $line[0] === '|') {
-            $i = 1;
-        }
-
+        $line  = \trim($line);
+        $start = ($line[0] ?? '') === '|' ? 1 : 0;
         $cells = [];
-        $sb    = '';
+        $cell  = '';
 
-        for (; $i < $length; $i++) {
-            switch ($c = $line[$i]) {
-                case '\\':
-                    if ($i + 1 < $length && $line[$i + 1] === '|') {
-                        // Pipe is special for table parsing. An escaped pipe doesn't result in a new cell, but is
-                        // passed down to inline parsing as an unescaped pipe. Note that that applies even for the `\|`
-                        // in an input like `\\|` - in other words, table parsing doesn't support escaping backslashes.
-                        $sb .= '|';
-                        $i++;
-                    } else {
-                        // Preserve backslash before other characters or at end of line.
-                        $sb .= '\\';
-                    }
-
-                    break;
-                case '|':
-                    $cells[] = $sb;
-                    $sb      = '';
-                    break;
-                default:
-                    $sb .= $c;
+        while (($pipe = \strpos($line, '|', $start)) !== false) {
+            // Even after multiple backslashes, only the one immediately before the pipe is consumed.
+            if ($pipe > $start && $line[$pipe - 1] === '\\') {
+                $cell .= \substr($line, $start, $pipe - $start - 1);
+                $cell .= '|';
+            } else {
+                $cells[] = $cell . \substr($line, $start, $pipe - $start);
+                $cell    = '';
             }
+
+            $start = $pipe + 1;
         }
 
-        if ($sb !== '') {
-            $cells[] = $sb;
+        if ($cell !== '' || $start < \strlen($line)) {
+            $cells[] = $cell . \substr($line, $start);
         }
 
         return $cells;

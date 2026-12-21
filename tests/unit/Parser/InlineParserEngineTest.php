@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Parser;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\CloseBracketParser;
 use League\CommonMark\Extension\CommonMark\Parser\Inline\OpenBracketParser;
@@ -25,6 +26,7 @@ use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Parser\InlineParserEngine;
 use League\CommonMark\Reference\ReferenceMap;
 use League\CommonMark\Tests\Unit\Parser\Inline\FakeInlineParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess as SeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -81,6 +83,69 @@ final class InlineParserEngineTest extends TestCase
         $child = $paragraph->firstChild();
         $this->assertTrue($child instanceof Text);
         $this->assertSame('The quick brown fox jumps over the lazy dog', $child->getLiteral());
+    }
+
+    public function testNoMatchesWithAnEmptyOrPlainCell(): void
+    {
+        $environment = new Environment();
+        $environment->addInlineParser(new FakeInlineParser(InlineParserMatch::string('!')));
+        $engine    = new InlineParserEngine($environment, new ReferenceMap());
+        $paragraph = new Paragraph();
+
+        $engine->parse(" \t ", $paragraph);
+        $this->assertFalse($paragraph->hasChildren());
+
+        $engine->parse('  café 中文  ', $paragraph);
+        $this->assertCount(1, $paragraph->children());
+        $this->assertSame('café 中文', $paragraph->firstChild()->getLiteral());
+    }
+
+    public function testNoMatchesStillMergesExistingText(): void
+    {
+        $paragraph = new Paragraph();
+        $paragraph->appendChild(new Text('a'));
+        $paragraph->appendChild(new Text('b'));
+
+        (new InlineParserEngine(new Environment(), new ReferenceMap()))->parse('c', $paragraph);
+
+        $this->assertCount(1, $paragraph->children());
+        $this->assertSame('abc', $paragraph->firstChild()->getLiteral());
+    }
+
+    public function testNoMatchesStillRejectsInvalidUtf8(): void
+    {
+        $engine = new InlineParserEngine(new Environment(), new ReferenceMap());
+
+        $this->expectException(UnexpectedEncodingException::class);
+        $engine->parse("\xff", new Paragraph());
+    }
+
+    /**
+     * @dataProvider provideInvalidUtf8
+     */
+    #[DataProvider('provideInvalidUtf8')]
+    public function testParseRejectsInvalidUtf8(string $contents, bool $hasChildren): void
+    {
+        $environment = new Environment();
+        $environment->addInlineParser(new FakeInlineParser(InlineParserMatch::string('*')));
+        $paragraph = new Paragraph();
+        if ($hasChildren) {
+            $paragraph->appendChild(new Text('a'));
+        }
+
+        $this->expectException(UnexpectedEncodingException::class);
+        (new InlineParserEngine($environment, new ReferenceMap()))->parse($contents, $paragraph);
+    }
+
+    /**
+     * @return iterable<array{string, bool}>
+     */
+    public static function provideInvalidUtf8(): iterable
+    {
+        foreach (["\xff", "caf\xc3", "*em*\xff"] as $contents) {
+            yield [$contents, false];
+            yield [$contents, true];
+        }
     }
 
     public function testParseWithMultipleMatchesAtMultibyteOffsets(): void

@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Parser;
 
 use League\CommonMark\Environment\EnvironmentInterface;
+use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Inline\AdjacentTextMerger;
 use League\CommonMark\Node\Inline\Text;
@@ -35,9 +36,11 @@ final class InlineParserEngine implements InlineParserEngineInterface
     private ReferenceMapInterface $referenceMap;
 
     /**
+     * Each parser, its regex, whether that regex is multibyte, and whether it uses \K
+     *
      * @var array<int, InlineParserInterface|string|bool>
-     * @psalm-var list<array{0: InlineParserInterface, 1: non-empty-string, 2: bool}>
-     * @phpstan-var array<int, array{0: InlineParserInterface, 1: non-empty-string, 2: bool}>
+     * @psalm-var list<array{0: InlineParserInterface, 1: non-empty-string, 2: bool, 3: bool}>
+     * @phpstan-var array<int, array{0: InlineParserInterface, 1: non-empty-string, 2: bool, 3: bool}>
      */
     private array $parsers = [];
 
@@ -60,7 +63,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
             \assert($parser instanceof InlineParserInterface);
             $regex = $parser->getMatchDefinition()->getRegex();
 
-            $this->parsers[] = [$parser, $regex, \strlen($regex) !== \mb_strlen($regex, 'UTF-8')];
+            $this->parsers[] = [$parser, $regex, \strlen($regex) !== \mb_strlen($regex, 'UTF-8'), \strpos($regex, '\K') !== false];
         }
 
         $this->slotCount = \max(1, \count($this->parsers) * 2);
@@ -69,14 +72,28 @@ final class InlineParserEngine implements InlineParserEngineInterface
     public function parse(string $contents, AbstractBlock $block): void
     {
         $contents = \trim($contents);
-        $cursor   = new Cursor($contents);
+
+        // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
+        $candidates = $this->matchParsers($contents);
+
+        // Without candidates there are no delimiters to process, so the result is just the text
+        if ($candidates === []) {
+            if ($contents !== '') {
+                $this->addPlainText($contents, $block);
+            }
+
+            AdjacentTextMerger::mergeChildNodes($block);
+
+            return;
+        }
+
+        $cursor = new Cursor($contents);
 
         $inlineParserContext = new InlineParserContext($cursor, $block, $this->referenceMap, $this->environment->getConfiguration()->get('max_delimiters_per_line'));
 
-        // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
         $lastPosition = -1;
         $parsed       = true;
-        foreach ($this->matchParsers($contents) as $key => $matches) {
+        foreach ($candidates as $key => $matches) {
             $matchPosition = \intdiv($key, $this->slotCount);
 
             if ($matchPosition !== $lastPosition) {
@@ -187,10 +204,12 @@ final class InlineParserEngine implements InlineParserEngineInterface
         $isMultibyte = ! \mb_check_encoding($contents, 'ASCII');
         $slotCount   = $this->slotCount;
 
-        // Marks the string as valid UTF-8, so that /u matches against it at an offset, such as those in
-        // HtmlInlineParser and UrlAutolinkParser, don't re-validate the whole line on every call. Only needed
-        // before PHP 8.3; newer versions don't repeat the validation here.
-        \preg_match('//u', $contents);
+        // Validates the encoding, as parse() may return before creating a Cursor. This also marks the string as
+        // valid UTF-8, so that /u matches against it at an offset, such as those in HtmlInlineParser and
+        // UrlAutolinkParser, don't re-validate the whole line on every call (before PHP 8.3).
+        if (\preg_match('//u', $contents) !== 1) {
+            throw new UnexpectedEncodingException('Unexpected encoding - UTF-8 or ASCII was expected');
+        }
 
         $ret            = [];
         $slot           = 0;
@@ -236,7 +255,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
             return '';
         };
 
-        foreach ($this->parsers as $parserIndex => [, $regex, $isRegexMultibyte]) {
+        foreach ($this->parsers as $parserIndex => [, $regex, $isRegexMultibyte, $usesK]) {
             $isUtf8Regex = $isMultibyte || $isRegexMultibyte;
             if ($isUtf8Regex) {
                 $regex .= 'u';
@@ -244,7 +263,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
 
             // \K can report a match that starts before the previous one ended, which
             // preg_replace_callback() can't handle, so such regexes are collected the old way
-            if (\strpos($regex, '\K') !== false) {
+            if ($usesK) {
                 foreach ($this->collectWithMatchAll($regex, $contents, $isMultibyte, $parserIndex * 2) as $key => $sets) {
                     $ret[$key] = $sets;
                 }
@@ -252,9 +271,9 @@ final class InlineParserEngine implements InlineParserEngineInterface
                 continue;
             }
 
-            // preg_replace_callback() re-validates UTF-8 on every call, even for a line already known to be
-            // valid, so skip it when the regex can't match at all
-            if ($isUtf8Regex && \preg_match($regex, $contents) !== 1) {
+            // Most parsers match nothing in a given line, and preg_match() is cheaper than preg_replace_callback()
+            // at finding that out (which also re-validates UTF-8 on every call, before PHP 8.3)
+            if (\preg_match($regex, $contents) !== 1) {
                 continue;
             }
 
