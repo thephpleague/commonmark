@@ -17,11 +17,11 @@ use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
-use League\CommonMark\Parser\Block\RawLineParserInterface;
+use League\CommonMark\Parser\Block\BlockContinueParserWithFastPathInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\ArrayCollection;
 
-final class IndentedCodeParser extends AbstractBlockContinueParser implements RawLineParserInterface
+final class IndentedCodeParser extends AbstractBlockContinueParser implements BlockContinueParserWithFastPathInterface
 {
     /** @psalm-readonly */
     private IndentedCode $block;
@@ -40,8 +40,7 @@ final class IndentedCodeParser extends AbstractBlockContinueParser implements Ra
         return $this->block;
     }
 
-    /** @internal */
-    public function tryAddLine(string $line): bool
+    public function tryContinueWithoutCursor(string $line): bool
     {
         if ($line === '') {
             $this->addLine('');
@@ -50,7 +49,7 @@ final class IndentedCodeParser extends AbstractBlockContinueParser implements Ra
         }
 
         // A tab in the indentation needs the cursor's column tracking.
-        if (\strncmp($line, '    ', Cursor::INDENT_LEVEL) !== 0 || ! \mb_check_encoding($line, 'UTF-8')) {
+        if (\strncmp($line, '    ', Cursor::INDENT_LEVEL) !== 0) {
             return false;
         }
 

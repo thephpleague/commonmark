@@ -14,31 +14,10 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Extension\CommonMark\Parser\Block;
 
 use League\CommonMark\CommonMarkConverter;
-use League\CommonMark\Extension\CommonMark\Parser\Block\FencedCodeParser;
 use PHPUnit\Framework\TestCase;
 
 final class FencedCodeParserTest extends TestCase
 {
-    public function testRawLinesPreserveWhitespaceAndFallBackWithoutAppending(): void
-    {
-        $parser = new FencedCodeParser(3, '~', 0);
-        $parser->addLine(' php');
-        self::assertTrue($parser->tryAddLine("\tλ  "));
-        self::assertTrue($parser->tryAddLine(''));
-        self::assertFalse($parser->tryAddLine('  ~~~'));
-        self::assertFalse($parser->tryAddLine("\xff"));
-        $parser->closeBlock();
-
-        self::assertSame('php', $parser->getBlock()->getInfo());
-        self::assertSame("\tλ  \n\n", $parser->getBlock()->getLiteral());
-    }
-
-    public function testIndentedFenceNeedsCursor(): void
-    {
-        $parser = new FencedCodeParser(3, '~', 2);
-        self::assertFalse($parser->tryAddLine('  text'));
-    }
-
     public function testContainerPrefixesAndPotentialClosers(): void
     {
         $converter = new CommonMarkConverter();

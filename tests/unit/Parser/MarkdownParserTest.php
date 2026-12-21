@@ -14,13 +14,12 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Parser;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Event\DocumentPreParsedEvent;
 use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
-use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
-use League\CommonMark\Parser\Block\BlockStart;
-use League\CommonMark\Parser\Block\BlockStartParserInterface;
-use League\CommonMark\Parser\Block\RawLineParserInterface;
+use League\CommonMark\Input\MarkdownInputInterface;
 use League\CommonMark\Parser\MarkdownParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MarkdownParserTest extends TestCase
@@ -36,18 +35,59 @@ final class MarkdownParserTest extends TestCase
         $docParser->parse("\x09\xca\xca");
     }
 
-    public function testTopLevelParserCanConsumeALineBeforeCursorProcessing(): void
+    /**
+     * @dataProvider provideCodeBlocksWithInvalidUTF8
+     */
+    #[DataProvider('provideCodeBlocksWithInvalidUTF8')]
+    public function testInvalidUTF8InCodeBlocksIsRejectedWhenTheInputIsNotValidated(string $markdown): void
     {
-        $block = $this->createMock(RawLineParserInterface::class);
-        $block->method('getBlock')->willReturn(new FencedCode(3, '~', 0));
-        $block->expects(self::once())->method('tryAddLine')->with("a\u{FFFD}b")->willReturn(true);
-        $block->expects(self::never())->method('tryContinue');
-
-        $start = $this->createMock(BlockStartParserInterface::class);
-        $start->method('tryStart')->willReturn(BlockStart::of($block));
         $environment = new Environment();
-        $environment->addBlockStartParser($start);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        // MarkdownInput would reject the whole document up front, so swap in one that doesn't validate
+        $environment->addEventListener(DocumentPreParsedEvent::class, static function (DocumentPreParsedEvent $event) use ($markdown): void {
+            $event->replaceMarkdown(new class ($markdown) implements MarkdownInputInterface {
+                private string $content;
 
-        (new MarkdownParser($environment))->parse("~~~\na\0b");
+                public function __construct(string $content)
+                {
+                    $this->content = $content;
+                }
+
+                public function getContent(): string
+                {
+                    return $this->content;
+                }
+
+                /**
+                 * @return iterable<int, string>
+                 */
+                public function getLines(): iterable
+                {
+                    foreach (\explode("\n", $this->content) as $i => $line) {
+                        yield $i + 1 => $line;
+                    }
+                }
+
+                public function getLineCount(): int
+                {
+                    return \substr_count($this->content, "\n") + 1;
+                }
+            });
+        });
+
+        $this->expectException(UnexpectedEncodingException::class);
+        $this->expectExceptionMessage('Unexpected encoding - UTF-8 or ASCII was expected');
+
+        (new MarkdownParser($environment))->parse('');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideCodeBlocksWithInvalidUTF8(): iterable
+    {
+        yield 'fenced' => ["```\n\xff\n```"];
+        yield 'indented' => ["    code\n    \xff"];
+        yield 'indented blank line' => ["    code\n\n    \xca\xca"];
     }
 }

@@ -15,40 +15,10 @@ namespace League\CommonMark\Tests\Unit\Extension\CommonMark\Parser\Block;
 
 use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
-use League\CommonMark\Extension\CommonMark\Parser\Block\IndentedCodeParser;
 use PHPUnit\Framework\TestCase;
 
 final class IndentedCodeParserTest extends TestCase
 {
-    public function testRawLinesStripExactlyFourSpacesAndPreserveInternalBlankLines(): void
-    {
-        $parser = new IndentedCodeParser();
-        $parser->getBlock()->setStartLine(1);
-        $parser->addLine('first');
-        self::assertTrue($parser->tryAddLine(''));
-        self::assertTrue($parser->tryAddLine("      λ\t"));
-        self::assertTrue($parser->tryAddLine("    \tlast"));
-        self::assertTrue($parser->tryAddLine('    '));
-        self::assertTrue($parser->tryAddLine(''));
-        $parser->closeBlock();
-
-        self::assertSame("first\n\n  λ\t\n\tlast\n", $parser->getBlock()->getLiteral());
-        self::assertSame(4, $parser->getBlock()->getEndLine());
-    }
-
-    public function testFallbackLeavesTheBlockUnchanged(): void
-    {
-        $parser = new IndentedCodeParser();
-        $parser->getBlock()->setStartLine(1);
-        $parser->addLine('first');
-        self::assertFalse($parser->tryAddLine('   text'));
-        self::assertFalse($parser->tryAddLine("  \ttext"));
-        self::assertFalse($parser->tryAddLine("    \xff"));
-        $parser->closeBlock();
-
-        self::assertSame("first\n", $parser->getBlock()->getLiteral());
-    }
-
     public function testMixedIndentationAndFollowingParagraph(): void
     {
         $result = (new CommonMarkConverter())->convert("    first\n    second\n\n  \tthird\n\nnext");

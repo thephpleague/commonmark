@@ -27,12 +27,12 @@ use League\CommonMark\Input\MarkdownInput;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\BlockContinueParserWithFastPathInterface;
 use League\CommonMark\Parser\Block\BlockContinueParserWithInlinesInterface;
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
 use League\CommonMark\Parser\Block\DocumentBlockParser;
 use League\CommonMark\Parser\Block\ParagraphParser;
-use League\CommonMark\Parser\Block\RawLineParserInterface;
 use League\CommonMark\Reference\MemoryLimitedReferenceMap;
 use League\CommonMark\Reference\ReferenceInterface;
 use League\CommonMark\Reference\ReferenceMap;
@@ -117,12 +117,14 @@ final class MarkdownParser implements MarkdownParserInterface
         // replace NUL characters for security
         $line = \str_replace("\0", "\u{FFFD}", $line);
 
-        // Nested blocks must first let their containers consume prefixes and indentation.
+        // Only a top-level block may skip the cursor; nested blocks need their containers to consume prefixes first.
+        // Invalid UTF-8 is left for the Cursor to reject, as it would be without the fast path.
         $count = \count($this->activeBlockParsers);
         if (
             $count === 2
-            && $this->activeBlockParsers[1] instanceof RawLineParserInterface
-            && $this->activeBlockParsers[1]->tryAddLine($line)
+            && $this->activeBlockParsers[1] instanceof BlockContinueParserWithFastPathInterface
+            && \mb_check_encoding($line, 'UTF-8')
+            && $this->activeBlockParsers[1]->tryContinueWithoutCursor($line)
         ) {
             return;
         }
@@ -321,7 +323,7 @@ final class MarkdownParser implements MarkdownParserInterface
     }
 
     /**
-     * @return ?int The line number where the old block started
+     * @return int|null The line number where the old block started
      */
     private function prepareActiveBlockParserForReplacement(): ?int
     {

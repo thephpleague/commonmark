@@ -17,12 +17,12 @@ use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
-use League\CommonMark\Parser\Block\RawLineParserInterface;
+use League\CommonMark\Parser\Block\BlockContinueParserWithFastPathInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\ArrayCollection;
 use League\CommonMark\Util\RegexHelper;
 
-final class FencedCodeParser extends AbstractBlockContinueParser implements RawLineParserInterface
+final class FencedCodeParser extends AbstractBlockContinueParser implements BlockContinueParserWithFastPathInterface
 {
     /** @psalm-readonly */
     private FencedCode $block;
@@ -41,10 +41,15 @@ final class FencedCodeParser extends AbstractBlockContinueParser implements RawL
         return $this->block;
     }
 
-    /** @internal */
-    public function tryAddLine(string $line): bool
+    public function tryContinueWithoutCursor(string $line): bool
     {
-        if ($this->block->getOffset() !== 0 || \strpos($line, $this->block->getChar()) !== false || ! \mb_check_encoding($line, 'UTF-8')) {
+        // An indented fence strips up to its offset from each line, which needs the cursor's column tracking
+        if ($this->block->getOffset() !== 0) {
+            return false;
+        }
+
+        // Only lines containing the fence character could close the block
+        if (\strpos($line, $this->block->getChar()) !== false) {
             return false;
         }
 
