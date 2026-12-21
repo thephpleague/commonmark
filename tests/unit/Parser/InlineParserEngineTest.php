@@ -26,6 +26,7 @@ use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Parser\InlineParserEngine;
 use League\CommonMark\Reference\ReferenceMap;
 use League\CommonMark\Tests\Unit\Parser\Inline\FakeInlineParser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess as SeparateProcess;
 use PHPUnit\Framework\TestCase;
 
@@ -117,6 +118,34 @@ final class InlineParserEngineTest extends TestCase
 
         $this->expectException(UnexpectedEncodingException::class);
         $engine->parse("\xff", new Paragraph());
+    }
+
+    /**
+     * @dataProvider provideInvalidUtf8
+     */
+    #[DataProvider('provideInvalidUtf8')]
+    public function testParseRejectsInvalidUtf8(string $contents, bool $hasChildren): void
+    {
+        $environment = new Environment();
+        $environment->addInlineParser(new FakeInlineParser(InlineParserMatch::string('*')));
+        $paragraph = new Paragraph();
+        if ($hasChildren) {
+            $paragraph->appendChild(new Text('a'));
+        }
+
+        $this->expectException(UnexpectedEncodingException::class);
+        (new InlineParserEngine($environment, new ReferenceMap()))->parse($contents, $paragraph);
+    }
+
+    /**
+     * @return iterable<array{string, bool}>
+     */
+    public static function provideInvalidUtf8(): iterable
+    {
+        foreach (["\xff", "caf\xc3", "*em*\xff"] as $contents) {
+            yield [$contents, false];
+            yield [$contents, true];
+        }
     }
 
     public function testParseWithMultipleMatchesAtMultibyteOffsets(): void
