@@ -96,7 +96,8 @@ final class TableStartParser implements BlockStartParserInterface
 
         $columns = [];
         $pipes   = 0;
-        $valid   = false;
+        // Need at least one pipe or colon: a row of only dashes is a setext heading underline or a thematic break
+        $valid = false;
 
         for ($i = 0; $i < $length;) {
             switch ($c = $line[$i]) {
@@ -108,7 +109,6 @@ final class TableStartParser implements BlockStartParserInterface
                         return [];
                     }
 
-                    // Need at least one pipe, even for a one-column table
                     $valid = true;
                     break;
                 case '-':
@@ -121,7 +121,8 @@ final class TableStartParser implements BlockStartParserInterface
                     $left  = false;
                     $right = false;
                     if ($c === ':') {
-                        $left = true;
+                        $left  = true;
+                        $valid = true;
                         $i++;
                     }
 
@@ -135,6 +136,7 @@ final class TableStartParser implements BlockStartParserInterface
 
                     if ($i < $length && $line[$i] === ':') {
                         $right = true;
+                        $valid = true;
                         $i++;
                     }
 
