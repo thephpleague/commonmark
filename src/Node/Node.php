@@ -210,6 +210,9 @@ abstract class Node
 
     /**
      * Detaches all child nodes of given node
+     *
+     * The detached children stay linked to each other through next() and previous(), as existing code may rely on it
+     * to move them one by one; call detach() on each child instead to clear those links too.
      */
     public function detachChildren(): void
     {
