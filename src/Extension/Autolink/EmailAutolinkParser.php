@@ -31,7 +31,7 @@ final class EmailAutolinkParser implements InlineParserInterface
     // A candidate that parse() will reject is still matched, so that the next one starts where it ended
     // rather than inside it. The exception is one followed by another @: as in cmark-gfm, its domain is
     // then the next candidate's local part, so the match fails and is retried from the domain.
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -75,8 +75,16 @@ final class EmailAutolinkParser implements InlineParserInterface
             return false;
         }
 
+        // GFM extended protocol autolinks: only xmpp: may be followed by a /resource
+        if (\strpos($email, 'xmpp:') === 0 && \preg_match('~\G/(?:\.*+[A-Za-z0-9@]++)++~', $line, $resource, 0, $end) === 1) {
+            $email .= $resource[0];
+        }
+
+        // Only a protocol autolink can contain a colon; otherwise it's a bare address
+        $url = \strpos($email, ':') === false ? 'mailto:' . $email : $email;
+
         $cursor->advanceBy(\strlen($email));
-        $inlineContext->getContainer()->appendChild(new Link('mailto:' . $email, $email));
+        $inlineContext->getContainer()->appendChild(new Link($url, $email));
 
         return true;
     }

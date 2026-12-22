@@ -123,6 +123,24 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b' . \str_repeat('.c', 64), '<p><a href="mailto:a@b' . \str_repeat('.c', 64) . '">a@b' . \str_repeat('.c', 64) . '</a></p>'];
         yield ['a@b' . \str_repeat('.c', 65), '<p><a href="mailto:a@b' . \str_repeat('.c', 65) . '">a@b' . \str_repeat('.c', 65) . '</a></p>'];
 
+        // GFM extended protocol autolinks (spec examples 633-635)
+        yield ['mailto:foo@bar.baz', '<p><a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a></p>'];
+        yield ['mailto:a.b-c_d@a.b.', '<p><a href="mailto:a.b-c_d@a.b">mailto:a.b-c_d@a.b</a>.</p>'];
+        yield ['mailto:a.b-c_d@a.b/', '<p><a href="mailto:a.b-c_d@a.b">mailto:a.b-c_d@a.b</a>/</p>'];
+        yield ['mailto:a.b-c_d@a.b-', '<p>mailto:a.b-c_d@a.b-</p>'];
+        yield ['mailto:a.b-c_d@a.b_', '<p>mailto:a.b-c_d@a.b_</p>'];
+        yield ['xmpp:foo@bar.baz.', '<p><a href="xmpp:foo@bar.baz">xmpp:foo@bar.baz</a>.</p>'];
+        yield ['xmpp:foo@bar.baz/txt', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt@bin.com', '<p><a href="xmpp:foo@bar.baz/txt@bin.com">xmpp:foo@bar.baz/txt@bin.com</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt/bin', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>/bin</p>'];
+        yield ['xmpp:foo@bar.baz/txt.', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>.</p>'];
+        yield ['xmpp:foo@bar.baz/', '<p><a href="xmpp:foo@bar.baz">xmpp:foo@bar.baz</a>/</p>'];
+        yield ['mailto:foo@bar.baz/txt', '<p><a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a>/txt</p>'];
+        yield ['See (mailto:foo@bar.baz)', '<p>See (<a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a>)</p>'];
+
+        // Like cmark-gfm, a scheme preceded by a letter or digit is not part of the link
+        yield ['xmailto:foo@bar.baz', '<p>xmailto:<a href="mailto:foo@bar.baz">foo@bar.baz</a></p>'];
+
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
 
