@@ -16,6 +16,17 @@ redirect_from:
 
 # Upgrading to Newer Versions
 
+## Upgrading from 2.10 to 2.11
+
+There are no breaking changes when upgrading from 2.10 to 2.11.
+
+### New: Faster Continuation for Custom Leaf Blocks
+
+Fenced and indented code blocks that aren't inside another block now add their plain lines without creating a cursor
+for each one.  If you've written a custom block parser for a leaf block which holds many plain lines, you can opt into
+the same fast path by implementing the new `BlockContinueParserWithFastPathInterface`.  This is entirely optional; see
+[`tryContinueWithoutCursor()`](/2.x/customization/block-parsing/#trycontinuewithoutcursor) for the contract it must follow.
+
 ## Upgrading from 2.9 to 2.10
 
 There are no breaking API changes when upgrading from 2.9 to 2.10, but two constants were deprecated and a few

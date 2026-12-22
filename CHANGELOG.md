@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.11.0] - 2026-12-21
+
 ### Added
 - Added `BlockContinueParserWithFastPathInterface`, which lets a block parser add plain lines to its block without `MarkdownParser` creating a cursor for each one (#1216)
 
@@ -1010,7 +1012,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.10.16...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.0...HEAD
+[2.11.0]: https://github.com/thephpleague/commonmark/compare/2.10.16...2.11.0
 [2.10.16]: https://github.com/thephpleague/commonmark/compare/2.10.15...2.10.16
 [2.10.15]: https://github.com/thephpleague/commonmark/compare/2.10.14...2.10.15
 [2.10.14]: https://github.com/thephpleague/commonmark/compare/2.10.13...2.10.14
