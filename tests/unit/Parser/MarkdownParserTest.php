@@ -17,8 +17,12 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentPreParsedEvent;
 use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
+use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Input\MarkdownInputInterface;
 use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Block\Document;
+use League\CommonMark\Node\NodeIterator;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
@@ -179,5 +183,52 @@ final class MarkdownParserTest extends TestCase
         yield 'top level' => ["@@@\nplain\n  more", ['plain', '  more']];
         yield 'block quote' => ["> @@@\n> plain\n> more", ['cursor: plain', 'cursor: more']];
         yield 'list item' => ["- @@@\n  plain\n  more", ['cursor: plain', 'cursor: more']];
+    }
+
+    /**
+     * @dataProvider provideBlocksThatTakeOverAParagraph
+     *
+     * @param list<array{string, int, int}> $expected
+     */
+    #[DataProvider('provideBlocksThatTakeOverAParagraph')]
+    public function testLineRangesOfBlocksThatTakeOverAParagraph(string $markdown, array $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $actual = [];
+        foreach ((new MarkdownParser($environment))->parse($markdown)->iterator(NodeIterator::FLAG_BLOCKS_ONLY) as $block) {
+            \assert($block instanceof AbstractBlock);
+            if (! $block instanceof Document && $block->getStartLine() !== null) {
+                $actual[] = [(new \ReflectionClass($block))->getShortName(), $block->getStartLine(), $block->getEndLine()];
+            }
+        }
+
+        self::assertSame($expected, $actual);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<array{string, int, int}>}>
+     */
+    public static function provideBlocksThatTakeOverAParagraph(): iterable
+    {
+        yield 'table' => ["| a |\n|---|\n| b |", [['Table', 1, 3]]];
+        yield 'table after paragraph text' => ["x\ny\n| a |\n|---|\n| b |\n\nz", [['Paragraph', 1, 2], ['Table', 3, 5], ['Paragraph', 7, 7]]];
+        yield 'table after a reference definition and text' => ["[r]: /u\nx\n| a |\n|---|", [['Paragraph', 1, 2], ['Table', 3, 4]]];
+        yield 'table after only a reference definition' => ["[r]: /u\n| a |\n|---|", [['Table', 1, 3]]];
+        yield 'table in a list item' => ["- x\n  | a |\n  |---|", [['ListBlock', 1, 3], ['ListItem', 1, 3], ['Paragraph', 1, 1], ['Table', 2, 3]]];
+        yield 'setext heading' => ["x\ny\n===", [['Heading', 1, 3]]];
+        yield 'one term' => ["x\n: d", [['DescriptionList', 1, 2], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Paragraph', 2, 2]]];
+        yield 'several terms' => ["x\ny\n: d", [['DescriptionList', 1, 3], ['DescriptionTerm', 1, 1], ['DescriptionTerm', 2, 2], ['Description', 3, 3], ['Paragraph', 3, 3]]];
+        yield 'term after a reference definition' => ["[r]: /u\nx\n: d", [['DescriptionList', 1, 3], ['DescriptionTerm', 2, 2], ['Description', 3, 3], ['Paragraph', 3, 3]]];
+        yield 'merged description lists' => [
+            "x\n: # d\ny\n: e",
+            [['DescriptionList', 1, 4], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Heading', 2, 2], ['DescriptionTerm', 3, 3], ['Description', 4, 4], ['Paragraph', 4, 4]],
+        ];
+
+        yield 'description list after a blank line' => ["x\n\n: d\n: e", [['DescriptionList', 1, 4], ['Description', 3, 3], ['Paragraph', 3, 3], ['Description', 4, 4], ['Paragraph', 4, 4]]];
+        yield 'loose description with several lines' => ["x\n\n: d\n  more", [['DescriptionList', 1, 4], ['Description', 3, 4], ['Paragraph', 3, 4]]];
     }
 }

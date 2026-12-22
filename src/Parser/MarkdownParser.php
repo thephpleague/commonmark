@@ -179,8 +179,10 @@ final class MarkdownParser implements MarkdownParserInterface
                 $oldBlockLineStart = $this->prepareActiveBlockParserForReplacement();
             }
 
-            foreach ($blockStart->getBlockParsers() as $newBlockParser) {
-                $blockParser    = $this->addChild($newBlockParser, $oldBlockLineStart);
+            $lineOffsets = $blockStart->getLineOffsets();
+            foreach ($blockStart->getBlockParsers() as $i => $newBlockParser) {
+                $startLine      = isset($lineOffsets[$i]) ? $this->lineNumber - $lineOffsets[$i] : $oldBlockLineStart;
+                $blockParser    = $this->addChild($newBlockParser, $startLine);
                 $tryBlockStarts = $newBlockParser->isContainer();
             }
 

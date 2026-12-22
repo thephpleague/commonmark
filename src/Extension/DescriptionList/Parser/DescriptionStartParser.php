@@ -44,9 +44,13 @@ final class DescriptionStartParser implements BlockStartParserInterface
 
         if ($terms !== null && $terms !== '') {
             // New description; tight; term(s) sitting in pending block that we will replace
-            return BlockStart::of(...[new DescriptionListContinueParser()], ...self::splitTerms($terms), ...[new DescriptionContinueParser(true, $indentation)])
+            $termParsers = self::splitTerms($terms);
+
+            // The list starts where the paragraph did, each term is on its own line, and the description is on this line
+            return BlockStart::of(...[new DescriptionListContinueParser()], ...$termParsers, ...[new DescriptionContinueParser(true, $indentation)])
                 ->at($cursor)
-                ->replaceActiveBlockParser();
+                ->replaceActiveBlockParser()
+                ->withLineOffsets(null, ...\range(\count($termParsers), 0));
         }
 
         if ($activeBlock instanceof Paragraph && $activeBlock->parent() instanceof Description) {
