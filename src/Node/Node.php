@@ -24,7 +24,11 @@ abstract class Node
     /** @psalm-readonly-allow-private-mutation */
     public Data $data;
 
-    /** @psalm-readonly-allow-private-mutation */
+    /**
+     * The depth when this node was last attached, which goes stale if an ancestor moves; use {@link getDepth()} instead
+     *
+     * @psalm-readonly-allow-private-mutation
+     */
     protected int $depth = 0;
 
     /** @psalm-readonly-allow-private-mutation */
@@ -231,7 +235,14 @@ abstract class Node
 
     public function getDepth(): int
     {
-        return $this->depth;
+        // Counted on demand, as updating every descendant whenever a node moves would make building a tree
+        // from the inside out (like nested emphasis) quadratic
+        $depth = 0;
+        for ($node = $this->parent; $node !== null; $node = $node->parent) {
+            $depth++;
+        }
+
+        return $depth;
     }
 
     public function walker(): NodeWalker

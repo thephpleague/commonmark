@@ -243,6 +243,43 @@ final class NodeTest extends TestCase
         $this->assertSame($node2, $node1->previous());
     }
 
+    public function testDepthOfDescendantsFollowsAMovedNode(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child = new SimpleNode());
+
+        $moved = new SimpleNode();
+        $moved->appendChild($inner = new SimpleNode());
+        $inner->appendChild($innermost = new SimpleNode());
+
+        $this->assertSame([0, 1, 2], [$moved->getDepth(), $inner->getDepth(), $innermost->getDepth()]);
+
+        $child->appendChild($moved);
+        $this->assertSame([2, 3, 4], [$moved->getDepth(), $inner->getDepth(), $innermost->getDepth()]);
+
+        $child->insertBefore($moved);
+        $this->assertSame([1, 2, 3], [$moved->getDepth(), $inner->getDepth(), $innermost->getDepth()]);
+
+        $moved->detach();
+        $this->assertSame([0, 1, 2], [$moved->getDepth(), $inner->getDepth(), $innermost->getDepth()]);
+
+        $root->appendChild($moved);
+        $root->detachChildren();
+        $this->assertSame([0, 1, 2], [$moved->getDepth(), $inner->getDepth(), $innermost->getDepth()]);
+    }
+
+    public function testDepthOfAClonedNodeStartsFromTheClone(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child = new SimpleNode());
+        $child->appendChild(new SimpleNode());
+
+        $copy = clone $child;
+
+        $this->assertSame(0, $copy->getDepth());
+        $this->assertSame(1, $copy->firstChild()->getDepth());
+    }
+
     public function testClone(): void
     {
         // Build our intial AST
