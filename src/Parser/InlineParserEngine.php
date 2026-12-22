@@ -71,7 +71,8 @@ final class InlineParserEngine implements InlineParserEngineInterface
 
     public function parse(string $contents, AbstractBlock $block): void
     {
-        $contents = \trim($contents);
+        // Unlike the other whitespace, form feeds are only trimmed from the end, as in cmark
+        $contents = \ltrim(\rtrim($contents, " \t\n\r\0\x0B\f"));
 
         // Have all parsers look at the line to determine what they might want to parse and what positions they exist at
         $candidates = $this->matchParsers($contents);

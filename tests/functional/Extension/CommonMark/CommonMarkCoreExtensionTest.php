@@ -82,4 +82,26 @@ final class CommonMarkCoreExtensionTest extends TestCase
         yield 'line separator' => ["\u{2028}", false];
         yield 'paragraph separator' => ["\u{2029}", false];
     }
+
+    /**
+     * @dataProvider provideFormFeeds
+     */
+    #[DataProvider('provideFormFeeds')]
+    public function testTrailingFormFeedsAreTrimmed(string $markdown, string $expected): void
+    {
+        $this->assertSame($expected, (string) (new CommonMarkConverter())->convert($markdown));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideFormFeeds(): iterable
+    {
+        yield 'end of paragraph' => ["a \f", "<p>a</p>\n"];
+        yield 'last line of paragraph' => ["a\n\f", "<p>a</p>\n"];
+        yield 'after a hard line break' => ["a  \n\f", "<p>a</p>\n"];
+        yield 'mixed with other whitespace' => ["a\f \f\t", "<p>a</p>\n"];
+        yield 'heading' => ["# a \f", "<h1>a</h1>\n"];
+        yield 'start and middle are kept, as in cmark' => ["\fa\fb", "<p>\fa\fb</p>\n"];
+    }
 }
