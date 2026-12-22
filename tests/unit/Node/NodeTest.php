@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Tests\Unit\Node;
 
+use League\CommonMark\Node\Node;
 use PHPUnit\Framework\TestCase;
 
 final class NodeTest extends TestCase
@@ -74,6 +75,70 @@ final class NodeTest extends TestCase
         $this->assertNull($newNode->previous());
         $this->assertSame($existingChild, $newNode->next());
         $this->assertSame($newNode, $existingChild->previous());
+    }
+
+    public function testAppendingTheLastChildAgainKeepsTheTree(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child1 = new SimpleNode());
+        $root->appendChild($child2 = new SimpleNode());
+
+        $root->appendChild($child2);
+
+        $this->assertTreeIsConsistent($root, [$child1, $child2]);
+    }
+
+    public function testPrependingTheFirstChildAgainKeepsTheTree(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child1 = new SimpleNode());
+        $root->appendChild($child2 = new SimpleNode());
+
+        $root->prependChild($child1);
+
+        $this->assertTreeIsConsistent($root, [$child1, $child2]);
+    }
+
+    public function testReAddingAnOnlyChildKeepsTheTree(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child = new SimpleNode());
+
+        $root->appendChild($child);
+        $this->assertTreeIsConsistent($root, [$child]);
+
+        $root->prependChild($child);
+        $this->assertTreeIsConsistent($root, [$child]);
+    }
+
+    public function testUsingANodeAsItsOwnSiblingKeepsTheTree(): void
+    {
+        $root = new SimpleNode();
+        $root->appendChild($child1 = new SimpleNode());
+        $root->appendChild($child2 = new SimpleNode());
+        $root->appendChild($child3 = new SimpleNode());
+
+        $child2->insertAfter($child2);
+        $this->assertTreeIsConsistent($root, [$child1, $child2, $child3]);
+
+        $child2->insertBefore($child2);
+        $this->assertTreeIsConsistent($root, [$child1, $child2, $child3]);
+
+        $child2->replaceWith($child2);
+        $this->assertTreeIsConsistent($root, [$child1, $child2, $child3]);
+    }
+
+    public function testReplaceChildrenWithARepeatedNode(): void
+    {
+        $root = new SimpleNode();
+        $a    = new SimpleNode();
+        $b    = new SimpleNode();
+
+        $root->replaceChildren([$a, $a]);
+        $this->assertTreeIsConsistent($root, [$a]);
+
+        $root->replaceChildren([$a, $b, $b]);
+        $this->assertTreeIsConsistent($root, [$a, $b]);
     }
 
     public function testDetachChildren(): void
@@ -248,5 +313,21 @@ final class NodeTest extends TestCase
         $this->assertSame('original-child', $child->data->get('attributes/class'));
         $this->assertSame('copy', $copy->data->get('attributes/class'));
         $this->assertSame('copy-child', $copy->firstChild()->data->get('attributes/class'));
+    }
+
+    /**
+     * @param list<Node> $expectedChildren
+     */
+    private function assertTreeIsConsistent(Node $parent, array $expectedChildren): void
+    {
+        $this->assertSame($expectedChildren, $parent->children());
+        $this->assertSame($expectedChildren[0], $parent->firstChild());
+        $this->assertSame($expectedChildren[\count($expectedChildren) - 1], $parent->lastChild());
+
+        foreach ($expectedChildren as $i => $child) {
+            $this->assertSame($parent, $child->parent());
+            $this->assertSame($expectedChildren[$i - 1] ?? null, $child->previous());
+            $this->assertSame($expectedChildren[$i + 1] ?? null, $child->next());
+        }
     }
 }

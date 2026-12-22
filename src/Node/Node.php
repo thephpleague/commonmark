@@ -75,6 +75,10 @@ abstract class Node
      */
     public function insertAfter(Node $sibling): void
     {
+        if ($sibling === $this) {
+            return;
+        }
+
         $sibling->detach();
         $sibling->next = $this->next;
 
@@ -96,6 +100,10 @@ abstract class Node
      */
     public function insertBefore(Node $sibling): void
     {
+        if ($sibling === $this) {
+            return;
+        }
+
         $sibling->detach();
         $sibling->previous = $this->previous;
 
@@ -114,6 +122,10 @@ abstract class Node
 
     public function replaceWith(Node $replacement): void
     {
+        if ($replacement === $this) {
+            return;
+        }
+
         $replacement->detach();
         $this->insertAfter($replacement);
         $this->detach();
