@@ -112,6 +112,8 @@ The budget is spent in whole copies: placeholders are filled in document order u
 
 Entries are counted as list items, which equals the number of linked headings under every [normalization strategy](#normalization-strategies) except `'as-is'` - that one adds empty items for skipped heading levels, and those count too.
 
+Long headings can cost more.  If the text and link URLs in the table of contents average more than 500 bytes per entry, each copy counts as one entry for every 500 bytes (rounded up) instead.  This keeps the limit effective when a very long heading is repeated at many placeholders.
+
 ### `style`
 
 This `string` option controls what style of HTML list should be used to render the table of contents:

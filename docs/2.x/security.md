@@ -136,7 +136,13 @@ This only applies if you're using the [Table of Contents extension](/2.x/extensi
 
 In placeholder mode every placeholder renders its own copy of the table of contents, so a document containing many headings *and* many placeholders repeats that whole list at each one.  A small input can therefore produce output many times its size.
 
-The `table_of_contents/max_placeholder_entries` option bounds the total number of entries rendered across all of a document's placeholders; any placeholder beyond that budget is left as-is.  It defaults to `null` (no limit) for backward compatibility, so setting an `int` is recommended when rendering untrusted input.
+The `table_of_contents/max_placeholder_entries` option bounds the total number of entries rendered across all of a document's placeholders; any placeholder beyond that budget is left as-is.  It defaults to `null` (no limit) for backward compatibility, so setting an `int` is recommended when rendering untrusted input.  A table of contents with very long headings counts as more entries, so the limit also bounds the size of the output.
+
+## Auto-Completed Table Cells
+
+This only applies if you're using the [Table extension](/2.x/extensions/tables/), which is also part of [GitHub-Flavored Markdown](/2.x/extensions/github-flavored-markdown/).
+
+Table rows with fewer cells than the header are filled up with empty cells, so a small input can produce many of them.  The `table/max_autocompleted_cells` option (default: `10000`) limits how many empty cells are added across the whole document.  Rows beyond that limit are still rendered, just without the missing cells.
 
 ## PCRE JIT and Input Size
 

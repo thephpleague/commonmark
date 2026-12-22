@@ -494,6 +494,27 @@ $cases = [
         'input' => static fn($n) => "\u{e9}" . \str_repeat('a|', $n) . "\n|-|\n",
         'expected' => static fn($n) => "<p>\u{e9}" . \str_repeat('a|', $n) . "\n|-|</p>",
     ],
+    'GHSA-3jp3-hwvj-8g9p test 1 (many tables with auto-completed cells)' => [
+        'ref' => 'https://github.com/thephpleague/commonmark/security/advisories/GHSA-3jp3-hwvj-8g9p',
+        'extension' => 'table',
+        'sizes' => [2, 20, 200],
+        // Each table is missing exactly 10,000 cells, so the first one uses the whole default limit
+        'input' => static fn($n) => \str_repeat(\str_repeat('|a', 101) . "|\n" . \str_repeat('|-', 101) . "|\n" . \str_repeat("a\n", 100) . "\n", $n),
+        'expected' => static function ($n) {
+            $head  = "<table>\n<thead>\n<tr>\n" . \str_repeat("<th>a</th>\n", 101) . "</tr>\n</thead>\n<tbody>\n";
+            $first = $head . \str_repeat("<tr>\n<td>a</td>\n" . \str_repeat("<td></td>\n", 100) . "</tr>\n", 100) . "</tbody>\n</table>\n";
+            $other = $head . \str_repeat("<tr>\n<td>a</td>\n</tr>\n", 100) . "</tbody>\n</table>\n";
+
+            return $first . \str_repeat($other, $n - 1);
+        },
+    ],
+    'Many tables inside deeply nested lists' => [
+        // Each table looks up its document. Every line must repeat the indentation of the lists it is in (a tab covers
+        // two levels here), so the total distance to the document stays proportional to the size of the input.
+        'extension' => 'table',
+        'sizes' => [50, 100, 200],
+        'input' => static fn($n) => \str_repeat('- ', 2 * $n) . "x\n\n" . \str_repeat(\str_repeat("\t", $n) . "a|b\n" . \str_repeat("\t", $n) . "-|-\n\n", $n),
+    ],
     'CVE-2023-37463 test 3' => [
         'ref' => 'https://github.com/github/cmark-gfm/security/advisories/GHSA-w4qg-3vf7-m9x5',
         'extension' => 'footnotes',
@@ -571,6 +592,19 @@ $cases = [
         ],
         'sizes' => [1_000, 4_000, 16_000],
         'input' => static fn($n) => \str_repeat("# a\n\n", $n) . \str_repeat("[TOC]\n\n", $n),
+    ],
+    'GHSA-3jp3-hwvj-8g9p test 2 (long heading repeated by table of contents placeholders)' => [
+        'ref' => 'https://github.com/thephpleague/commonmark/security/advisories/GHSA-3jp3-hwvj-8g9p',
+        'extension' => 'table-of-contents',
+        'configuration' => [
+            'table_of_contents' => [
+                'position' => 'placeholder',
+                'placeholder' => '[TOC]',
+                'max_placeholder_entries' => 1_000,
+            ],
+        ],
+        'sizes' => [1_000, 4_000, 16_000],
+        'input' => static fn($n) => '# x' . \str_repeat('"', $n) . "\n\n" . \str_repeat("[TOC]\n\n", 1_000),
     ],
     'Duplicate inline footnote labels' => [
         'extension' => 'footnotes',

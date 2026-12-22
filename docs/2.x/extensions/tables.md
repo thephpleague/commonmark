@@ -53,6 +53,7 @@ $config = [
             'center' => ['align' => 'center'],
             'right'  => ['align' => 'right'],
         ],
+        'max_autocompleted_cells' => 10_000,
     ],
 ];
 
@@ -167,6 +168,10 @@ $config = [
 ```
 
 Or any other HTML attributes you'd like!
+
+### Limiting Auto-Completed Cells
+
+Rows with fewer cells than the header are filled up with empty cells.  The `max_autocompleted_cells` option (default: `10000`) limits how many empty cells are added across the whole document, which prevents a small input from producing a very large output.  Once the limit is reached, rows are still rendered, just without the missing cells.
 
 ## Credits
 

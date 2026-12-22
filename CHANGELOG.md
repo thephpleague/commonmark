@@ -6,6 +6,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- Table rows that are missing cells are now kept, without the missing cells, once `table/max_autocompleted_cells` is reached; previously that row and the rest of the table were dropped (GHSA-3jp3-hwvj-8g9p)
+
+### Fixed
+- Fixed `table/max_autocompleted_cells` applying to each table instead of the whole document, so a small document with many tables could use a very large amount of memory, which could be abused to cause a denial of service (GHSA-3jp3-hwvj-8g9p)
+- Fixed `table_of_contents/max_placeholder_entries` ignoring how long the entries are, so repeating a long heading at many placeholders could produce very large output, which could be abused to cause a denial of service; a table of contents averaging more than 500 bytes per entry now counts as one entry for every 500 bytes (GHSA-3jp3-hwvj-8g9p)
+
 ## [2.11.0] - 2026-12-21
 
 ### Added

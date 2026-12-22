@@ -73,4 +73,50 @@ MD;
         $this->assertSame(4, $table->getStartLine());
         $this->assertSame(7, $table->getEndLine());
     }
+
+    public function testAutocompletedCellLimitIsSharedByAllTablesInTheDocument(): void
+    {
+        $converter = $this->createConverter(['table' => ['max_autocompleted_cells' => 3]]);
+
+        // The first table uses two of the three cells, leaving one for the table inside the block quote
+        $html = $converter->convert("a|b|c\n-|-|-\n1\n\n> a|b|c\n> -|-|-\n> 2\n> 3|4|5\n\na|b\n-|-\n6\n7|8\n")->getContent();
+
+        $this->assertSame([
+            ['1', '', ''],
+            ['2', ''],
+            ['3', '4', '5'],
+            ['6'],
+            ['7', '8'],
+        ], $this->getBodyRows($html));
+    }
+
+    public function testAutocompletedCellLimitStartsOverForEachDocument(): void
+    {
+        $converter = $this->createConverter(['table' => ['max_autocompleted_cells' => 1]]);
+        $markdown  = "a|b\n-|-\n1\n2\n";
+
+        $this->assertSame([['1', ''], ['2']], $this->getBodyRows($converter->convert($markdown)->getContent()));
+        $this->assertSame([['1', ''], ['2']], $this->getBodyRows($converter->convert($markdown)->getContent()));
+    }
+
+    public function testNoCellsAreAutocompletedWhenTheLimitIsZero(): void
+    {
+        $converter = $this->createConverter(['table' => ['max_autocompleted_cells' => 0]]);
+
+        $this->assertSame([['1'], ['2', '3']], $this->getBodyRows($converter->convert("a|b\n-|-\n1\n2|3\n")->getContent()));
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    private function getBodyRows(string $html): array
+    {
+        \preg_match_all('~<tr>\n((?:<td>[^<]*</td>\n)*)</tr>~', $html, $rows);
+
+        return \array_values(\array_map(static function (string $row): array {
+            \preg_match_all('~<td>([^<]*)</td>~', $row, $cells);
+
+            return $cells[1];
+        }, \array_filter($rows[1])));
+    }
 }

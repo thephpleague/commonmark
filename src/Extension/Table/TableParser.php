@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Extension\Table;
 
+use League\CommonMark\Node\Node;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
@@ -59,7 +60,8 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
     /** @psalm-readonly-allow-private-mutation */
     private bool $nextIsSeparatorLine = true;
 
-    private int $remainingAutocompletedCells;
+    /** @psalm-readonly */
+    private int $maxAutocompletedCells;
 
     /**
      * Whether the current line may be added to the table as a lazy continuation line
@@ -78,11 +80,11 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
      */
     public function __construct(array $columns, array $headerCells, int $remainingAutocompletedCells = self::DEFAULT_MAX_AUTOCOMPLETED_CELLS)
     {
-        $this->block                       = new Table();
-        $this->bodyLines                   = new ArrayCollection();
-        $this->columns                     = $columns;
-        $this->headerCells                 = $headerCells;
-        $this->remainingAutocompletedCells = $remainingAutocompletedCells;
+        $this->block                 = new Table();
+        $this->bodyLines             = new ArrayCollection();
+        $this->columns               = $columns;
+        $this->headerCells           = $headerCells;
+        $this->maxAutocompletedCells = $remainingAutocompletedCells;
     }
 
     public function canHaveLazyContinuationLines(): bool
@@ -134,6 +136,10 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
             $headerRow->appendChild($tableCell);
         }
 
+        // The limit applies to the whole document; otherwise many small tables could each use all of it
+        $root               = $this->getRootNode();
+        $autocompletedCells = (int) $root->data->get('table_extension/autocompleted_cells', 0);
+
         $body = null;
         foreach ($this->bodyLines as $rowLine) {
             $cells = self::split($rowLine);
@@ -142,9 +148,9 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
             // Body can not have more columns than head
             for ($i = 0; $i < $headerColumns; $i++) {
                 // It can have less columns though, in which case we'll autocomplete the empty ones (up to some limit)
-                if (! isset($cells[$i]) && $this->remainingAutocompletedCells-- <= 0) {
-                    // Too many cells were auto-completed, so we'll just stop here
-                    return;
+                if (! isset($cells[$i]) && ++$autocompletedCells > $this->maxAutocompletedCells) {
+                    // Too many cells were auto-completed, so leave this row short rather than dropping its content
+                    break;
                 }
 
                 $cell      = $cells[$i] ?? '';
@@ -160,6 +166,18 @@ final class TableParser extends AbstractBlockContinueParser implements BlockCont
 
             $body->appendChild($row);
         }
+
+        $root->data->set('table_extension/autocompleted_cells', \min($autocompletedCells, $this->maxAutocompletedCells));
+    }
+
+    private function getRootNode(): Node
+    {
+        $node = $this->block;
+        while (($parent = $node->parent()) !== null) {
+            $node = $parent;
+        }
+
+        return $node;
     }
 
     private function parseCell(string $cell, int $column, InlineParserEngineInterface $inlineParser): TableCell
