@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.11.1] - 2026-12-21
+
 ### Changed
 - Table rows that are missing cells are now kept, without the missing cells, once `table/max_autocompleted_cells` is reached; previously that row and the rest of the table were dropped (GHSA-3jp3-hwvj-8g9p)
 
@@ -1019,7 +1021,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.0...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.1...HEAD
+[2.11.1]: https://github.com/thephpleague/commonmark/compare/2.11.0...2.11.1
 [2.11.0]: https://github.com/thephpleague/commonmark/compare/2.10.16...2.11.0
 [2.10.16]: https://github.com/thephpleague/commonmark/compare/2.10.15...2.10.16
 [2.10.15]: https://github.com/thephpleague/commonmark/compare/2.10.14...2.10.15
