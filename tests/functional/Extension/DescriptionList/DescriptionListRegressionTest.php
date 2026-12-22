@@ -199,4 +199,39 @@ MD,
 HTML,
         ];
     }
+
+    /**
+     * @dataProvider provideNestedDescriptionLists
+     */
+    #[DataProvider('provideNestedDescriptionLists')]
+    public function testOnlyABlankLineAfterANestedDescriptionListMakesItsContainerLoose(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $this->assertSame($expected, (new MarkdownConverter($environment))->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideNestedDescriptionLists(): iterable
+    {
+        $nested = "<dl>\n<dt>U</dt>\n<dd>d</dd>\n</dl>\n";
+
+        yield 'blank line between list items' => ["- U\n  : d\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $nested)];
+        yield 'no blank line between list items' => ["- U\n  : d\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>b</li>\n</ul>\n", $nested)];
+        yield 'blank line after the last list item' => ["- b\n- U\n  : d\n\n", \sprintf("<ul>\n<li>b</li>\n<li>\n%s</li>\n</ul>\n", $nested)];
+        yield 'blank line between blocks of a list item' => ["- U\n  : d\n\n  p\n", \sprintf("<ul>\n<li>\n%s<p>p</p>\n</li>\n</ul>\n", $nested)];
+        yield 'blank line between blocks of a description' => ["T\n: U\n  : d\n\n  p\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>%s<p>p</p></dd>\n</dl>\n", $nested)];
+        yield 'no blank line between blocks of a description' => ["T\n: U\n  : d\n  # h\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>%s<h1>h</h1></dd>\n</dl>\n", $nested)];
+        yield 'list ending in a description list' => ["T\n: - U\n    : d\n\n  p\n", \sprintf("<dl>\n<dt>T</dt>\n<dd><ul>\n<li>\n%s</li>\n</ul>\n<p>p</p></dd>\n</dl>\n", $nested)];
+
+        $merged = "<dl>\n<dt>U</dt>\n<dd>d</dd>\n<dt>V</dt>\n<dd>e</dd>\n</dl>\n";
+
+        yield 'blank line inside a description list in a list item' => ["- a\n- U\n  : d\n\n  V\n  : e\n", \sprintf("<ul>\n<li>a</li>\n<li>\n%s</li>\n</ul>\n", $merged)];
+        yield 'blank lines inside and after a description list in a list item' => ["- U\n  : d\n\n  V\n  : e\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $merged)];
+        yield 'blank line inside a description list in a description' => ["T\n: p\n  # h\n  U\n  : d\n\n  V\n  : e\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>p\n<h1>h</h1>\n%s</dd>\n</dl>\n", \rtrim($merged))];
+    }
 }

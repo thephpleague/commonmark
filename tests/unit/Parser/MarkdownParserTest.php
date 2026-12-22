@@ -228,6 +228,12 @@ final class MarkdownParserTest extends TestCase
             [['DescriptionList', 1, 4], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Heading', 2, 2], ['DescriptionTerm', 3, 3], ['Description', 4, 4], ['Paragraph', 4, 4]],
         ];
 
+        yield 'blank lines after descriptions' => [
+            "x\n: d\n\ny\n: e\n\n\nz",
+            [['DescriptionList', 1, 5], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Paragraph', 2, 2], ['DescriptionTerm', 4, 4], ['Description', 5, 5], ['Paragraph', 5, 5], ['Paragraph', 8, 8]],
+        ];
+
+        yield 'empty description' => ["x\n: \n\ny", [['DescriptionList', 1, 2], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Paragraph', 4, 4]]];
         yield 'description list after a blank line' => ["x\n\n: d\n: e", [['DescriptionList', 1, 4], ['Description', 3, 3], ['Paragraph', 3, 3], ['Description', 4, 4], ['Paragraph', 4, 4]]];
         yield 'loose description with several lines' => ["x\n\n: d\n  more", [['DescriptionList', 1, 4], ['Description', 3, 4], ['Paragraph', 3, 4]]];
     }
