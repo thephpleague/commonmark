@@ -17,6 +17,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\MarkdownConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DescriptionListRegressionTest extends TestCase
@@ -83,5 +84,116 @@ MD;
 HTML;
 
         $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @dataProvider provideNestedDescriptions
+     */
+    #[DataProvider('provideNestedDescriptions')]
+    public function testNestedDescriptionContainsIndentedBlocks(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideNestedDescriptions(): iterable
+    {
+        yield 'block quote' => [
+            <<<MD
+> Term
+> :   First paragraph.
+>
+>     Second paragraph.
+>
+>     - list item
+MD,
+            <<<HTML
+<blockquote>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p>
+<ul>
+<li>list item</li>
+</ul></dd>
+</dl>
+</blockquote>
+
+HTML,
+        ];
+
+        yield 'list item' => [
+            <<<MD
+1.  Term
+    :   First paragraph.
+
+        Second paragraph.
+    :   Another description.
+MD,
+            <<<HTML
+<ol>
+<li>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+<dd>Another description.</dd>
+</dl>
+</li>
+</ol>
+
+HTML,
+        ];
+
+        yield 'list item, blank line before the description' => [
+            <<<MD
+1.  Term
+
+    :   First paragraph.
+
+        Second paragraph.
+MD,
+            <<<HTML
+<ol>
+<li>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+</dl>
+</li>
+</ol>
+
+HTML,
+        ];
+
+        yield 'another description' => [
+            <<<MD
+Term
+:   Nested term
+    :   First paragraph.
+
+        Second paragraph.
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><dl>
+<dt>Nested term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+</dl></dd>
+</dl>
+
+HTML,
+        ];
     }
 }
