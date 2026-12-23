@@ -138,6 +138,8 @@ final class MarkdownParser implements MarkdownParserInterface
 
         $unmatchedBlocks = $count - $matches;
         $blockParser     = $this->activeBlockParsers[$matches - 1];
+        // Active blocks are nested in each other, so this avoids walking up the tree for every new block
+        $nestingLevel    = $matches - 1;
         $startedNewBlock = false;
 
         // Unless last matched container is a code block, try new container starts,
@@ -150,7 +152,7 @@ final class MarkdownParser implements MarkdownParserInterface
                 break;
             }
 
-            if ($blockParser->getBlock()->getDepth() >= $this->maxNestingLevel) {
+            if ($nestingLevel >= $this->maxNestingLevel) {
                 break;
             }
 
@@ -177,10 +179,14 @@ final class MarkdownParser implements MarkdownParserInterface
                 $oldBlockLineStart = $this->prepareActiveBlockParserForReplacement();
             }
 
-            foreach ($blockStart->getBlockParsers() as $newBlockParser) {
-                $blockParser    = $this->addChild($newBlockParser, $oldBlockLineStart);
+            $lineOffsets = $blockStart->getLineOffsets();
+            foreach ($blockStart->getBlockParsers() as $i => $newBlockParser) {
+                $startLine      = isset($lineOffsets[$i]) ? $this->lineNumber - $lineOffsets[$i] : $oldBlockLineStart;
+                $blockParser    = $this->addChild($newBlockParser, $startLine);
                 $tryBlockStarts = $newBlockParser->isContainer();
             }
+
+            $nestingLevel = \count($this->activeBlockParsers) - 1;
         }
 
         // What remains at the offset is a text line. Add the text to the appropriate block.
