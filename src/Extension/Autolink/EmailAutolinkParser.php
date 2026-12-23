@@ -37,6 +37,9 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     private const LABEL_CHARACTERS = self::ALPHANUMERIC . '-_';
 
+    // The GFM spec doesn't list - and _, but cmark-gfm accepts them
+    private const RESOURCE_CHARACTERS = self::ALPHANUMERIC . '@.-_';
+
     public function getMatchDefinition(): InlineParserMatch
     {
         // Case-sensitive so that [A-Za-z] can't match non-ASCII letters such as the Kelvin sign, which
@@ -76,8 +79,11 @@ final class EmailAutolinkParser implements InlineParserInterface
         }
 
         // GFM extended protocol autolinks: only xmpp: may be followed by a /resource
-        if (\strpos($email, 'xmpp:') === 0 && \preg_match('~\G/(?:\.*+[A-Za-z0-9@]++)++~', $line, $resource, 0, $end) === 1) {
-            $email .= $resource[0];
+        if (\strpos($email, 'xmpp:') === 0 && ($line[$end] ?? '') === '/') {
+            $resource = \rtrim(\substr($line, $end + 1, \strspn($line, self::RESOURCE_CHARACTERS, $end + 1)), '.-_');
+            if ($resource !== '') {
+                $email .= '/' . $resource;
+            }
         }
 
         // Only a protocol autolink can contain a colon; otherwise it's a bare address
