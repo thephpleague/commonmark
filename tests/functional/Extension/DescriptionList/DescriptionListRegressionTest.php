@@ -16,6 +16,7 @@ namespace League\CommonMark\Tests\Functional\Extension\DescriptionList;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
+use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\MarkdownConverter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -233,5 +234,197 @@ HTML,
         yield 'blank line inside a description list in a list item' => ["- a\n- U\n  : d\n\n  V\n  : e\n", \sprintf("<ul>\n<li>a</li>\n<li>\n%s</li>\n</ul>\n", $merged)];
         yield 'blank lines inside and after a description list in a list item' => ["- U\n  : d\n\n  V\n  : e\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $merged)];
         yield 'blank line inside a description list in a description' => ["T\n: p\n  # h\n  U\n  : d\n\n  V\n  : e\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>p\n<h1>h</h1>\n%s</dd>\n</dl>\n", \rtrim($merged))];
+    }
+
+    /**
+     * @dataProvider provideAdditionalDescriptions
+     */
+    #[DataProvider('provideAdditionalDescriptions')]
+    public function testAdditionalDescriptionAfterOtherBlocks(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideAdditionalDescriptions(): iterable
+    {
+        yield 'list' => [
+            <<<MD
+Term
+:   First
+
+    - item
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<ul>
+<li>item</li>
+</ul></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'list, blank line before the first description' => [
+            <<<MD
+Term
+
+:   First
+
+    - item
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<ul>
+<li>item</li>
+</ul></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'block quote' => [
+            <<<MD
+Term
+:   First
+
+    > quote
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<blockquote>
+<p>quote</p>
+</blockquote></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'heading' => [
+            <<<MD
+Term
+:   # Heading
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><h1>Heading</h1></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'fenced code' => [
+            <<<MD
+Term
+:   ```
+    code
+    ```
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><pre><code>code
+</code></pre></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'fenced code, then a blank line' => [
+            <<<MD
+Term
+:   ```
+    code
+    ```
+
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><pre><code>code
+</code></pre></dd>
+<dd><p>Second</p></dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'nothing' => [
+            <<<MD
+Term
+: 
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'nested description list' => [
+            <<<MD
+Term
+:   Nested
+    :   - item
+    :   Second nested
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><dl>
+<dt>Nested</dt>
+<dd><ul>
+<li>item</li>
+</ul></dd>
+<dd>Second nested</dd>
+</dl></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+    }
+
+    public function testBlankLineAfterFootnoteMakesNextDescriptionLoose(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("x[^1]\n\nT\n: a\n\n  [^1]: n\n\n: c\n")->getContent();
+
+        $this->assertStringContainsString("<dd><p>a</p></dd>\n<dd><p>c</p></dd>", $html);
     }
 }
