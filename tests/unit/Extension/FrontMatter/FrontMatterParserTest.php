@@ -114,7 +114,7 @@ EOT;
     }
 
     /**
-     * The scanner must find the delimiters exactly where /\A---\R.*?\R---(?:\R|\z)/s does
+     * The scanner must find the delimiters exactly where /\A---\R.*?\R---(?:\R|\z)/s would if \R excluded \x85
      *
      * @dataProvider provideDelimiterEdgeCases
      */
@@ -123,7 +123,7 @@ EOT;
     {
         $expectedFrontMatter = null;
         $expectedContent     = $markdown;
-        if (\preg_match('/\A---\R.*?\R---(?:\R|\z)/s', $markdown, $matches) === 1) {
+        if (\preg_match('/\A---(?!\x85)\R.*?(?!\x85)\R---(?:(?!\x85)\R|\z)/s', $markdown, $matches) === 1) {
             $expectedFrontMatter = \preg_replace('/---\R?$/', '', $matches[0]);
             $expectedContent     = \preg_replace('/\A\R+/', '', \substr($markdown, \strlen($matches[0])));
         }
@@ -170,5 +170,39 @@ EOT;
         yield ['---'];
         yield [''];
         yield ["---\nÅ---\nbody"];
+        yield ["---\nÅ---\nb\n---\nbody"];
+        yield ["---\nÅ\n---\n\nÅ"];
+        yield ["---\na\u{85}---\nbody"];
+    }
+
+    /**
+     * @dataProvider provideDelimitersAfterMultibyteCharacters
+     */
+    #[DataProvider('provideDelimitersAfterMultibyteCharacters')]
+    public function testDelimiterInTheMiddleOfALineDoesNotCloseFrontMatter(string $markdown): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse($markdown);
+
+        $this->assertNull($parsedData->getFrontMatter());
+        $this->assertSame($markdown, $parsedData->getContent());
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideDelimitersAfterMultibyteCharacters(): iterable
+    {
+        // The last byte of these letters is \x85
+        yield ["---\na: х---\n"];
+        yield ["---\na: х---"];
+        yield ["---\na: Å---\nbody"];
+    }
+
+    public function testMultibyteCharactersAreNotCountedAsNewlines(): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse("---\ntitle: хх\nname: Å\nsize: ⅓\n---\n\n# H");
+
+        $this->assertSame(['title' => 'хх', 'name' => 'Å', 'size' => '⅓'], $parsedData->getFrontMatter());
+        $this->assertSame([7 => '# H'], \iterator_to_array($parsedData->getLines()));
     }
 }
