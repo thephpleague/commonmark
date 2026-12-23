@@ -416,6 +416,45 @@ HTML,
         ];
     }
 
+    /**
+     * @dataProvider provideBlockQuotesInDescriptions
+     */
+    #[DataProvider('provideBlockQuotesInDescriptions')]
+    public function testBlockQuoteInTightDescriptionKeepsItsParagraphs(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $this->assertSame($expected, (new MarkdownConverter($environment))->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideBlockQuotesInDescriptions(): iterable
+    {
+        yield 'one paragraph' => [
+            "Term\n:   > quote\n",
+            "<dl>\n<dt>Term</dt>\n<dd><blockquote>\n<p>quote</p>\n</blockquote></dd>\n</dl>\n",
+        ];
+
+        yield 'two paragraphs' => [
+            "Term\n:   > one\n    >\n    > two\n",
+            "<dl>\n<dt>Term</dt>\n<dd><blockquote>\n<p>one</p>\n<p>two</p>\n</blockquote></dd>\n</dl>\n",
+        ];
+
+        yield 'after the text of the description' => [
+            "Term\n:   text\n    > quote\n",
+            "<dl>\n<dt>Term</dt>\n<dd>text\n<blockquote>\n<p>quote</p>\n</blockquote></dd>\n</dl>\n",
+        ];
+
+        yield 'description inside a tight list' => [
+            "- Term\n  :   > quote\n",
+            "<ul>\n<li>\n<dl>\n<dt>Term</dt>\n<dd><blockquote>\n<p>quote</p>\n</blockquote></dd>\n</dl>\n</li>\n</ul>\n",
+        ];
+    }
+
     public function testBlankLineAfterFootnoteMakesNextDescriptionLoose(): void
     {
         $environment = new Environment();
