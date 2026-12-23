@@ -7,8 +7,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed the autolink extension leaving the `mailto:` or `xmpp:` scheme (and any `xmpp:` resource) outside the link; these are now GFM extended protocol autolinks (#1234)
 - Fixed the later paragraphs, lists and other blocks of a description being moved out of it, or rendered as a code block, when the description list is inside a block quote, a list item or another description (#1235)
 - Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it (#1236)
+- Fixed `Node::appendChild()`, `prependChild()` and `replaceChildren()` corrupting the tree when given the node that is already at that end, such as appending the last child again; using a node as its own sibling or replacement now leaves the tree as it was (#1238)
+- Fixed `Node::getDepth()` returning an outdated depth for the descendants of a node that was moved or detached, and for a cloned node; the depth is now counted on each call instead of being stored (#1238)
+- Fixed vertical tabs, U+0085, U+180E, U+2028 and U+2029 counting as whitespace next to emphasis delimiters, so `_a_` right after one of them became emphasis; only the characters the CommonMark spec defines as Unicode whitespace count now (#1238)
+- Fixed form feeds at the end of a paragraph or heading not being trimmed like other whitespace (#1238)
+- Fixed the start and end lines of blocks that take over the lines of a paragraph: a table after paragraph text and each term directly above a description, and the description itself, now start on their own line, the paragraph or term before them no longer ends before it starts, and merged or loose description lists cover all of their lines (#1238)
+- Fixed a blank line after a nested description list not making the list, list item or description around it loose; `Description` and `DescriptionList` blocks no longer include trailing blank lines in their line ranges (#1238)
 - Fixed front matter containing characters whose UTF-8 encoding includes the byte `0x85`, such as `х`, `Å` or `⅓`, giving wrong line numbers for the Markdown after it, or ending early when `---` directly follows a character ending in that byte (#1241)
 
 ## [2.11.1] - 2026-12-21

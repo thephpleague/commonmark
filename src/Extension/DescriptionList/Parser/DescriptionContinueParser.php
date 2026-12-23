@@ -61,6 +61,10 @@ final class DescriptionContinueParser extends AbstractBlockContinueParser
 
     public function closeBlock(): void
     {
+        // Leave out trailing blank lines, as looseness checks compare the line numbers of neighboring blocks
+        $lastChild = $this->block->lastChild();
+        $this->block->setEndLine($lastChild instanceof AbstractBlock ? $lastChild->getEndLine() : $this->block->getStartLine());
+
         // A blank line between two blocks of the description makes it loose, as in Markdown Extra
         $child = $this->block->firstChild();
         while ($child instanceof AbstractBlock) {
