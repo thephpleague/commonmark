@@ -7,6 +7,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed one-column tables not being recognized when the delimiter row has an alignment colon but no pipe, such as `:-` or `:-:`; now they match GitHub (#1233)
+- Fixed inline footnotes ending at the first `]`, so in a note with brackets, such as `^[See Smith [2019], p. 3]`, the rest of the note was left in the text (#1237)
 - Fixed the autolink extension leaving the `mailto:` or `xmpp:` scheme (and any `xmpp:` resource) outside the link; these are now GFM extended protocol autolinks (#1234)
 - Fixed the later paragraphs, lists and other blocks of a description being moved out of it, or rendered as a code block, when the description list is inside a block quote, a list item or another description (#1235)
 - Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it (#1236)
@@ -17,6 +19,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the start and end lines of blocks that take over the lines of a paragraph: a table after paragraph text and each term directly above a description, and the description itself, now start on their own line, the paragraph or term before them no longer ends before it starts, and merged or loose description lists cover all of their lines (#1238)
 - Fixed a blank line after a nested description list not making the list, list item or description around it loose; `Description` and `DescriptionList` blocks no longer include trailing blank lines in their line ranges (#1238)
 - Fixed a description that follows one ending with something other than a paragraph, such as a list, block quote, heading or code block, being added to that block's text or left out of the description list (#1239)
+- Fixed paragraphs of a block quote inside a tight description being rendered without their `<p>` tags (#1243)
 - Fixed front matter containing characters whose UTF-8 encoding includes the byte `0x85`, such as `х`, `Å` or `⅓`, giving wrong line numbers for the Markdown after it, or ending early when `---` directly follows a character ending in that byte (#1241)
 
 ## [2.11.1] - 2026-12-21

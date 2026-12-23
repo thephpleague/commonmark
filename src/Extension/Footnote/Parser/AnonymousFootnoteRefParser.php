@@ -33,7 +33,9 @@ final class AnonymousFootnoteRefParser implements InlineParserInterface, Environ
 
     public function getMatchDefinition(): InlineParserMatch
     {
-        return InlineParserMatch::regex('\^\[([^\]]+)\]');
+        // The note may contain bracket pairs, such as links or citations; otherwise it ends at the first "]".
+        // Looking for pairs stops at the next "^[" so that many unclosed notes aren't each scanned to the end.
+        return InlineParserMatch::regex('\^\[((?:[^\[\]^]++|\^(?!\[)|\[[^\[\]]*+\])++|[^\]]+)\]');
     }
 
     public function parse(InlineParserContext $inlineContext): bool

@@ -381,7 +381,7 @@ $cases = [
         'extension' => 'table',
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => ":-\n" . \str_repeat(":\n", $n) . ":-\n",
-        'expected' => static fn($n) => "<p>:-\n" . \str_repeat(":\n", $n) . ':-</p>',
+        'expected' => static fn($n) => "<p>:-\n" . \str_repeat(":\n", $n - 2) . ":</p>\n<table>\n<thead>\n<tr>\n<th align=\"left\">:</th>\n</tr>\n</thead>\n</table>",
     ],
     'CVE-2023-22483 test 9 (autolink)' => [
         'ref' => 'https://github.com/github/cmark-gfm/security/advisories/GHSA-29g3-96g3-jg6c',
