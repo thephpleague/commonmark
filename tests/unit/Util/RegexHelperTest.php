@@ -316,6 +316,17 @@ final class RegexHelperTest extends TestCase
         $this->assertTrue(RegexHelper::isWhitespace("\r"));
     }
 
+    public function testUnicodeWhitespaceCharacter(): void
+    {
+        foreach ([' ', "\t", "\n", "\f", "\r", "\u{A0}", "\u{1680}", "\u{2003}", "\u{202F}", "\u{3000}"] as $character) {
+            $this->assertRegexMatches(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $character, \bin2hex($character));
+        }
+
+        foreach (['a', 'a ', "\v", "\u{85}", "\u{200B}", "\u{2028}", "\u{2029}"] as $character) {
+            $this->assertRegexDoesNotMatch(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $character, \bin2hex($character));
+        }
+    }
+
     /**
      * @dataProvider dataForTestMatchAt
      */

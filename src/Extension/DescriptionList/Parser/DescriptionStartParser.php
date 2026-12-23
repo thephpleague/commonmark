@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Extension\DescriptionList\Parser;
 
 use League\CommonMark\Extension\DescriptionList\Node\Description;
+use League\CommonMark\Extension\DescriptionList\Node\DescriptionList;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
@@ -44,9 +45,20 @@ final class DescriptionStartParser implements BlockStartParserInterface
 
         if ($terms !== null && $terms !== '') {
             // New description; tight; term(s) sitting in pending block that we will replace
-            return BlockStart::of(...[new DescriptionListContinueParser()], ...self::splitTerms($terms), ...[new DescriptionContinueParser(true, $indentation)])
+            $termParsers = self::splitTerms($terms);
+
+            // Consecutive lists get merged later, so a blank line between them must not make their container loose
+            $previous  = $activeBlock->previous();
+            $startLine = $activeBlock->getStartLine();
+            if ($previous instanceof DescriptionList && $startLine !== null) {
+                $previous->setEndLine($startLine - 1);
+            }
+
+            // The list starts where the paragraph did, each term is on its own line, and the description is on this line
+            return BlockStart::of(...[new DescriptionListContinueParser()], ...$termParsers, ...[new DescriptionContinueParser(true, $indentation)])
                 ->at($cursor)
-                ->replaceActiveBlockParser();
+                ->replaceActiveBlockParser()
+                ->withLineOffsets(null, ...\range(\count($termParsers), 0));
         }
 
         if ($activeBlock instanceof Paragraph && $activeBlock->parent() instanceof Description) {

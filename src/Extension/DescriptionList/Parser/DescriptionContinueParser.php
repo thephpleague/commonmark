@@ -61,38 +61,29 @@ final class DescriptionContinueParser extends AbstractBlockContinueParser
 
     public function closeBlock(): void
     {
-        if ($this->isLoose()) {
-            $this->block->setTight(false);
-        }
-
-        // Leave out trailing blank lines, so that containers can tell when one follows this block
+        // Leave out trailing blank lines, as looseness checks compare the line numbers of neighboring blocks
         $lastChild = $this->block->lastChild();
-        if ($lastChild instanceof AbstractBlock) {
-            $this->block->setEndLine($lastChild->getEndLine());
-        }
-    }
+        $this->block->setEndLine($lastChild instanceof AbstractBlock ? $lastChild->getEndLine() : $this->block->getStartLine());
 
-    /**
-     * A blank line before an additional description, or between two of its blocks, makes it loose, as in Markdown Extra
-     */
-    private function isLoose(): bool
-    {
+        // A blank line before an additional description, or between two of its blocks, makes it loose, as in Markdown Extra
         $previous = $this->block->previous();
         if ($previous instanceof Description && $previous->getEndLine() !== $this->block->getStartLine() - 1) {
-            return true;
+            $this->block->setTight(false);
+
+            return;
         }
 
         $child = $this->block->firstChild();
         while ($child instanceof AbstractBlock) {
             $next = $child->next();
             if ($next instanceof AbstractBlock && $child->getEndLine() !== $next->getStartLine() - 1) {
-                return true;
+                $this->block->setTight(false);
+
+                return;
             }
 
             $child = $next;
         }
-
-        return false;
     }
 
     public function isContainer(): bool

@@ -59,19 +59,24 @@ final class TableStartParser implements BlockStartParserInterface
 
         $cursor->advanceToEnd();
 
-        $parsers = [];
+        $parsers     = [];
+        $lineOffsets = [];
 
         if ($lastLineBreak !== false) {
             $p = new ParagraphParser();
             $p->addLine(\substr($paragraph, 0, $lastLineBreak));
             $parsers[] = $p;
+
+            // The paragraph keeps its start, but the table only takes over its last line
+            $lineOffsets = [null, 1];
         }
 
         $parsers[] = new TableParser($columns, $headerCells, $this->maxAutocompletedCells);
 
         return BlockStart::of(...$parsers)
             ->at($cursor)
-            ->replaceActiveBlockParser();
+            ->replaceActiveBlockParser()
+            ->withLineOffsets(...$lineOffsets);
     }
 
     /**
