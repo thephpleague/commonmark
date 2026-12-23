@@ -7,6 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed inline footnotes ending at the first `]`, so in a note with brackets, such as `^[See Smith [2019], p. 3]`, the rest of the note was left in the text (#1237)
 - Fixed the autolink extension leaving the `mailto:` or `xmpp:` scheme (and any `xmpp:` resource) outside the link; these are now GFM extended protocol autolinks (#1234)
 - Fixed the later paragraphs, lists and other blocks of a description being moved out of it, or rendered as a code block, when the description list is inside a block quote, a list item or another description (#1235)
 - Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it (#1236)
