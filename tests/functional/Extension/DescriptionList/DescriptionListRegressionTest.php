@@ -137,6 +137,8 @@ HTML,
 
         Second paragraph.
     :   Another description.
+
+        Its second paragraph.
 MD,
             <<<HTML
 <ol>
@@ -145,7 +147,8 @@ MD,
 <dt>Term</dt>
 <dd><p>First paragraph.</p>
 <p>Second paragraph.</p></dd>
-<dd>Another description.</dd>
+<dd><p>Another description.</p>
+<p>Its second paragraph.</p></dd>
 </dl>
 </li>
 </ol>
