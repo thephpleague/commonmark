@@ -839,6 +839,12 @@ $cases = [
         'input' => static fn($n) => 'xmpp:a@b.c/' . \str_repeat('a.', $n) . "a\n",
         'expected' => static fn($n) => '<p><a href="xmpp:a@b.c/' . \str_repeat('a.', $n) . 'a">xmpp:a@b.c/' . \str_repeat('a.', $n) . 'a</a></p>',
     ],
+    'Rejected email autolinks with an empty xmpp resource' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 500_000],
+        'input' => static fn($n) => \str_repeat('xmpp:a@b.c2/... ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('xmpp:a@b.c2/... ', $n) . 'a</p>',
+    ],
     'Repeated email autolink schemes' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 100_000, 1_000_000],

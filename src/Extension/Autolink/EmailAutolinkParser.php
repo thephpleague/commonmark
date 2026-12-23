@@ -71,19 +71,19 @@ final class EmailAutolinkParser implements InlineParserInterface
 
         $email = \substr($line, $start, $end - $start);
 
-        // Match cmark-gfm: the address must end with an ASCII letter
-        $lastChar       = \substr($email, -1);
-        $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
-        if (! $endsWithLetter) {
-            return false;
-        }
-
         // GFM extended protocol autolinks: only xmpp: may be followed by a /resource
+        $resource = '';
         if (\strpos($email, 'xmpp:') === 0 && ($line[$end] ?? '') === '/') {
             $resource = \rtrim(\substr($line, $end + 1, \strspn($line, self::RESOURCE_CHARACTERS, $end + 1)), '.-_');
-            if ($resource !== '') {
-                $email .= '/' . $resource;
-            }
+        }
+
+        // As in cmark-gfm, an address without a resource must end with an ASCII letter
+        $lastChar       = \substr($email, -1);
+        $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
+        if ($resource !== '') {
+            $email .= '/' . $resource;
+        } elseif (! $endsWithLetter) {
+            return false;
         }
 
         // Only a protocol autolink can contain a colon; otherwise it's a bare address

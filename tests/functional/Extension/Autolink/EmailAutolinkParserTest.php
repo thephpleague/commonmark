@@ -152,6 +152,15 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['xmpp:foo@bar.baz/txt-_.', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>-_.</p>'];
         yield ['_see xmpp:foo@bar.baz/txt_', '<p><em>see <a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a></em></p>'];
 
+        // Like cmark-gfm, the domain only has to end with a letter when no resource follows it
+        yield ['xmpp:user@host.lab2/txt', '<p><a href="xmpp:user@host.lab2/txt">xmpp:user@host.lab2/txt</a></p>'];
+        yield ['xmpp:user@127.0.0.1/txt.', '<p><a href="xmpp:user@127.0.0.1/txt">xmpp:user@127.0.0.1/txt</a>.</p>'];
+        yield ['xmpp:user@host.lab-/txt', '<p><a href="xmpp:user@host.lab-/txt">xmpp:user@host.lab-/txt</a></p>'];
+        yield ['xmpp:user@host.lab2', '<p>xmpp:user@host.lab2</p>'];
+        yield ['xmpp:user@host.lab2/...', '<p>xmpp:user@host.lab2/...</p>'];
+        yield ['mailto:user@host.lab2/txt', '<p>mailto:user@host.lab2/txt</p>'];
+        yield ['user@host.lab2/txt', '<p>user@host.lab2/txt</p>'];
+
         // A resource can follow a domain that is too long for a single regex match
         yield ['xmpp:a@' . $domain . '/txt', '<p><a href="xmpp:a@' . $domain . '/txt">xmpp:a@' . $domain . '/txt</a></p>'];
 
