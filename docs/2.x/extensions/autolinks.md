@@ -68,6 +68,8 @@ As of version 2.6.0, this extension supports the following configuration options
 
 This option defines which types of URLs will be autolinked. The default value of `['https', 'http', 'ftp']` means that only URLs using those protocols will be autolinked. Setting this to just `['https']` means that only HTTPS URLs will be autolinked.
 
+This option does not affect email addresses, or addresses starting with `mailto:` or `xmpp:`, which are always autolinked.
+
 ### `default_protocol` option
 
 This option defines the default protocol for URLs that start with `www.` and don't have an explicit protocol set. For example, setting this to `https` would convert `www.example.com` to `https://www.example.com`.

@@ -123,6 +123,47 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['a@b' . \str_repeat('.c', 64), '<p><a href="mailto:a@b' . \str_repeat('.c', 64) . '">a@b' . \str_repeat('.c', 64) . '</a></p>'];
         yield ['a@b' . \str_repeat('.c', 65), '<p><a href="mailto:a@b' . \str_repeat('.c', 65) . '">a@b' . \str_repeat('.c', 65) . '</a></p>'];
 
+        // GFM extended protocol autolinks (spec examples 633-635)
+        yield ['mailto:foo@bar.baz', '<p><a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a></p>'];
+        yield ['mailto:a.b-c_d@a.b.', '<p><a href="mailto:a.b-c_d@a.b">mailto:a.b-c_d@a.b</a>.</p>'];
+        yield ['mailto:a.b-c_d@a.b/', '<p><a href="mailto:a.b-c_d@a.b">mailto:a.b-c_d@a.b</a>/</p>'];
+        yield ['mailto:a.b-c_d@a.b-', '<p>mailto:a.b-c_d@a.b-</p>'];
+        yield ['mailto:a.b-c_d@a.b_', '<p>mailto:a.b-c_d@a.b_</p>'];
+        yield ['xmpp:foo@bar.baz.', '<p><a href="xmpp:foo@bar.baz">xmpp:foo@bar.baz</a>.</p>'];
+        yield ['xmpp:foo@bar.baz/txt', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt@bin', '<p><a href="xmpp:foo@bar.baz/txt@bin">xmpp:foo@bar.baz/txt@bin</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt@bin.com', '<p><a href="xmpp:foo@bar.baz/txt@bin.com">xmpp:foo@bar.baz/txt@bin.com</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt/bin', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>/bin</p>'];
+        yield ['xmpp:foo@bar.baz/txt.', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>.</p>'];
+        yield ['xmpp:foo@bar.baz/', '<p><a href="xmpp:foo@bar.baz">xmpp:foo@bar.baz</a>/</p>'];
+        yield ['xmpp:foo@bar.baz/...', '<p><a href="xmpp:foo@bar.baz">xmpp:foo@bar.baz</a>/...</p>'];
+        yield ['mailto:foo@bar.baz/txt', '<p><a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a>/txt</p>'];
+        yield ['See (mailto:foo@bar.baz)', '<p>See (<a href="mailto:foo@bar.baz">mailto:foo@bar.baz</a>)</p>'];
+
+        // Like cmark-gfm, a scheme preceded by a letter or digit is not part of the link
+        yield ['xmailto:foo@bar.baz', '<p>xmailto:<a href="mailto:foo@bar.baz">foo@bar.baz</a></p>'];
+
+        // Like cmark-gfm, only lowercase schemes are recognized
+        yield ['MAILTO:foo@bar.baz', '<p>MAILTO:<a href="mailto:foo@bar.baz">foo@bar.baz</a></p>'];
+        yield ['XMPP:foo@bar.baz/txt', '<p>XMPP:<a href="mailto:foo@bar.baz">foo@bar.baz</a>/txt</p>'];
+
+        // An xmpp: resource can contain - and _ (as in cmark-gfm) but not end with them
+        yield ['xmpp:foo@bar.baz/my-lap_top', '<p><a href="xmpp:foo@bar.baz/my-lap_top">xmpp:foo@bar.baz/my-lap_top</a></p>'];
+        yield ['xmpp:foo@bar.baz/txt-_.', '<p><a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a>-_.</p>'];
+        yield ['_see xmpp:foo@bar.baz/txt_', '<p><em>see <a href="xmpp:foo@bar.baz/txt">xmpp:foo@bar.baz/txt</a></em></p>'];
+
+        // Like cmark-gfm, the domain only has to end with a letter when no resource follows it
+        yield ['xmpp:user@host.lab2/txt', '<p><a href="xmpp:user@host.lab2/txt">xmpp:user@host.lab2/txt</a></p>'];
+        yield ['xmpp:user@127.0.0.1/txt.', '<p><a href="xmpp:user@127.0.0.1/txt">xmpp:user@127.0.0.1/txt</a>.</p>'];
+        yield ['xmpp:user@host.lab-/txt', '<p><a href="xmpp:user@host.lab-/txt">xmpp:user@host.lab-/txt</a></p>'];
+        yield ['xmpp:user@host.lab2', '<p>xmpp:user@host.lab2</p>'];
+        yield ['xmpp:user@host.lab2/...', '<p>xmpp:user@host.lab2/...</p>'];
+        yield ['mailto:user@host.lab2/txt', '<p>mailto:user@host.lab2/txt</p>'];
+        yield ['user@host.lab2/txt', '<p>user@host.lab2/txt</p>'];
+
+        // A resource can follow a domain that is too long for a single regex match
+        yield ['xmpp:a@' . $domain . '/txt', '<p><a href="xmpp:a@' . $domain . '/txt">xmpp:a@' . $domain . '/txt</a></p>'];
+
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
 
