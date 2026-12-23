@@ -58,6 +58,16 @@ EOT;
         $this->assertSame("Yay\n---", $parsedData->getContent());
     }
 
+    public function testWithFrontMatterOnlyAndNoTrailingNewline(): void
+    {
+        $parser = new FrontMatterParser(new SymfonyYamlFrontMatterParser());
+
+        $parsedData = $parser->parse("---\ntitle: Hello World!\nlayout: home\n---");
+
+        $this->assertSame(['title' => 'Hello World!', 'layout' => 'home'], $parsedData->getFrontMatter());
+        $this->assertSame('', $parsedData->getContent());
+    }
+
     public function testWithNoFrontMatter(): void
     {
         $markdown = <<<EOT
@@ -104,17 +114,17 @@ EOT;
     }
 
     /**
-     * The scanner must find the delimiters exactly where /\A---\R.*?\R---\R/s does
+     * The scanner must find the delimiters exactly where /\A---\R.*?\R---(?:\R|\z)/s does
      *
      * @dataProvider provideDelimiterEdgeCases
      */
     #[DataProvider('provideDelimiterEdgeCases')]
-    public function testDelimitersAreFoundWhereTheOriginalRegexFoundThem(string $markdown): void
+    public function testDelimitersAreFoundWhereTheEquivalentRegexFindsThem(string $markdown): void
     {
         $expectedFrontMatter = null;
         $expectedContent     = $markdown;
-        if (\preg_match('/\A---\R.*?\R---\R/s', $markdown, $matches) === 1) {
-            $expectedFrontMatter = \preg_replace('/---\R$/', '', $matches[0]);
+        if (\preg_match('/\A---\R.*?\R---(?:\R|\z)/s', $markdown, $matches) === 1) {
+            $expectedFrontMatter = \preg_replace('/---\R?$/', '', $matches[0]);
             $expectedContent     = \preg_replace('/\A\R+/', '', \substr($markdown, \strlen($matches[0])));
         }
 
