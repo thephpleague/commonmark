@@ -57,7 +57,7 @@ final class FrontMatterParser implements FrontMatterParserInterface
 
         // Calculate how many lines the Markdown is offset from the front matter by counting the number of newlines
         // Don't forget to add 1 because we stripped one out when trimming the trailing delims
-        $lineOffset = \preg_match_all('/\R/', $frontMatter . $trailingNewlines) + 1;
+        $lineOffset = \preg_match_all('/(?!\x85)\R/', $frontMatter . $trailingNewlines) + 1;
 
         return new MarkdownInputWithFrontMatter($cursor->getRemainder(), $lineOffset, $data);
     }
@@ -65,7 +65,8 @@ final class FrontMatterParser implements FrontMatterParserInterface
     /**
      * Returns the leading `---` block, including its closing `---` line, or null if there isn't one
      *
-     * Matches exactly what /\A---\R.*?\R---(?:\R|\z)/s would, without the backtrack limit that regex hits at about 1MB
+     * Matches exactly what /\A---\R.*?\R---(?:\R|\z)/s would if \R excluded \x85 (see newlineLengthAt()), without the
+     * backtrack limit that regex hits at about 1MB
      */
     private static function findFrontMatter(string $content): ?string
     {
@@ -95,7 +96,10 @@ final class FrontMatterParser implements FrontMatterParserInterface
     }
 
     /**
-     * Returns how many bytes PCRE's \R would match at the given offset (0 if none)
+     * Returns the length in bytes of the newline at the given offset (0 if none)
+     *
+     * Newlines are whatever PCRE's \R matches, except for \x85: in UTF-8 that's only ever part of a longer character,
+     * such as "Å" (C3 85) or "х" (D1 85)
      */
     private static function newlineLengthAt(string $content, int $offset): int
     {
@@ -104,6 +108,6 @@ final class FrontMatterParser implements FrontMatterParserInterface
             return ($content[$offset + 1] ?? '') === "\n" ? 2 : 1;
         }
 
-        return $char !== '' && \strpos("\n\x0b\x0c\x85", $char) !== false ? 1 : 0;
+        return \in_array($char, ["\n", "\x0b", "\x0c"], true) ? 1 : 0;
     }
 }
