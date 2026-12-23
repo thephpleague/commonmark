@@ -199,4 +199,335 @@ MD,
 HTML,
         ];
     }
+
+    /**
+     * @dataProvider provideAdditionalDescriptions
+     */
+    #[DataProvider('provideAdditionalDescriptions')]
+    public function testAdditionalDescriptionAfterOtherBlocks(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideAdditionalDescriptions(): iterable
+    {
+        yield 'list' => [
+            <<<MD
+Term
+:   First
+
+    - item
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<ul>
+<li>item</li>
+</ul></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'list, blank line before the first description' => [
+            <<<MD
+Term
+
+:   First
+
+    - item
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<ul>
+<li>item</li>
+</ul></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'block quote' => [
+            <<<MD
+Term
+:   First
+
+    > quote
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><p>First</p>
+<blockquote>
+<p>quote</p>
+</blockquote></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'heading' => [
+            <<<MD
+Term
+:   # Heading
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><h1>Heading</h1></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'fenced code' => [
+            <<<MD
+Term
+:   ```
+    code
+    ```
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><pre><code>code
+</code></pre></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'fenced code, then a blank line' => [
+            <<<MD
+Term
+:   ```
+    code
+    ```
+
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><pre><code>code
+</code></pre></dd>
+<dd><p>Second</p></dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'nothing' => [
+            <<<MD
+Term
+: 
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'nested description list' => [
+            <<<MD
+Term
+:   Nested
+    :   - item
+    :   Second nested
+:   Second
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><dl>
+<dt>Nested</dt>
+<dd><ul>
+<li>item</li>
+</ul></dd>
+<dd>Second nested</dd>
+</dl></dd>
+<dd>Second</dd>
+</dl>
+
+HTML,
+        ];
+    }
+
+    /**
+     * @dataProvider provideBlocksAfterNestedDescriptionLists
+     */
+    #[DataProvider('provideBlocksAfterNestedDescriptionLists')]
+    public function testBlankLineAfterNestedDescriptionList(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideBlocksAfterNestedDescriptionLists(): iterable
+    {
+        yield 'paragraph in a description' => [
+            <<<MD
+Term
+:   Nested
+    :   Text
+
+    After
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><dl>
+<dt>Nested</dt>
+<dd>Text</dd>
+</dl>
+<p>After</p></dd>
+</dl>
+
+HTML,
+        ];
+
+        yield 'paragraph in a list item' => [
+            <<<MD
+- Nested
+  : Text
+
+  After
+MD,
+            <<<HTML
+<ul>
+<li>
+<dl>
+<dt>Nested</dt>
+<dd>Text</dd>
+</dl>
+<p>After</p>
+</li>
+</ul>
+
+HTML,
+        ];
+
+        yield 'next list item' => [
+            <<<MD
+- Nested
+  : Text
+
+- After
+MD,
+            <<<HTML
+<ul>
+<li>
+<dl>
+<dt>Nested</dt>
+<dd>Text</dd>
+</dl>
+</li>
+<li>
+<p>After</p>
+</li>
+</ul>
+
+HTML,
+        ];
+
+        yield 'next list item, no blank line' => [
+            <<<MD
+- Nested
+  : Text
+- After
+MD,
+            <<<HTML
+<ul>
+<li>
+<dl>
+<dt>Nested</dt>
+<dd>Text</dd>
+</dl>
+</li>
+<li>After</li>
+</ul>
+
+HTML,
+        ];
+
+        yield 'next list item, empty description' => [
+            <<<MD
+- Nested
+  : 
+- After
+MD,
+            <<<HTML
+<ul>
+<li>
+<dl>
+<dt>Nested</dt>
+<dd></dd>
+</dl>
+</li>
+<li>After</li>
+</ul>
+
+HTML,
+        ];
+
+        yield 'blank line between terms only' => [
+            <<<MD
+- Nested
+  : Text
+
+  Other
+  : Text
+- After
+MD,
+            <<<HTML
+<ul>
+<li>
+<dl>
+<dt>Nested</dt>
+<dd>Text</dd>
+<dt>Other</dt>
+<dd>Text</dd>
+</dl>
+</li>
+<li>After</li>
+</ul>
+
+HTML,
+        ];
+    }
 }

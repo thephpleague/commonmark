@@ -41,6 +41,20 @@ final class DescriptionListContinueParser extends AbstractBlockContinueParser
         return BlockContinue::at($cursor);
     }
 
+    public function closeBlock(): void
+    {
+        $lastChild = $this->block->lastChild();
+        if ($lastChild instanceof AbstractBlock) {
+            $this->block->setEndLine($lastChild->getEndLine());
+        }
+
+        // These will be merged into one list, so a blank line between them must not make their container loose
+        $previous = $this->block->previous();
+        if ($previous instanceof DescriptionList) {
+            $previous->setEndLine($this->block->getStartLine() - 1);
+        }
+    }
+
     public function isContainer(): bool
     {
         return true;

@@ -54,6 +54,11 @@ final class DescriptionStartParser implements BlockStartParserInterface
             return BlockStart::of(new DescriptionContinueParser(true, $indentation))->at($cursor);
         }
 
+        if ($parserState->getLastMatchedBlockParser()->getBlock()->lastChild() instanceof Description) {
+            // Additional description after one that ends with another kind of block, such as a list
+            return BlockStart::of(new DescriptionContinueParser(true, $indentation))->at($cursor);
+        }
+
         if ($activeBlock->lastChild() instanceof Paragraph) {
             // New description; loose; term(s) sitting in previous closed paragraph block
             return BlockStart::of(new DescriptionContinueParser(false, $indentation))->at($cursor);

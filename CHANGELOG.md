@@ -9,6 +9,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed the later paragraphs, lists and other blocks of a description being moved out of it, or rendered as a code block, when the description list is inside a block quote, a list item or another description (#1235)
 - Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it (#1236)
+- Fixed a description that follows one ending with a list, block quote, heading or code block being added to that block's text or left out of the description list
+- Fixed text after a nested description list, or the list item after one, not being wrapped in `<p>` tags when a blank line separates them
 
 ## [2.11.1] - 2026-12-21
 
