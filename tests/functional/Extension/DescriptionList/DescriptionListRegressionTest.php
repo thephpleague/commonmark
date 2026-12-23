@@ -210,7 +210,7 @@ HTML,
      * @dataProvider provideNestedDescriptionLists
      */
     #[DataProvider('provideNestedDescriptionLists')]
-    public function testOnlyABlankLineAfterANestedDescriptionListMakesItsContainerLoose(string $input, string $expected): void
+    public function testOnlyABlankLineOutsideANestedDescriptionListMakesItsContainerLoose(string $input, string $expected): void
     {
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -239,6 +239,15 @@ HTML,
         yield 'blank line inside a description list in a list item' => ["- a\n- U\n  : d\n\n  V\n  : e\n", \sprintf("<ul>\n<li>a</li>\n<li>\n%s</li>\n</ul>\n", $merged)];
         yield 'blank lines inside and after a description list in a list item' => ["- U\n  : d\n\n  V\n  : e\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $merged)];
         yield 'blank line inside a description list in a description' => ["T\n: p\n  # h\n  U\n  : d\n\n  V\n  : e\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>p\n<h1>h</h1>\n%s</dd>\n</dl>\n", \rtrim($merged))];
+
+        $list = "<ul>\n<li>a</li>\n<li>\n<ul>\n<li>\n" . $nested . "</li>\n</ul>\n<dl>\n<dd>e</dd>\n%s</dl>\n</li>\n</ul>\n";
+
+        yield 'blank line between descriptions without a term in a list item' => ["- a\n- - U\n    : d\n  : e\n\n  : f\n", \sprintf($list, "<dd><p>f</p></dd>\n")];
+        yield 'blank line between a description without a term and a term in a list item' => ["- a\n- - U\n    : d\n  : e\n\n  V\n  : f\n", \sprintf($list, "<dt>V</dt>\n<dd>f</dd>\n")];
+        yield 'blank line between descriptions without a term in a description' => ["T\n: # h\n  p\n  - U\n    : d\n  : e\n\n  : f\n", \sprintf("<dl>\n<dt>T</dt>\n<dd><h1>h</h1>\np\n<ul>\n<li>\n%s</li>\n</ul>\n<dl>\n<dd>e</dd>\n<dd><p>f</p></dd>\n</dl></dd>\n</dl>\n", $nested)];
+        yield 'blank line after a description without a term' => ["- a\n- - U\n    : d\n  : e\n\n  p\n", \sprintf("<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<ul>\n<li>\n%s</li>\n</ul>\n<dl>\n<dd>e</dd>\n</dl>\n<p>p</p>\n</li>\n</ul>\n", $nested)];
+        yield 'blank line between a term and its description in a list item' => ["- a\n- V\n\n  : e\n", "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<dl>\n<dt>V</dt>\n<dd><p>e</p></dd>\n</dl>\n</li>\n</ul>\n"];
+        yield 'blank line between a term and its description in a description' => ["T\n: p\n  # h\n  V\n\n  : e\n", "<dl>\n<dt>T</dt>\n<dd><p>p</p>\n<h1>h</h1>\n<dl>\n<dt>V</dt>\n<dd><p>e</p></dd>\n</dl></dd>\n</dl>\n"];
     }
 
     /**
