@@ -65,7 +65,14 @@ final class DescriptionContinueParser extends AbstractBlockContinueParser
         $lastChild = $this->block->lastChild();
         $this->block->setEndLine($lastChild instanceof AbstractBlock ? $lastChild->getEndLine() : $this->block->getStartLine());
 
-        // A blank line between two blocks of the description makes it loose, as in Markdown Extra
+        // A blank line before an additional description, or between two of its blocks, makes it loose, as in Markdown Extra
+        $previous = $this->block->previous();
+        if ($previous instanceof Description && $previous->getEndLine() !== $this->block->getStartLine() - 1) {
+            $this->block->setTight(false);
+
+            return;
+        }
+
         $child = $this->block->firstChild();
         while ($child instanceof AbstractBlock) {
             $next = $child->next();
