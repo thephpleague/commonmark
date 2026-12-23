@@ -43,8 +43,8 @@ final class FrontMatterParser implements FrontMatterParserInterface
 
         $cursor->advanceBy(\mb_strlen($frontMatter, 'UTF-8'));
 
-        // Trim the last line (ending ---s and newline)
-        $frontMatter = \preg_replace('/---\R$/', '', $frontMatter);
+        // Trim the last line (ending ---s and newline, if any)
+        $frontMatter = \preg_replace('/---\R?$/', '', $frontMatter);
         if ($frontMatter === null) {
             return new MarkdownInputWithFrontMatter($markdownContent);
         }
@@ -65,7 +65,7 @@ final class FrontMatterParser implements FrontMatterParserInterface
     /**
      * Returns the leading `---` block, including its closing `---` line, or null if there isn't one
      *
-     * Matches exactly what /\A---\R.*?\R---\R/s would, without the backtrack limit that regex hits at about 1MB
+     * Matches exactly what /\A---\R.*?\R---(?:\R|\z)/s would, without the backtrack limit that regex hits at about 1MB
      */
     private static function findFrontMatter(string $content): ?string
     {
@@ -86,7 +86,7 @@ final class FrontMatterParser implements FrontMatterParserInterface
             }
 
             $closingNewline = self::newlineLengthAt($content, $pos + 3);
-            if ($closingNewline > 0) {
+            if ($closingNewline > 0 || $pos + 3 === \strlen($content)) {
                 return \substr($content, 0, $pos + 3 + $closingNewline);
             }
         }
