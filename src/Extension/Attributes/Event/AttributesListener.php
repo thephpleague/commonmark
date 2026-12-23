@@ -21,6 +21,8 @@ use League\CommonMark\Extension\Attributes\Util\AttributesHelper;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListBlock;
 use League\CommonMark\Extension\CommonMark\Node\Block\ListItem;
+use League\CommonMark\Extension\DescriptionList\Node\Description;
+use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Inline\AbstractInline;
 use League\CommonMark\Node\Node;
 
@@ -71,6 +73,11 @@ final class AttributesListener
             if ($target instanceof Node) {
                 $parent = $target->parent();
                 if ($parent instanceof ListItem && $parent->parent() instanceof ListBlock && $parent->parent()->isTight()) {
+                    $target = $parent;
+                }
+
+                // The paragraphs of a tight description are rendered without their <p> tags
+                if ($target instanceof Paragraph && $parent instanceof Description && $parent->isTight()) {
                     $target = $parent;
                 }
 

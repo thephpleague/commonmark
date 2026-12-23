@@ -14,8 +14,13 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\DescriptionList;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
+use League\CommonMark\Extension\DescriptionList\Node\Description;
+use League\CommonMark\Extension\DescriptionList\Node\DescriptionList;
+use League\CommonMark\Extension\DescriptionList\Node\DescriptionTerm;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\MarkdownConverter;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -453,6 +458,70 @@ HTML,
             "- Term\n  :   > quote\n",
             "<ul>\n<li>\n<dl>\n<dt>Term</dt>\n<dd><blockquote>\n<p>quote</p>\n</blockquote></dd>\n</dl>\n</li>\n</ul>\n",
         ];
+    }
+
+    /**
+     * @dataProvider provideAttributes
+     */
+    #[DataProvider('provideAttributes')]
+    public function testAttributesAreRendered(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+        $environment->addExtension(new AttributesExtension());
+
+        $this->assertSame($expected, (new MarkdownConverter($environment))->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideAttributes(): iterable
+    {
+        yield 'tight' => [
+            "{.x}\nTerm {.y}\n: desc {.z}\n",
+            "<dl class=\"x\">\n<dt class=\"y\">Term</dt>\n<dd class=\"z\">desc</dd>\n</dl>\n",
+        ];
+
+        yield 'loose' => [
+            "{.x}\nTerm {.y}\n\n: desc {.z}\n",
+            "<dl class=\"x\">\n<dt class=\"y\">Term</dt>\n<dd><p class=\"z\">desc</p></dd>\n</dl>\n",
+        ];
+
+        yield 'several terms and descriptions' => [
+            "A {.a}\nB {.b}\n: one {.c}\n: two {.d}\n",
+            "<dl>\n<dt class=\"a\">A</dt>\n<dt class=\"b\">B</dt>\n<dd class=\"c\">one</dd>\n<dd class=\"d\">two</dd>\n</dl>\n",
+        ];
+
+        yield 'heading in a tight description' => [
+            "Term\n: # Heading {.h}\n",
+            "<dl>\n<dt>Term</dt>\n<dd><h1 class=\"h\">Heading</h1></dd>\n</dl>\n",
+        ];
+
+        yield 'block quote in a tight description' => [
+            "Term\n: > quote {.q}\n",
+            "<dl>\n<dt>Term</dt>\n<dd><blockquote>\n<p class=\"q\">quote</p>\n</blockquote></dd>\n</dl>\n",
+        ];
+    }
+
+    public function testDefaultAttributesAreRendered(): void
+    {
+        $environment = new Environment([
+            'default_attributes' => [
+                DescriptionList::class => ['class' => 'list'],
+                DescriptionTerm::class => ['class' => 'term'],
+                Description::class     => ['class' => 'description'],
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+        $environment->addExtension(new DefaultAttributesExtension());
+
+        $this->assertSame(
+            "<dl class=\"list\">\n<dt class=\"term\">Term</dt>\n<dd class=\"description\">desc</dd>\n</dl>\n",
+            (new MarkdownConverter($environment))->convert("Term\n: desc\n")->getContent()
+        );
     }
 
     public function testBlankLineAfterFootnoteMakesNextDescriptionLoose(): void
