@@ -16,6 +16,7 @@ namespace League\CommonMark\Tests\Functional\Extension\DescriptionList;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
+use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\MarkdownConverter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -413,5 +414,17 @@ MD,
 
 HTML,
         ];
+    }
+
+    public function testBlankLineAfterFootnoteMakesNextDescriptionLoose(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("x[^1]\n\nT\n: a\n\n  [^1]: n\n\n: c\n")->getContent();
+
+        $this->assertStringContainsString("<dd><p>a</p></dd>\n<dd><p>c</p></dd>", $html);
     }
 }
