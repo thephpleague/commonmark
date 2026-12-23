@@ -7,7 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it
+- Fixed front matter being rendered as Markdown when its closing `---` is the last thing in the document, with no newline after it (#1236)
 
 ## [2.11.1] - 2026-12-21
 
