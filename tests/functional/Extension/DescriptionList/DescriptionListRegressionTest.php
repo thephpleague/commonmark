@@ -17,6 +17,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\MarkdownConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DescriptionListRegressionTest extends TestCase
@@ -83,5 +84,154 @@ MD;
 HTML;
 
         $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @dataProvider provideNestedDescriptions
+     */
+    #[DataProvider('provideNestedDescriptions')]
+    public function testNestedDescriptionContainsIndentedBlocks(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideNestedDescriptions(): iterable
+    {
+        yield 'block quote' => [
+            <<<MD
+> Term
+> :   First paragraph.
+>
+>     Second paragraph.
+>
+>     - list item
+MD,
+            <<<HTML
+<blockquote>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p>
+<ul>
+<li>list item</li>
+</ul></dd>
+</dl>
+</blockquote>
+
+HTML,
+        ];
+
+        yield 'list item' => [
+            <<<MD
+1.  Term
+    :   First paragraph.
+
+        Second paragraph.
+    :   Another description.
+
+        Its second paragraph.
+MD,
+            <<<HTML
+<ol>
+<li>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+<dd><p>Another description.</p>
+<p>Its second paragraph.</p></dd>
+</dl>
+</li>
+</ol>
+
+HTML,
+        ];
+
+        yield 'list item, blank line before the description' => [
+            <<<MD
+1.  Term
+
+    :   First paragraph.
+
+        Second paragraph.
+MD,
+            <<<HTML
+<ol>
+<li>
+<dl>
+<dt>Term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+</dl>
+</li>
+</ol>
+
+HTML,
+        ];
+
+        yield 'another description' => [
+            <<<MD
+Term
+:   Nested term
+    :   First paragraph.
+
+        Second paragraph.
+MD,
+            <<<HTML
+<dl>
+<dt>Term</dt>
+<dd><dl>
+<dt>Nested term</dt>
+<dd><p>First paragraph.</p>
+<p>Second paragraph.</p></dd>
+</dl></dd>
+</dl>
+
+HTML,
+        ];
+    }
+
+    /**
+     * @dataProvider provideNestedDescriptionLists
+     */
+    #[DataProvider('provideNestedDescriptionLists')]
+    public function testOnlyABlankLineAfterANestedDescriptionListMakesItsContainerLoose(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $this->assertSame($expected, (new MarkdownConverter($environment))->convert($input)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideNestedDescriptionLists(): iterable
+    {
+        $nested = "<dl>\n<dt>U</dt>\n<dd>d</dd>\n</dl>\n";
+
+        yield 'blank line between list items' => ["- U\n  : d\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $nested)];
+        yield 'no blank line between list items' => ["- U\n  : d\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>b</li>\n</ul>\n", $nested)];
+        yield 'blank line after the last list item' => ["- b\n- U\n  : d\n\n", \sprintf("<ul>\n<li>b</li>\n<li>\n%s</li>\n</ul>\n", $nested)];
+        yield 'blank line between blocks of a list item' => ["- U\n  : d\n\n  p\n", \sprintf("<ul>\n<li>\n%s<p>p</p>\n</li>\n</ul>\n", $nested)];
+        yield 'blank line between blocks of a description' => ["T\n: U\n  : d\n\n  p\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>%s<p>p</p></dd>\n</dl>\n", $nested)];
+        yield 'no blank line between blocks of a description' => ["T\n: U\n  : d\n  # h\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>%s<h1>h</h1></dd>\n</dl>\n", $nested)];
+        yield 'list ending in a description list' => ["T\n: - U\n    : d\n\n  p\n", \sprintf("<dl>\n<dt>T</dt>\n<dd><ul>\n<li>\n%s</li>\n</ul>\n<p>p</p></dd>\n</dl>\n", $nested)];
+
+        $merged = "<dl>\n<dt>U</dt>\n<dd>d</dd>\n<dt>V</dt>\n<dd>e</dd>\n</dl>\n";
+
+        yield 'blank line inside a description list in a list item' => ["- a\n- U\n  : d\n\n  V\n  : e\n", \sprintf("<ul>\n<li>a</li>\n<li>\n%s</li>\n</ul>\n", $merged)];
+        yield 'blank lines inside and after a description list in a list item' => ["- U\n  : d\n\n  V\n  : e\n\n- b\n", \sprintf("<ul>\n<li>\n%s</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n", $merged)];
+        yield 'blank line inside a description list in a description' => ["T\n: p\n  # h\n  U\n  : d\n\n  V\n  : e\n", \sprintf("<dl>\n<dt>T</dt>\n<dd>p\n<h1>h</h1>\n%s</dd>\n</dl>\n", \rtrim($merged))];
     }
 }

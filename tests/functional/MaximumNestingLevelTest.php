@@ -50,4 +50,28 @@ final class MaximumNestingLevelTest extends TestCase
 
         $this->assertEquals($expected, $converter->convert($markdown)->getContent());
     }
+
+    public function testLimitAppliesToBlocksStartedOnLaterLines(): void
+    {
+        $converter = new CommonMarkConverter(['max_nesting_level' => 3]);
+
+        $markdown = "> - Foo\n>   > Bar\n> - > Baz\n\n> > > > Qux";
+        $expected = '<blockquote>
+<ul>
+<li>Foo
+&gt; Bar</li>
+<li>&gt; Baz</li>
+</ul>
+</blockquote>
+<blockquote>
+<blockquote>
+<blockquote>
+<p>&gt; Qux</p>
+</blockquote>
+</blockquote>
+</blockquote>
+';
+
+        $this->assertEquals($expected, $converter->convert($markdown)->getContent());
+    }
 }
