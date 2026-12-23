@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Added
 - Added `TransparentDelimiterProcessorInterface`, a marker interface for delimiter processors whose delimiters shouldn't stop the ones next to them from opening or closing (#1256)
+- Added the `embed/max_embeds` configuration option, which limits how many URLs the `EmbedExtension` embeds in each document (GHSA-5gh6-chcf-gvwv)
+- Added an `$onError` callback to `OscaroteroEmbedAdapter`, which is called when URLs can't be fetched, and a `$retrySeconds` argument
 
 ### Changed
 - With the strikethrough extension, delimiters next to tildes can now also open or close as if the tildes weren't there, even if the tildes aren't strikethrough. This applies to asterisks, as on GitHub, and also to `==` from the highlight extension and custom delimiters. For example, `3*~5* hotels` now contains emphasis, while some input like `*a**~b` no longer does (#1256)
@@ -15,6 +17,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - With the SmartPunct extension, a single quote right after `]` or `)` no longer opens a quotation, as in cmark: `(a)'b'` now gives `(a)’b’` instead of `(a)‘b’`, also when custom single quote characters are configured. To still get a quotation, add a space before the quote or write the curly quotes yourself (#1265)
 - Regexes in `external_link/internal_hosts` now ignore letter case, as if they had the `i` flag; add `(?-i)` at the start of a pattern to keep it case-sensitive (#1250)
 - When a full reference's label isn't defined, the text before it no longer becomes a link on its own if that label has a backslash at the end of a line, or is over 1,000 bytes but within the 999-character limit, as in `[foo][bar\⏎baz]` (#1254)
+- The `EmbedExtension` now embeds only the first 20 URLs of a document by default and uses the `fallback` for the rest; set `embed/max_embeds` to a higher number, or to `null` for no limit (GHSA-5gh6-chcf-gvwv)
 
 ### Fixed
 - Fixed delimiters around strikethrough text, such as the asterisks in `foo**~~bar~~**baz`, not working when they touch a word; now they work as on GitHub (#1256)
@@ -27,6 +30,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed attributes directly below a fenced code block being lost, or being added to the block quote or loose list item around it, instead of being added to the code block (#1255)
 - Fixed attributes on several lines below a block being lost at the end of the document, or being added to the block quote or loose list item around it when they are its last lines (#1255)
 - Fixed the Attributes and Default Attributes extensions dropping the class name `0` (#1257)
+- Fixed `OscaroteroEmbedAdapter` throwing an exception when a URL can't be fetched, instead of using the configured `fallback`; if one of several URLs fails, they are fetched again one by one, starting no new one after 5 seconds from the start of the first attempt, and the rest also use the `fallback`
 
 ## [2.11.5] - 2026-12-25
 

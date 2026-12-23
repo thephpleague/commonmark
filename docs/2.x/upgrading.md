@@ -18,7 +18,19 @@ redirect_from:
 
 ## Upgrading from 2.11 to 2.12
 
-There are no breaking API changes when upgrading from 2.11 to 2.12, but one behavior of the `Strikethrough` extension changed.
+There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some
+documents with strikethrough text, URLs in brackets, or smart punctuation are rendered differently.
+
+### Embeds Are Limited to 20 per Document
+
+The [Embed extension](/2.x/extensions/embed/) now embeds only the first 20 URLs of each document and uses the `fallback`
+for the rest.  Set the new `embed/max_embeds` option to a higher number if you need more, or to `null` for no limit.
+
+### Failed Embeds Use the Fallback
+
+`OscaroteroEmbedAdapter` no longer lets the exceptions of the `embed/embed` library through when a URL can't be fetched; the
+`fallback` is used instead.  If you were catching those exceptions, pass an `$onError` callback to the adapter.
+A custom adapter should also leave an `Embed` without an embed code instead of throwing an exception.
 
 ### Delimiters Around Strikethrough Text Work Next to Words
 
@@ -33,11 +45,26 @@ delimiter processors.  This also changes the output of some other documents:
 - Some input is paired differently and can lose formatting: `*a**~b` is now plain text, and `a**~~a**~~` is now
   strong instead of containing strikethrough.
 
+### Autolinked URLs Can End Before a Closing Bracket
+
+If there is an open `[` earlier in the text, the [Autolink extension](/2.x/extensions/autolinks/) now ends a URL before an
+unmatched `]` in its query, so `[see http://x.com/?q=1]` no longer includes the `]` in the link.  Pairs like
+`?filter[name]=x` are still part of the URL.
+
+### Single Quotes After a Closing Bracket Don't Open a Quotation
+
+With the [SmartPunct extension](/2.x/extensions/smart-punctuation/), a single quote right after `]` or `)` is now always an
+apostrophe or closing quote, so `(a)'b'` becomes `(a)’b’` instead of `(a)‘b’`.  To still get a quotation, add a space
+before the quote or write the curly quotes yourself.
+
 ### New: Transparent Delimiter Processors
 
 If you've written a custom delimiter processor whose delimiters shouldn't stop the ones next to them from opening or
 closing, you can implement the new `TransparentDelimiterProcessorInterface`.  This is entirely optional; see
 [Transparent Delimiters](/2.x/customization/delimiter-processing/#transparent-delimiters) for details.
+
+Packages which replace the `~` processor with their own keep the old behavior until that processor implements
+`TransparentDelimiterProcessorInterface`.
 
 ## Upgrading from 2.10 to 2.11
 

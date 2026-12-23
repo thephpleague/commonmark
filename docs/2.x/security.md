@@ -144,6 +144,14 @@ This only applies if you're using the [Table extension](/2.x/extensions/tables/)
 
 Table rows with fewer cells than the header are filled up with empty cells, so a small input can produce many of them.  The `table/max_autocompleted_cells` option (default: `10000`) limits how many empty cells are added across the whole document.  Rows beyond that limit are still rendered, just without the missing cells.
 
+## Embeds
+
+This only applies if you're using the [Embed extension](/2.x/extensions/embed/).
+
+Every embedded URL is fetched while the Markdown is being converted, which takes time and memory.  The `embed/max_embeds` option (default: `20`) limits how many are fetched for each document; the rest use the `fallback`.  Each embed can still need several requests, some of which are made one after another, so you may also want to lower the `timeout` setting of the `embed/embed` library's `CurlClient`, which applies to each request rather than to the whole document.
+
+Always set `embed/allowed_domains` when rendering untrusted input, as the HTML provided by those sites is included in the output as-is.  This also prevents users from embedding very large or slow pages of their own, which can use a lot of time and memory even within the limit.
+
 ## PCRE JIT and Input Size
 
 This library relies heavily on PHP's PCRE regular expression functions.  PCRE's JIT compiler is enabled by default and makes them much faster; some inputs can take far longer to parse without it.  Check that `ini_get('pcre.jit')` returns `"1"` and that `phpinfo()` shows "PCRE JIT Support => enabled" in the SAPI that actually serves requests (CLI and FPM can be configured differently).  If PHP logs "Allocation of JIT memory failed", typically on hosts that forbid executable memory, JIT is effectively disabled even though the setting is on.
