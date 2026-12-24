@@ -255,6 +255,21 @@ final class DelimiterStack
     }
 
     /**
+     * Whether the most recent delimiter using the given character can open
+     *
+     * @internal
+     */
+    public function isLastDelimiterAnOpener(string $character): bool
+    {
+        $delimiter = $this->top;
+        while ($delimiter !== null && $delimiter->getChar() !== $character) {
+            $delimiter = $delimiter->getPrevious();
+        }
+
+        return $delimiter !== null && $delimiter->canOpen();
+    }
+
+    /**
      * @param DelimiterInterface|int|null $stackBottom
      *
      * @todo change $stackBottom to an int in 3.0

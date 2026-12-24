@@ -17,6 +17,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Parser\Inline\InlineParserInterface;
 use League\CommonMark\Parser\Inline\InlineParserMatch;
 use League\CommonMark\Parser\InlineParserContext;
+use League\CommonMark\Util\RegexHelper;
 
 final class EmailAutolinkParser implements InlineParserInterface
 {
@@ -31,7 +32,10 @@ final class EmailAutolinkParser implements InlineParserInterface
     // A candidate that parse() will reject is still matched, so that the next one starts where it ended
     // rather than inside it. The exception is one followed by another @: as in cmark-gfm, its domain is
     // then the next candidate's local part, so the match fails and is retried from the domain.
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
+    //
+    // An address whose domain ends with an underscore is only linked if that closes emphasis, so any
+    // underscores before the address are left out of the match (\K) for the emphasis to open with.
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|(?<![A-Za-z0-9.\-_+])_++(?=[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))\K|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -77,6 +81,11 @@ final class EmailAutolinkParser implements InlineParserInterface
             $resource = \rtrim(\substr($line, $end + 1, \strspn($line, self::RESOURCE_CHARACTERS, $end + 1)), '.-_');
         }
 
+        // Underscores can be part of the domain, but not if they close emphasis (as in "_foo@example.com_")
+        if ($resource === '' && \substr($email, -1) === '_' && self::endsWithClosingDelimiter($inlineContext, $email)) {
+            $email = \rtrim($email, '_');
+        }
+
         // As in cmark-gfm, an address without a resource must end with an ASCII letter
         $lastChar       = \substr($email, -1);
         $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
@@ -93,5 +102,20 @@ final class EmailAutolinkParser implements InlineParserInterface
         $inlineContext->getContainer()->appendChild(new Link($url, $email));
 
         return true;
+    }
+
+    /**
+     * Whether the underscores at the end of the address will close emphasis opened earlier
+     */
+    private static function endsWithClosingDelimiter(InlineParserContext $inlineContext, string $email): bool
+    {
+        // The underscores follow a letter, digit or hyphen, so they can only close if none of those come next
+        $charAfter = $inlineContext->getCursor()->peek(\strlen($email));
+        if ($charAfter !== null && \preg_match(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $charAfter) !== 1 && \preg_match(RegexHelper::REGEX_PUNCTUATION, $charAfter) !== 1) {
+            return false;
+        }
+
+        // Underscores left in the text are added to the stack too, so this never searches the same delimiters twice
+        return $inlineContext->getDelimiterStack()->isLastDelimiterAnOpener('_');
     }
 }

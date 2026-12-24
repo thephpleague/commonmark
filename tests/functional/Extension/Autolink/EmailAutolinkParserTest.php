@@ -164,6 +164,24 @@ final class EmailAutolinkParserTest extends TestCase
         // A resource can follow a domain that is too long for a single regex match
         yield ['xmpp:a@' . $domain . '/txt', '<p><a href="xmpp:a@' . $domain . '/txt">xmpp:a@' . $domain . '/txt</a></p>'];
 
+        // As in cmark-gfm, underscores that close emphasis are not part of the address
+        yield ['_foo@example.com_', '<p><em><a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+        yield ['__foo@example.com__', '<p><strong><a href="mailto:foo@example.com">foo@example.com</a></strong></p>'];
+        yield ['Mail _foo@example.com_, or _call us_.', '<p>Mail <em><a href="mailto:foo@example.com">foo@example.com</a></em>, or <em>call us</em>.</p>'];
+        yield ['*_foo@example.com_*', '<p><em><em><a href="mailto:foo@example.com">foo@example.com</a></em></em></p>'];
+        yield ['_or *write* to foo@example.com_', '<p><em>or <em>write</em> to <a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+        yield ['_foo@example.com_ and _bar@example.com_', '<p><em><a href="mailto:foo@example.com">foo@example.com</a></em> and <em><a href="mailto:bar@example.com">bar@example.com</a></em></p>'];
+        yield ['_mailto:foo@example.com_', '<p><em><a href="mailto:foo@example.com">mailto:foo@example.com</a></em></p>'];
+        yield ['_xmpp:foo@example.com_', '<p><em><a href="xmpp:foo@example.com">xmpp:foo@example.com</a></em></p>'];
+
+        // Other trailing underscores still are
+        yield ['_see_ foo@example.com_', '<p><em>see</em> foo@example.com_</p>'];
+        yield ['_foo@example.com', '<p><a href="mailto:_foo@example.com">_foo@example.com</a></p>'];
+        yield ['é_foo@example.com_', '<p>é_foo@example.com_</p>'];
+        yield ['_ foo@example.com_', '<p>_ foo@example.com_</p>'];
+        yield ['_foo@example.com_é', '<p>_foo@example.com_é</p>'];
+        yield ['_react@18.3_', '<p><em>react@18.3</em></p>'];
+
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];
 

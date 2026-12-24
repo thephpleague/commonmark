@@ -845,6 +845,12 @@ $cases = [
         'input' => static fn($n) => \str_repeat('xmpp:a@b.c2/... ', $n) . "a\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('xmpp:a@b.c2/... ', $n) . 'a</p>',
     ],
+    'Rejected email autolinks ending in underscores after many delimiters' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000],
+        'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . 'a</p>',
+    ],
     'Repeated email autolink schemes' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 100_000, 1_000_000],
