@@ -59,6 +59,30 @@ Result:
 </div>
 ```
 
+### Footnote definitions
+
+A definition starts with the label in brackets, followed by a colon and the text of the note. The space after the colon is optional. A definition doesn't have to be near its reference, but it needs a blank line before it if it follows a paragraph.
+
+A note can have several paragraphs, or contain other blocks such as lists. Put a blank line before each one and indent it by four spaces more than the definition:
+
+```markdown
+Here is a short note[^short] and a longer one[^long].
+
+[^short]: Just one line.
+[^long]: The first paragraph,
+which continues on this line.
+
+    The second paragraph.
+
+    - A list
+
+This paragraph is not part of the note.
+```
+
+A line directly below a definition continues the note, even without indentation, unless it starts a block of its own, such as a heading, a list or another footnote definition. Link reference definitions like `[foo]: /url` don't, so put a blank line before them; otherwise they become part of the note's text and don't define a link.
+
+Definitions that nothing references are left out of the output. If a paragraph or list item should start with literal text such as `[^a-z]:`, escape the opening bracket: `\[^a-z]:`.
+
 ### Inline footnotes
 
 Inline footnotes (or anonymous footnotes) are easier to write, since you don't have to pick an identifier and move down to type the note. They have a slightly different syntax, with the caret placed before the opening square bracket: `^[Note]`. Inline footnotes do not support multiple paragraphs. The note is kept as plain text, and may contain pairs of square brackets, like `^[See Smith [2019], p. 3]`, but not pairs nested inside other pairs. You can disable them by setting `'enable_inline_footnotes' => false` in the `footnote` configuration.

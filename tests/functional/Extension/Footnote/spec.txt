@@ -36,6 +36,47 @@ Foo[^foo] bar[^bar]
 ````````````````````````````````
 
 
+The space between the `]:` and the text is optional:
+
+```````````````````````````````` example
+Foo[^foo] bar[^bar] baz[^baz]
+
+[^foo]:This footnote has no space before its text
+[^bar]:https://example.com
+[^baz]:One paragraph
+
+    Another paragraph
+.
+<p>Foo<sup id="fnref:foo"><a class="footnote-ref" href="#fn:foo" role="doc-noteref">1</a></sup> bar<sup id="fnref:bar"><a class="footnote-ref" href="#fn:bar" role="doc-noteref">2</a></sup> baz<sup id="fnref:baz"><a class="footnote-ref" href="#fn:baz" role="doc-noteref">3</a></sup></p>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:foo" role="doc-endnote"><p>This footnote has no space before its text&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:foo" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:bar" role="doc-endnote"><p>https://example.com&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:bar" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:baz" role="doc-endnote"><p>One paragraph</p>
+<p>Another paragraph&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:baz" role="doc-backlink">↩</a></p></li></ol></div>
+````````````````````````````````
+
+A definition whose text is a URL is still a [footnote], not the target of a reference link or image:
+
+```````````````````````````````` example
+A [text][^link] and ![alt][^image].
+
+[^link]:https://example.com
+[^image]:https://example.com/image.png
+.
+<p>A [text]<sup id="fnref:link"><a class="footnote-ref" href="#fn:link" role="doc-noteref">1</a></sup> and ![alt]<sup id="fnref:image"><a class="footnote-ref" href="#fn:image" role="doc-noteref">2</a></sup>.</p>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:link" role="doc-endnote"><p>https://example.com&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:link" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:image" role="doc-endnote"><p>https://example.com/image.png&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:image" role="doc-backlink">↩</a></p></li></ol></div>
+````````````````````````````````
+
+A [footnote] cannot interrupt a paragraph:
+
+```````````````````````````````` example
+See this[^x].
+[^x]:text
+.
+<p>See this[^x].
+[^x]:text</p>
+````````````````````````````````
+
 A [footnote] may span multiple lines per the rules shown in the next example:
 
 ```````````````````````````````` example
