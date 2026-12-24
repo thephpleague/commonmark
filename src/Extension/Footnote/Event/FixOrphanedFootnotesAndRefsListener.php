@@ -17,14 +17,21 @@ use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\Footnote\Node\Footnote;
 use League\CommonMark\Extension\Footnote\Node\FootnoteRef;
 use League\CommonMark\Node\Inline\Text;
+use League\CommonMark\Normalizer\TextNormalizer;
+use League\CommonMark\Reference\Reference;
+use League\Config\ConfigurationAwareInterface;
+use League\Config\ConfigurationInterface;
 
-final class FixOrphanedFootnotesAndRefsListener
+final class FixOrphanedFootnotesAndRefsListener implements ConfigurationAwareInterface
 {
+    private ConfigurationInterface $config;
+
     public function onDocumentParsed(DocumentParsedEvent $event): void
     {
-        $document = $event->getDocument();
+        $document   = $event->getDocument();
+        $normalizer = new TextNormalizer();
 
-        /** @var array<string, Footnote> $definitions First definition of each label */
+        /** @var array<string, Footnote> $definitions First definition of each label, which is matched like ReferenceMap does */
         $definitions = [];
         /** @var array<int, list<FootnoteRef>> $refsIn References, by ID of the innermost enclosing footnote (0 for none) */
         $refsIn = [];
@@ -43,10 +50,11 @@ final class FixOrphanedFootnotesAndRefsListener
                     continue;
                 }
 
-                $outer[\spl_object_id($node)]                     = \end($enclosing);
-                $enclosing[]                                      = \spl_object_id($node);
-                $footnotes[]                                      = $node;
-                $definitions[$node->getReference()->getLabel()] ??= $node;
+                $outer[\spl_object_id($node)] = \end($enclosing);
+                $enclosing[]                  = \spl_object_id($node);
+                $footnotes[]                  = $node;
+
+                $definitions[$normalizer->normalize($node->getReference()->getLabel())] ??= $node;
             } elseif ($node instanceof FootnoteRef && $walkerEvent->isEntering()) {
                 $refsIn[\end($enclosing)][] = $node;
             }
@@ -58,10 +66,20 @@ final class FixOrphanedFootnotesAndRefsListener
         while (($id = \array_pop($queue)) !== null) {
             foreach ($refsIn[$id] ?? [] as $ref) {
                 $label    = $ref->getReference()->getLabel();
-                $footnote = $definitions[$label] ?? null;
+                $footnote = $definitions[$normalizer->normalize($label)] ?? null;
                 if ($footnote === null) {
                     $ref->replaceWith(new Text(\sprintf('[^%s]', $label)));
                     continue;
+                }
+
+                // The other listeners compare labels exactly, so give the reference the label of its definition
+                $definedLabel = $footnote->getReference()->getLabel();
+                if ($label !== $definedLabel) {
+                    $ref->setReference(new Reference(
+                        $definedLabel,
+                        '#' . $this->config->get('footnote/footnote_id_prefix') . $definedLabel,
+                        $definedLabel
+                    ));
                 }
 
                 $footnoteId = \spl_object_id($footnote);
@@ -82,5 +100,10 @@ final class FixOrphanedFootnotesAndRefsListener
                 $document->appendChild($footnote);
             }
         }
+    }
+
+    public function setConfiguration(ConfigurationInterface $configuration): void
+    {
+        $this->config = $configuration;
     }
 }
