@@ -137,14 +137,14 @@ final class CloseBracketParser implements InlineParserInterface, EnvironmentAwar
         $previousState = $cursor->saveState();
 
         $cursor->advanceBy(1);
-        $cursor->advanceToNextNonSpaceOrNewline();
+        self::skipSpacesTabsAndNewline($cursor);
         if (($dest = LinkParserHelper::parseLinkDestination($cursor)) === null) {
             $cursor->restoreState($previousState);
 
             return null;
         }
 
-        $cursor->advanceToNextNonSpaceOrNewline();
+        self::skipSpacesTabsAndNewline($cursor);
         $previousCharacter = $cursor->peek(-1);
         // We know from previous lines that we've advanced at least one space so far, so this next call should never be null
         \assert(\is_string($previousCharacter));
@@ -155,7 +155,7 @@ final class CloseBracketParser implements InlineParserInterface, EnvironmentAwar
             $title = LinkParserHelper::parseLinkTitle($cursor) ?? '';
         }
 
-        $cursor->advanceToNextNonSpaceOrNewline();
+        self::skipSpacesTabsAndNewline($cursor);
 
         if ($cursor->getCurrentCharacter() !== ')') {
             $cursor->restoreState($previousState);
@@ -166,6 +166,14 @@ final class CloseBracketParser implements InlineParserInterface, EnvironmentAwar
         $cursor->advanceBy(1);
 
         return ['url' => $dest, 'title' => $title];
+    }
+
+    /**
+     * Skips the spaces, tabs, and up to one newline that may separate the components of an inline link
+     */
+    private static function skipSpacesTabsAndNewline(Cursor $cursor): void
+    {
+        $cursor->matchInPlace('/\G[ \t]*+(?:\n[ \t]*+)?/');
     }
 
     private function tryParseReference(Cursor $cursor, ReferenceMapInterface $referenceMap, Bracket $opener, int $startPos): ?ReferenceInterface
