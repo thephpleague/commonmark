@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.11.3] - 2026-12-24
+
 ### Changed
 - Text that starts with `[^label]:` and has no space after the colon is now a footnote definition, as on GitHub, which changes the output of some documents (#1247):
   - `[text][^1]` with `[^1]:https://example.com` is now a footnote reference instead of a link, and likewise for images
@@ -1051,7 +1053,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.2...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.3...HEAD
+[2.11.3]: https://github.com/thephpleague/commonmark/compare/2.11.2...2.11.3
 [2.11.2]: https://github.com/thephpleague/commonmark/compare/2.11.1...2.11.2
 [2.11.1]: https://github.com/thephpleague/commonmark/compare/2.11.0...2.11.1
 [2.11.0]: https://github.com/thephpleague/commonmark/compare/2.10.16...2.11.0
