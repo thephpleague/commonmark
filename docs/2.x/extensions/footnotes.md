@@ -81,7 +81,7 @@ This paragraph is not part of the note.
 
 A line directly below a definition continues the note, even without indentation, unless it starts a block of its own, such as a heading, a list or another footnote definition. Link reference definitions like `[foo]: /url` don't, so put a blank line before them; otherwise they become part of the note's text and don't define a link.
 
-Definitions that nothing references are left out of the output; a list item that contains only such a definition is kept, but empty. If a paragraph or list item should start with literal text such as `[^a-z]:`, escape the opening bracket: `\[^a-z]:`.
+Definitions that nothing references are left out of the output. If a paragraph or list item should start with literal text such as `[^a-z]:`, escape the opening bracket: `\[^a-z]:`.
 
 ### Inline footnotes
 

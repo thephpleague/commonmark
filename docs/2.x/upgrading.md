@@ -28,8 +28,8 @@ Starting in 2.11.3, the `Footnote` extension also recognizes definitions without
 documents:
 
 - `[text][^1]` with `[^1]:https://example.com` is now a footnote reference and its definition; previously it was a link.
-- Text like `[^a-z]:foo` at the start of a paragraph or list item is left out of the output if nothing references it,
-  which can leave an empty list item.  To keep the text, escape the opening bracket: `\[^a-z]:foo`.
+- Text like `[^a-z]:foo` at the start of a paragraph or list item is left out of the output if nothing references it.  To
+  keep it, escape the opening bracket: `\[^a-z]:foo`.
 - Lines that follow the definition can now be part of the footnote.  In particular, a link reference definition directly
   below it, like `[foo]: /url`, no longer defines a link.  To avoid that, add a blank line between them.
 
