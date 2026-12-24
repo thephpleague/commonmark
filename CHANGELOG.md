@@ -31,6 +31,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed attributes on several lines below a block being lost at the end of the document, or being added to the block quote or loose list item around it when they are its last lines (#1255)
 - Fixed the Attributes and Default Attributes extensions dropping the class name `0` (#1257)
 - Fixed `OscaroteroEmbedAdapter` throwing an exception when a URL can't be fetched, instead of using the configured `fallback`; if one of several URLs fails, they are fetched again one by one, starting no new one after 5 seconds from the start of the first attempt, and the rest also use the `fallback`
+- Fixed some code spans not being recognized after an unclosed run of backticks, such as the second one in ```` ```a `b``c` ``d`` ````, so their contents were parsed as Markdown
+- Fixed runs of more than 1,000 backticks being able to close a shorter code span
+- Fixed the rest of an escaped backtick's run not opening a code span after five or more backslashes
+- Fixed footnote references and inline footnotes ending at a `]` inside a code span, autolink or HTML tag (or, in an inline footnote, a link's destination), such as ``^[note `a] b` c]``; these now take precedence, as they do for links
+- Fixed inline footnotes not being recognized after a `^[` that is escaped or inside a code span
 
 ## [2.11.5] - 2026-12-25
 

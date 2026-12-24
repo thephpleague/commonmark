@@ -19,7 +19,7 @@ redirect_from:
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some
-documents with strikethrough text, URLs in brackets, or smart punctuation are rendered differently.
+documents with footnotes, strikethrough text, URLs in brackets, or smart punctuation are rendered differently.
 
 ### Embeds Are Limited to 20 per Document
 
@@ -31,6 +31,11 @@ for the rest.  Set the new `embed/max_embeds` option to a higher number if you n
 `OscaroteroEmbedAdapter` no longer lets the exceptions of the `embed/embed` library through when a URL can't be fetched; the
 `fallback` is used instead.  If you were catching those exceptions, pass an `$onError` callback to the adapter.
 A custom adapter should also leave an `Embed` without an embed code instead of throwing an exception.
+
+### Footnotes Don't End Inside Code Spans
+
+References like `[^1]` and inline notes like `^[note]` no longer end at a `]` inside a code span, autolink, or HTML tag.
+Inline notes also no longer end inside the destination of a link.
 
 ### Delimiters Around Strikethrough Text Work Next to Words
 

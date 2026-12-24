@@ -14,8 +14,11 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\Footnote;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
+use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
+use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\MarkdownConverter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -92,6 +95,134 @@ final class FootnoteExtensionTest extends TestCase
 <li class="footnote" id="fn:a/b" role="doc-endnote"><p>slash&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:a/b" role="doc-backlink">↩</a></p></li></ol></div>',
             ],
         ];
+    }
+
+    /**
+     * @dataProvider dataForTestCodeSpansBindMoreTightlyThanFootnotes
+     */
+    #[DataProvider('dataForTestCodeSpansBindMoreTightlyThanFootnotes')]
+    public function testCodeSpansBindMoreTightlyThanFootnotes(string $input, string $expectedParagraph, ?string $expectedNote = null): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert($input);
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertSame($expectedParagraph, \strtok($html, "\n"));
+        if ($expectedNote === null) {
+            $this->assertStringNotContainsString('class="footnotes"', $html);
+        } else {
+            $this->assertStringContainsString('<p>' . $expectedNote . '&nbsp;<a class="footnote-backref"', $html);
+        }
+    }
+
+    public function testTransparentDelimitersAroundCodeSpansAndFootnotes(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addExtension(new StrikethroughExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert('a**~~b^[c `~~]**` d] `~~**` e~~**f');
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith("<p>a<strong><del>b(ref) <code>~~**</code> e</del></strong>f</p>\n", $html);
+    }
+
+    public function testAutolinkedUrlAfterFootnoteInLinkText(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AutolinkExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert('[a^[b `]` c] http://example.com/?d=e](/f)');
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith("<p><a href=\"/f\">a(ref) http://example.com/?d=e</a></p>\n", $html);
+    }
+
+    public function testApostropheAfterFootnote(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert("a^[b `]` c]'s d' e");
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith("<p>a(ref)’s d’ e</p>\n", $html);
+    }
+
+    public function testScannedBracketsAreNotReusedInLaterParagraphs(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert("^[a <b title=\"]\">x] y\n\n^[a <b> `c] d` e] f");
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith("<p>(ref) y</p>\n<p>(ref) f</p>\n", $html);
+    }
+
+    /**
+     * @return iterable<string, array{0: string, 1: string, 2?: string}>
+     */
+    public static function dataForTestCodeSpansBindMoreTightlyThanFootnotes(): iterable
+    {
+        yield 'reference closes inside code' => ["[^`x] <b> `\n\n[^`x]: note", '<p>[^<code>x] &lt;b&gt; </code></p>'];
+        yield 'multibyte reference closes inside code' => ["é[^é`é] <b> `\n\n[^é`é]: note", '<p>é[^é<code>é] &lt;b&gt; </code></p>'];
+        yield 'later code span in reference holds the bracket' => ["[^`a`b``c] <b> ``\n\n[^`a`b``c]: note", '<p>[^<code>a</code>b<code>c] &lt;b&gt; </code></p>'];
+        yield 'reference containing a whole code span' => ["a[^`b`] c\n\n[^`b`]: note", '<p>a(ref) c</p>', 'note'];
+        yield 'code span in a reference in a different letter case' => ["a[^`B`] c\n\n[^`b`]: note", '<p>a(ref) c</p>', 'note'];
+        yield 'reference closes inside code with a later bracket' => ["[^`x] <b> ` ]\n\n[^`x]: note", '<p>[^<code>x] &lt;b&gt; </code> ]</p>'];
+        yield 'reference in a different letter case closes inside code' => ["[^`X] <b> `\n\n[^`x]: note", '<p>[^<code>X] &lt;b&gt; </code></p>'];
+        yield 'reference with an unclosed backtick' => ["a[^`b] c\n\n[^`b]: note", '<p>a(ref) c</p>', 'note'];
+        yield 'reference with an escaped backtick' => ["a[^\\`b] c`\n\n[^\\`b]: note", '<p>a(ref) c`</p>', 'note'];
+
+        yield 'inline note closes inside code' => ['a^[b `c] <b> `', '<p>a^[b <code>c] &lt;b&gt; </code></p>'];
+        yield 'inline note continues after code' => ['a^[b `c] <b> ` d] e', '<p>a(ref) e</p>', 'b `c] &lt;b&gt; ` d'];
+        yield 'multibyte inline note continues after code' => ['é^[é `é] <b> ` é] é', '<p>é(ref) é</p>', 'é `é] &lt;b&gt; ` é'];
+        yield 'opening bracket in code is not part of a pair' => ['a^[b `[` [c] d] e', '<p>a(ref) e</p>', 'b `[` [c] d'];
+        yield 'unpaired bracket followed by code' => ['a^[b [c `d] <b>` e] f', '<p>a(ref) f</p>', 'b [c `d] &lt;b&gt;` e'];
+        yield 'inline note with an unclosed backtick' => ['a^[b `c] d', '<p>a(ref) d</p>', 'b `c'];
+        yield 'inline note with an escaped backtick' => ['a^[b \\`c] d`', '<p>a(ref) d`</p>', 'b \\`c'];
+        yield 'backtick in an autolink' => ['a^[b <http://c/`d>] `e`', '<p>a(ref) <code>e</code></p>', 'b &lt;http://c/`d&gt;'];
+        yield 'backtick in an email autolink' => ['a^[b <c`d@e.f>] `g`', '<p>a(ref) <code>g</code></p>', 'b &lt;c`d@e.f&gt;'];
+        yield 'backtick in an HTML tag' => ['a^[b <i title="`">c</i>] `d`', '<p>a(ref) <code>d</code></p>', 'b &lt;i title=&quot;`&quot;&gt;c&lt;/i&gt;'];
+        yield 'backtick in a link destination' => ['a^[b [c](/d`e) f] `g`', '<p>a(ref) <code>g</code></p>', 'b [c](/d`e) f'];
+        yield 'backtick in a link title' => ['a^[b [c](/d "`") f] `g`', '<p>a(ref) <code>g</code></p>', 'b [c](/d &quot;`&quot;) f'];
+        yield 'backtick in an autolink in a reference' => ["a[^<http://b/`c>] `d`\n\n[^<http://b/`c>]: note", '<p>a(ref) <code>d</code></p>', 'note'];
+        yield 'closing bracket in an autolink in a reference' => ["a[^<http://b]c>] d\n\n[^<http://b]: note", '<p>a[^<a href="http://b%5Dc">http://b]c</a>] d</p>'];
+        yield 'closing bracket in an autolink' => ['a^[b <http://c/]d> e] f', '<p>a(ref) f</p>', 'b &lt;http://c/]d&gt; e'];
+        yield 'closing bracket in an HTML tag' => ['a^[b <i title="]">c</i>] d', '<p>a(ref) d</p>', 'b &lt;i title=&quot;]&quot;&gt;c&lt;/i&gt;'];
+        yield 'code span after a backtick in an HTML tag' => ['a^[b <i title="`"> `] <b>` c', '<p>a^[b <i title="`"> <code>] &lt;b&gt;</code> c</p>'];
+        yield 'backtick in an HTML tag before a later note' => ['^[ <i title="`"> [a], ^[b] `c`', '<p>(ref), (ref) <code>c</code></p>', 'b'];
+        yield 'code span that an earlier note was scanned past' => ['^[[] [a](/b``)^[c ``[d] <b>`` e', '<p>(ref) <a href="/b%60%60">a</a>^[c <code>[d] &lt;b&gt;</code> e</p>', '['];
+
+        yield 'bracket pair in a note that an earlier note was scanned past' => ['a^[b [c](`d) e `^[f [g] h] i` j', '<p>a(ref)(<code>d) e </code>(ref) i` j</p>', 'f [g] h'];
+        yield 'inline note after an escaped one' => ['\\^[a ^[b] c', '<p>^[a (ref) c</p>', 'b'];
+        yield 'inline note after one inside code' => ['`^[a` ^[b] c', '<p><code>^[a</code> (ref) c</p>', 'b'];
+    }
+
+    public function testCodeSpanAfterVeryLongReferenceLabel(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $limit = \ini_set('pcre.backtrack_limit', '10000');
+        try {
+            $html = (string) (new MarkdownConverter($environment))->convert('[^' . \str_repeat('\\a', 20000) . '`x] <b> `');
+        } finally {
+            \ini_set('pcre.backtrack_limit', (string) $limit);
+        }
+
+        $this->assertStringNotContainsString('<b>', $html);
     }
 
     /**

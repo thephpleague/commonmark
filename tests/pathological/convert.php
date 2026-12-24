@@ -60,6 +60,10 @@ switch ($argv[2] ?? null) {
     case 'footnotes':
         $environment->addExtension(new FootnoteExtension());
         break;
+    case 'footnotes-attributes':
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addExtension(new AttributesExtension());
+        break;
     case 'heading-permalink':
         $environment->addExtension(new HeadingPermalinkExtension());
         break;

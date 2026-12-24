@@ -87,7 +87,7 @@ Definitions that nothing references are left out of the output. If a paragraph o
 
 ### Inline footnotes
 
-Inline footnotes (or anonymous footnotes) are easier to write, since you don't have to pick an identifier and move down to type the note. They have a slightly different syntax, with the caret placed before the opening square bracket: `^[Note]`. Inline footnotes do not support multiple paragraphs. The note is kept as plain text, and may contain pairs of square brackets, like `^[See Smith [2019], p. 3]`, but not pairs nested inside other pairs. You can disable them by setting `'enable_inline_footnotes' => false` in the `footnote` configuration.
+Inline footnotes (or anonymous footnotes) are easier to write, since you don't have to pick an identifier and move down to type the note. They have a slightly different syntax, with the caret placed before the opening square bracket: `^[Note]`. Inline footnotes do not support multiple paragraphs. The note is kept as plain text, and may contain pairs of square brackets, like `^[See Smith [2019], p. 3]`, but not pairs nested inside other pairs. Brackets inside code spans, autolinks, HTML tags and link destinations are ignored when looking for the end of the note. You can disable them by setting `'enable_inline_footnotes' => false` in the `footnote` configuration.
 
 Sample Markdown input:
 

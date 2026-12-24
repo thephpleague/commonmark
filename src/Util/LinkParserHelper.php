@@ -102,6 +102,61 @@ final class LinkParserHelper
         return RegexHelper::unescape($partialTitle);
     }
 
+    /**
+     * Attempt to parse the parenthesized destination and title that follow an inline link's text
+     *
+     * @internal
+     *
+     * @return array<string, string>|null Null if no match, in which case the cursor is not moved
+     */
+    public static function parseInlineLink(Cursor $cursor): ?array
+    {
+        if ($cursor->getCurrentCharacter() !== '(') {
+            return null;
+        }
+
+        $previousState = $cursor->saveState();
+
+        $cursor->advanceBy(1);
+        self::skipSpacesTabsAndNewline($cursor);
+        if (($dest = self::parseLinkDestination($cursor)) === null) {
+            $cursor->restoreState($previousState);
+
+            return null;
+        }
+
+        self::skipSpacesTabsAndNewline($cursor);
+        $previousCharacter = $cursor->peek(-1);
+        // We know from previous lines that we've advanced at least one space so far, so this next call should never be null
+        \assert(\is_string($previousCharacter));
+
+        $title = '';
+        // make sure there's a space before the title:
+        if (\preg_match(RegexHelper::REGEX_WHITESPACE_CHAR, $previousCharacter)) {
+            $title = self::parseLinkTitle($cursor) ?? '';
+        }
+
+        self::skipSpacesTabsAndNewline($cursor);
+
+        if ($cursor->getCurrentCharacter() !== ')') {
+            $cursor->restoreState($previousState);
+
+            return null;
+        }
+
+        $cursor->advanceBy(1);
+
+        return ['url' => $dest, 'title' => $title];
+    }
+
+    /**
+     * Skips the spaces, tabs, and up to one newline that may separate the components of an inline link
+     */
+    private static function skipSpacesTabsAndNewline(Cursor $cursor): void
+    {
+        $cursor->matchInPlace('/\G[ \t]*+(?:\n[ \t]*+)?/');
+    }
+
     private static function manuallyParseLinkDestination(Cursor $cursor): ?string
     {
         // The destination always ends at the first whitespace or unbalanced ")", so scan the line
