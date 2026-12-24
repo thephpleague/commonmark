@@ -30,9 +30,14 @@ A paragraph or list item which starts with text like `[^a-z]:foo` is now a defin
 references are left out of the output.  A list item which contained nothing else stays in the list, but is empty.  To keep
 such text, escape the opening bracket: `\[^a-z]:foo`.
 
-Text directly below such a definition becomes part of the footnote, and so do link reference definitions like
-`[foo]: /url`.  Text after a blank line is also part of the footnote if it's indented by four or more spaces.  To keep
-what follows out of the footnote, add a blank line and indent the next line no further than the definition.
+What follows such a definition is treated the same way as after a definition with a space:
+
+- A line directly below is part of the footnote unless it starts a block of its own, such as a heading.  A link reference
+  definition like `[foo]: /url` doesn't start a block, so it becomes text in the footnote and no longer defines a link.
+- After a blank line, text is part of the footnote if it's indented by four or more spaces, not counting the indentation
+  of a list item or other block around the definition.
+
+To keep the next line out of the footnote, add a blank line and align that line with the definition.
 
 ### New: Faster Continuation for Custom Leaf Blocks
 
