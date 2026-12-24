@@ -18,7 +18,14 @@ redirect_from:
 
 ## Upgrading from 2.10 to 2.11
 
-There are no breaking changes when upgrading from 2.10 to 2.11.
+There are no breaking changes when upgrading from 2.10 to 2.11, but one behavior of the `Footnote` extension changed.
+
+### Footnote Definitions Don't Need a Space After the Colon
+
+Starting in 2.11.3, the `Footnote` extension also recognizes definitions without a space after the colon, such as
+`[^1]:text`, like the reference `cmark-gfm` implementation does.  This means that `[text][^1]` and `[^1]:https://example.com`
+are now a footnote reference and its definition; previously they were a link.  If a paragraph needs to start with literal
+text such as `[^a-z]:`, escape the opening bracket: `\[^a-z]:`.
 
 ### New: Faster Continuation for Custom Leaf Blocks
 

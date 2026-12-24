@@ -22,7 +22,7 @@ use League\CommonMark\Reference\Reference;
 
 final class FootnoteStartParser implements BlockStartParserInterface
 {
-    private const REGEX_DEFINITION = '/^\[\^([^\s^\]]+)\]\:(?:\s|$)/';
+    private const REGEX_DEFINITION = '/^\[\^([^\s^\]]+)\]\:\s?/';
 
     public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
     {
