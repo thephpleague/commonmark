@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Preserved the class name `0` in the Attributes and Default Attributes extensions
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
