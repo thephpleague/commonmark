@@ -29,6 +29,9 @@ are now a footnote reference and its definition; previously they were a link.
 A paragraph or list item which starts with text like `[^a-z]:foo` is now a definition too, and definitions which nothing
 references are left out of the output.  To keep such text, escape the opening bracket: `\[^a-z]:foo`.
 
+Text directly below such a definition becomes part of the footnote, and so do link reference definitions like
+`[foo]: /url`.  Add a blank line between them to keep them separate.
+
 ### New: Faster Continuation for Custom Leaf Blocks
 
 Fenced and indented code blocks that aren't inside another block now add their plain lines without creating a cursor
