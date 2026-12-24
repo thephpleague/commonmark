@@ -27,10 +27,12 @@ Starting in 2.11.3, the `Footnote` extension also recognizes definitions without
 are now a footnote reference and its definition; previously they were a link.
 
 A paragraph or list item which starts with text like `[^a-z]:foo` is now a definition too, and definitions which nothing
-references are left out of the output.  To keep such text, escape the opening bracket: `\[^a-z]:foo`.
+references are left out of the output.  A list item which contained nothing else stays in the list, but is empty.  To keep
+such text, escape the opening bracket: `\[^a-z]:foo`.
 
 Text directly below such a definition becomes part of the footnote, and so do link reference definitions like
-`[foo]: /url`.  Add a blank line between them to keep them separate.
+`[foo]: /url`.  Text after a blank line is also part of the footnote if it's indented by four or more spaces.  To keep
+what follows out of the footnote, add a blank line and indent the next line no further than the definition.
 
 ### New: Faster Continuation for Custom Leaf Blocks
 

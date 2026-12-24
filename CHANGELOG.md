@@ -9,8 +9,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 - Text that starts with `[^label]:` and has no space after the colon is now a footnote definition, as on GitHub, which changes the output of some documents (#1247):
   - `[text][^1]` with `[^1]:https://example.com` is now a footnote reference instead of a link, and likewise for images
-  - A paragraph or list item such as `[^abc]:def` is left out of the output if nothing references it; write `\[^abc]:def` to keep the text
-  - Text and link reference definitions directly below such a definition are now part of the footnote
+  - Text such as `[^abc]:def` at the start of a paragraph or list item is left out of the output if nothing references it, which can leave an empty list item; write `\[^abc]:def` to keep the text
+  - Text and link reference definitions directly below such a definition, and text indented by four or more spaces after a blank line, are now part of the footnote
 
 ### Fixed
 - Fixed inline links and images not being recognized when a tab separates the parts inside the parentheses, such as between the destination and the title (#1246)
