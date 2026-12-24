@@ -23,21 +23,15 @@ There are no breaking API changes when upgrading from 2.10 to 2.11, but one beha
 ### Footnote Definitions Don't Need a Space After the Colon
 
 Starting in 2.11.3, the `Footnote` extension also recognizes definitions without a space after the colon, such as
-`[^1]:text`, like the reference `cmark-gfm` implementation does.  This means that `[text][^1]` and `[^1]:https://example.com`
-are now a footnote reference and its definition; previously they were a link.
+`[^1]:text`, like the reference `cmark-gfm` implementation does.  They follow the same
+[rules](/2.x/extensions/footnotes/#footnote-definitions) as definitions with a space, which changes the output of some
+documents:
 
-A paragraph or list item which starts with text like `[^a-z]:foo` is now a definition too, and definitions which nothing
-references are left out of the output.  A list item which contained nothing else stays in the list, but is empty.  To keep
-such text, escape the opening bracket: `\[^a-z]:foo`.
-
-What follows such a definition is treated the same way as after a definition with a space:
-
-- A line directly below is part of the footnote unless it starts a block of its own, such as a heading.  A link reference
-  definition like `[foo]: /url` doesn't start a block, so it becomes text in the footnote and no longer defines a link.
-- After a blank line, text is part of the footnote if it's indented by four or more spaces, not counting the indentation
-  of a list item or other block around the definition.
-
-To keep the next line out of the footnote, add a blank line and align that line with the definition.
+- `[text][^1]` with `[^1]:https://example.com` is now a footnote reference and its definition; previously it was a link.
+- Text like `[^a-z]:foo` at the start of a paragraph or list item is left out of the output if nothing references it,
+  which can leave an empty list item.  To keep the text, escape the opening bracket: `\[^a-z]:foo`.
+- Lines that follow the definition can now be part of the footnote.  In particular, a link reference definition directly
+  below it, like `[foo]: /url`, no longer defines a link.  To avoid that, add a blank line between them.
 
 ### New: Faster Continuation for Custom Leaf Blocks
 
