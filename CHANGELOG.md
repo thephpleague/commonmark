@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the external link extension treating links to an internal host as external when the letter case differs, such as `https://Example.com` with `example.com` in `internal_hosts` (#1250)
+
 ## [2.11.4] - 2026-12-24
 
 ### Changed

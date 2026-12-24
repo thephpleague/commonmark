@@ -131,7 +131,7 @@ final class ExternalLinkProcessor
                 if (\preg_match($c, $host)) {
                     return true;
                 }
-            } elseif ($c === $host) {
+            } elseif (\strcasecmp($c, $host) === 0) {
                 return true;
             }
         }

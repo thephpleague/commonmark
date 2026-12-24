@@ -93,6 +93,7 @@ final class ExternalLinkProcessorTest extends TestCase
     {
         yield ['https://evil.example', true];
         yield ['https://mysite.com/page', false];
+        yield ['https://MySite.com/page', false];
         yield ['//evil.example', true];
 
         // Browsers skip any number of slashes after a special scheme, or none at all
@@ -167,6 +168,11 @@ final class ExternalLinkProcessorTest extends TestCase
         // String-to-string comparison must match exactly
         yield ['colinodell.com', 'commonmark.thephpleague.com', false];
         yield ['colinodell.com', 'colinodell.com', true];
+
+        // Host names are case-insensitive
+        yield ['ColinODell.com', 'colinodell.com', true];
+        yield ['colinodell.com', 'ColinODell.com', true];
+        yield ['ColinODell.com', ['google.com', 'colinodell.com'], true];
 
         // Subdomains won't match unless using regex
         yield ['www.colinodell.com', 'colinodell.com', false];

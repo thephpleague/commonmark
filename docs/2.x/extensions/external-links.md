@@ -74,16 +74,16 @@ This extension supports three configuration options under the `external_link` co
 
 This option defines a list of hosts which are considered non-external and should not receive the external link treatment.
 
-This can be a single host name, like `'example.com'`, which must match **exactly**.
+This can be a single host name, like `'example.com'`, which must match **exactly**, except for letter case.
 
-Wildcard matching is also supported using regular expression like `'/(^|\.)example\.com$/'`.  Note that you must use `/` characters to delimit your regex.
+Wildcard matching is also supported using regular expression like `'/(^|\.)example\.com$/i'`.  Note that you must use `/` characters to delimit your regex.
 
 This configuration option also accepts an array of multiple strings and/or regexes:
 
 ```php
 $config = [
     'external_link' => [
-        'internal_hosts' => ['foo.example.com', 'bar.example.com', '/(^|\.)google\.com$/'],
+        'internal_hosts' => ['foo.example.com', 'bar.example.com', '/(^|\.)google\.com$/i'],
     ],
 ];
 ```
