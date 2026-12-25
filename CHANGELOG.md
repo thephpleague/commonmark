@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.11.5] - 2026-12-25
+
 ### Changed
 - Text in a footnote whose first indented line has eight or more spaces is now a code block, as on GitHub; indent it by four spaces to keep it a paragraph (#1253)
 
@@ -1068,7 +1070,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.4...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.5...HEAD
+[2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
 [2.11.4]: https://github.com/thephpleague/commonmark/compare/2.11.3...2.11.4
 [2.11.3]: https://github.com/thephpleague/commonmark/compare/2.11.2...2.11.3
 [2.11.2]: https://github.com/thephpleague/commonmark/compare/2.11.1...2.11.2
