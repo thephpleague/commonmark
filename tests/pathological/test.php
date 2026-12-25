@@ -217,6 +217,12 @@ $cases = [
         'input' => static fn($n) => "[x]: y\n\n" . \str_repeat('[', $n) . 'a' . \str_repeat(']', $n),
         'expected' => static fn($n) => '<p>' . \str_repeat('[', $n) . 'a' . \str_repeat(']', $n) . '</p>',
     ],
+    'Full reference links with long multibyte labels' => [
+        'extension' => 'commonmark',
+        'sizes' => [50, 100, 400],
+        'input' => static fn($n) => '[' . \str_repeat('中', 999) . "]: /u\n\n" . \str_repeat('[a][' . \str_repeat('中', 1000) . ']', $n) . \str_repeat('[a][' . \str_repeat('中', 999) . ']', $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('[a][' . \str_repeat('中', 1000) . ']', $n) . \str_repeat('<a href="/u">a</a>', $n) . '</p>',
+    ],
     'Backslash in link' => [
         'ref' => 'https://github.com/commonmark/commonmark.js/issues/157',
         'sizes' => [1_000, 10_000, 100_000],

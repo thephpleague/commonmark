@@ -7,7 +7,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed full reference links and images not being recognized when the link label contains a backslash at the end of a line or has multibyte characters exceeding 1,000 bytes within the 999-character limit; `LinkParserHelper::parseLinkLabel()` also no longer leaves the cursor advanced when rejecting a label over 999 characters
+- Fixed full reference links and images not being recognized when the label has a backslash at the end of a line, or is over 1,000 bytes but within the 999-character limit (#1254)
+- Fixed `LinkParserHelper::parseLinkLabel()` leaving the cursor advanced after rejecting a label over 999 characters (#1254)
 
 ## [2.11.5] - 2026-12-25
 

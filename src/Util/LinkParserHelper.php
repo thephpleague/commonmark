@@ -51,8 +51,9 @@ final class LinkParserHelper
         }
 
         $state = $cursor->saveState();
-        // (*NO_START_OPT) stops PCRE from scanning the rest of a long line for a required "]"
-        $match = $cursor->matchInPlace('/(*NO_START_OPT)\G\[(?:[^\\\\\[\]]|\\\\.){0,999}+\]/su');
+        // Repeated calls on a long line must stay linear: (*NO_START_OPT) stops PCRE from scanning ahead for
+        // a required "]", {0,999} bounds runs of escapes, and /u could re-validate the line on every call (PHP < 8.3)
+        $match = $cursor->matchInPlace('/(*NO_START_OPT)\G\[(?:[^\\\\\[\]]++|\\\\.){0,999}+\]/s');
         if ($match === null) {
             return 0;
         }

@@ -80,4 +80,33 @@ final class LinkParserHelperTest extends TestCase
         yield ['[' . \str_repeat('中', 999) . ']', 1001];
         yield ['[' . \str_repeat('中', 1000) . ']', 0];
     }
+
+    /**
+     * @dataProvider dataProviderForTestParseLinkLabelInMiddleOfLine
+     */
+    #[DataProvider('dataProviderForTestParseLinkLabelInMiddleOfLine')]
+    public function testParseLinkLabelInMiddleOfLine(string $before, string $input, int $expected): void
+    {
+        $cursor = new Cursor($before . $input);
+        $start  = \mb_strlen($before, 'UTF-8');
+        $cursor->advanceBy($start);
+
+        $this->assertSame($expected, LinkParserHelper::parseLinkLabel($cursor));
+        $this->assertSame($start + $expected, $cursor->getPosition());
+    }
+
+    /**
+     * @return iterable<array<mixed>>
+     */
+    public static function dataProviderForTestParseLinkLabelInMiddleOfLine(): iterable
+    {
+        yield ['foo', '[bar] baz', 5];
+        yield ['foo', 'bar [baz]', 0];
+        yield ['foo', '[bar', 0];
+        yield ['é中😀', '[bar] baz', 5];
+        yield ['é中😀', "[é\\中\\\n😀] baz", 8];
+        yield ['é中😀', '中[bar]', 0];
+        yield ['é中😀', '[' . \str_repeat('中', 999) . '] baz', 1001];
+        yield ['é中😀', '[' . \str_repeat('中', 1000) . '] baz', 0];
+    }
 }
