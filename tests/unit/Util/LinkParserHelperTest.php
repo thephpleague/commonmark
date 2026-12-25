@@ -49,6 +49,7 @@ final class LinkParserHelperTest extends TestCase
     {
         $cursor = new Cursor($input);
         $this->assertSame($expected, LinkParserHelper::parseLinkLabel($cursor));
+        $this->assertSame($expected, $cursor->getPosition());
     }
 
     /**
@@ -57,6 +58,26 @@ final class LinkParserHelperTest extends TestCase
     public static function dataProviderForTestParseLinkLabel(): iterable
     {
         yield ['[link](http://example.com)', 6];
+        yield ['[]', 2];
+        yield ['foo', 0];
         yield ['[\\]: test', 0];
+        yield ['[foo\\]', 0];
+        yield ['[foo\\\\]', 7];
+        yield ['[foo\\]]', 7];
+        yield ['[foo\\\\\\]]', 9];
+        yield ["[foo\\\nbar]", 10];
+        yield ["[foo\\\n]", 7];
+        yield ["[foo\\\\\nbar]", 11];
+        yield ["[foo\\\n[bar]]", 0];
+        yield ["[foo\\\n\\[bar\\]]", 14];
+        yield ['[foo\\ébar]', 10];
+        yield ['[' . \str_repeat('a', 999) . ']', 1001];
+        yield ['[' . \str_repeat('a', 1000) . ']', 0];
+        yield ['[' . \str_repeat('\\\\', 499) . 'a]', 1001];
+        yield ['[' . \str_repeat('\\\\', 500) . ']', 0];
+        yield ['[' . \str_repeat('é', 501) . ']', 503];
+        yield ['[' . \str_repeat('中', 334) . ']', 336];
+        yield ['[' . \str_repeat('中', 999) . ']', 1001];
+        yield ['[' . \str_repeat('中', 1000) . ']', 0];
     }
 }
