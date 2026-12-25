@@ -68,6 +68,22 @@ final class ExternalLinkProcessorTest extends TestCase
         $this->assertEquals($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
     }
 
+    public function testInternalHostsIgnoreLetterCase(): void
+    {
+        $input = '[a](https://Example.com) [b](https://WWW.EXAMPLE.ORG) [c](https://Other.example)';
+
+        $expected = '<p><a href="https://Example.com">a</a> <a href="https://WWW.EXAMPLE.ORG">b</a> <a rel="noopener noreferrer" href="https://Other.example">c</a></p>';
+
+        $this->assertEquals($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['example.com', '/(^|\.)example\.org$/']]]));
+    }
+
+    public function testInternalHostsRegexMatchesNonAsciiHost(): void
+    {
+        $expected = '<p><a href="https://m%C3%BCnchen.example">a</a></p>';
+
+        $this->assertEquals($expected, $this->parse('[a](https://münchen.example)', ['external_link' => ['internal_hosts' => '/(^|\.)m%C3%BCnchen\.example$/']]));
+    }
+
     /**
      * @dataProvider dataProviderForTestDetectsHostLikeABrowser
      */
@@ -94,6 +110,11 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['https://evil.example', true];
         yield ['https://mysite.com/page', false];
         yield ['//evil.example', true];
+
+        // Host names are case-insensitive
+        yield ['https://MySite.com/page', false];
+        yield ['HTTPS://MYSITE.COM', false];
+        yield ['https://Evil.example', true];
 
         // Browsers skip any number of slashes after a special scheme, or none at all
         yield ['https:evil.example', true];
@@ -167,6 +188,14 @@ final class ExternalLinkProcessorTest extends TestCase
         // String-to-string comparison must match exactly
         yield ['colinodell.com', 'commonmark.thephpleague.com', false];
         yield ['colinodell.com', 'colinodell.com', true];
+
+        // Host names are case-insensitive
+        yield ['colinodell.com', 'ColinODell.com', true];
+        yield ['ColinODell.com', 'colinodell.com', true];
+        yield ['WWW.ColinODell.com', '/(^|\.)colinodell\.com$/', true];
+        yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/', true];
+        yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/i', true];
+        yield ['m%C3%BCnchen.example', '/(^|\.)m%C3%BCnchen\.example$/', true];
 
         // Subdomains won't match unless using regex
         yield ['www.colinodell.com', 'colinodell.com', false];
