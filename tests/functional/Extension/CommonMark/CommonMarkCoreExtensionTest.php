@@ -104,4 +104,39 @@ final class CommonMarkCoreExtensionTest extends TestCase
         yield 'heading' => ["# a \f", "<h1>a</h1>\n"];
         yield 'start and middle are kept, as in cmark' => ["\fa\fb", "<p>\fa\fb</p>\n"];
     }
+
+    /**
+     * @dataProvider provideMultibyteReferenceLabels
+     */
+    #[DataProvider('provideMultibyteReferenceLabels')]
+    public function testMultibyteFullReferenceLinkLabels(string $label, bool $shouldLink): void
+    {
+        $converter = new CommonMarkConverter();
+
+        $linkMarkdown = \sprintf("[%s]: /url\n\n[text][%s]", $label, $label);
+        $expectedLink = $shouldLink
+            ? "<p><a href=\"/url\">text</a></p>\n"
+            : \sprintf("<p>[%s]: /url</p>\n<p>[text][%s]</p>\n", $label, $label);
+
+        $this->assertSame($expectedLink, (string) $converter->convert($linkMarkdown));
+
+        $imageMarkdown = \sprintf("[%s]: /img.png\n\n![alt][%s]", $label, $label);
+        $expectedImage = $shouldLink
+            ? "<p><img src=\"/img.png\" alt=\"alt\" /></p>\n"
+            : \sprintf("<p>[%s]: /img.png</p>\n<p>![alt][%s]</p>\n", $label, $label);
+
+        $this->assertSame($expectedImage, (string) $converter->convert($imageMarkdown));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideMultibyteReferenceLabels(): iterable
+    {
+        yield '334 three-byte characters (1002 bytes)' => [\str_repeat('中', 334), true];
+        yield '501 two-byte characters (1002 bytes)' => [\str_repeat('é', 501), true];
+        yield '251 four-byte characters (1004 bytes)' => [\str_repeat('😀', 251), true];
+        yield '999 three-byte characters (max length)' => [\str_repeat('中', 999), true];
+        yield '1000 three-byte characters (over max length)' => [\str_repeat('中', 1000), false];
+    }
 }

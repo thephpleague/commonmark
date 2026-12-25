@@ -46,7 +46,14 @@ final class LinkParserHelper
 
     public static function parseLinkLabel(Cursor $cursor): int
     {
-        $match = $cursor->matchInPlace('/\G\[(?:[^\\\\\[\]]|\\\\.){0,1000}\]/');
+        if ($cursor->getCurrentCharacter() !== '[') {
+            return 0;
+        }
+
+        $state = $cursor->saveState();
+        // Repeated calls on a long line must stay linear: (*NO_START_OPT) stops PCRE from scanning ahead for
+        // a required "]", {0,999} bounds runs of escapes, and /u could re-validate the line on every call (PHP < 8.3)
+        $match = $cursor->matchInPlace('/(*NO_START_OPT)\G\[(?:[^\\\\\[\]]++|\\\\.){0,999}+\]/s');
         if ($match === null) {
             return 0;
         }
@@ -54,6 +61,8 @@ final class LinkParserHelper
         $length = \mb_strlen($match, 'UTF-8');
 
         if ($length > 1001) {
+            $cursor->restoreState($state);
+
             return 0;
         }
 
