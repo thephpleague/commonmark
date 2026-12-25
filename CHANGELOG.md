@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed footnotes losing characters from the start of a line when the first indented line of the footnote is indented by more than four spaces, and an indented code block at that place being rendered as a paragraph; now every line loses exactly four columns of indentation, as on GitHub
+
 ## [2.11.4] - 2026-12-24
 
 ### Changed
