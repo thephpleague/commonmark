@@ -37,6 +37,17 @@ final class EmailAutolinkParserTest extends TestCase
         $this->assertEquals($expected, \trim((string) $converter->convert($input)));
     }
 
+    public function testUnderscoresPastTheDelimiterLimitDoNotCloseEmphasis(): void
+    {
+        $environment = new Environment(['max_delimiters_per_line' => 1]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AutolinkExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame('<p>_a foo@example.com_</p>', \trim((string) $converter->convert('_a foo@example.com_')));
+    }
+
     /**
      * @return iterable<array<mixed>>
      */
@@ -181,6 +192,17 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['_ foo@example.com_', '<p>_ foo@example.com_</p>'];
         yield ['_foo@example.com_é', '<p>_foo@example.com_é</p>'];
         yield ['_react@18.3_', '<p><em>react@18.3</em></p>'];
+
+        // Underscores next to punctuation inside the address can open or close emphasis themselves
+        yield ['_foo_@example.com_', '<p><em>foo</em>@example.com_</p>'];
+        yield ['_foo@example.com_-x_', '<p><em>foo@example.com</em>-x_</p>'];
+        yield ['_-_foo@example.com_', '<p>_-<em>foo@example.com</em></p>'];
+
+        // The opening underscore isn't matched separately if the domain is too long for a single regex match
+        yield ['_a _foo@' . $domain . '_', '<p>_a <em>foo@' . $domain . '</em></p>'];
+
+        // Underscores before a resource are part of the domain
+        yield ['_xmpp:foo@example.com_/x_', '<p><em><a href="xmpp:foo@example.com_/x">xmpp:foo@example.com_/x</a></em></p>'];
 
         // Angle-bracket email autolinks use the CommonMark grammar and are not affected
         yield ['<user@host.lab2>', '<p><a href="mailto:user@host.lab2">user@host.lab2</a></p>'];

@@ -34,8 +34,9 @@ final class EmailAutolinkParser implements InlineParserInterface
     // then the next candidate's local part, so the match fails and is retried from the domain.
     //
     // An address whose domain ends with an underscore is only linked if that closes emphasis, so any
-    // underscores before the address are left out of the match (\K) for the emphasis to open with.
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|(?<![A-Za-z0-9.\-_+])_++(?=[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))\K|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
+    // underscores before the address are matched separately, leaving them for the emphasis to open with.
+    // (Using \K instead would need more memory for every address; see InlineParserEngine.)
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?=_)(?<![A-Za-z0-9.\-_+])_++(?=(?!\.)[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -54,7 +55,7 @@ final class EmailAutolinkParser implements InlineParserInterface
     public function parse(InlineParserContext $inlineContext): bool
     {
         $match = $inlineContext->getFullMatch();
-        // A match without an @ only continues the domain of an earlier match
+        // A match without an @ only continues the domain of an earlier match, or comes before the address
         $atPosition = \strpos($match, '@');
         if ($atPosition === false) {
             return false;
@@ -82,7 +83,7 @@ final class EmailAutolinkParser implements InlineParserInterface
         }
 
         // Underscores can be part of the domain, but not if they close emphasis (as in "_foo@example.com_")
-        if ($resource === '' && \substr($email, -1) === '_' && self::endsWithClosingDelimiter($inlineContext, $email)) {
+        if ($resource === '' && \substr($email, -1) === '_' && self::endsWithClosingDelimiter($inlineContext, $email, \substr($line, $end, 4))) {
             $email = \rtrim($email, '_');
         }
 
@@ -106,16 +107,25 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     /**
      * Whether the underscores at the end of the address will close emphasis opened earlier
+     *
+     * @param string $bytesAfter Enough bytes to contain the character after the address, if there is one
      */
-    private static function endsWithClosingDelimiter(InlineParserContext $inlineContext, string $email): bool
+    private static function endsWithClosingDelimiter(InlineParserContext $inlineContext, string $email, string $bytesAfter): bool
     {
-        // The underscores follow a letter, digit or hyphen, so they can only close if none of those come next
-        $charAfter = $inlineContext->getCursor()->peek(\strlen($email));
-        if ($charAfter !== null && \preg_match(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $charAfter) !== 1 && \preg_match(RegexHelper::REGEX_PUNCTUATION, $charAfter) !== 1) {
+        $trimmed = \rtrim($email, '_');
+        if (! $inlineContext->getDelimiterStack()->mayCloseLastDelimiter('_', \strlen($email) - \strlen($trimmed))) {
             return false;
         }
 
-        // Underscores left in the text are added to the stack too, so this never searches the same delimiters twice
-        return $inlineContext->getDelimiterStack()->isLastDelimiterAnOpener('_');
+        // Underscores at the start or next to punctuation could open or close emphasis themselves
+        if (\preg_match('/^_|_[^A-Za-z0-9_]|[^A-Za-z0-9_]_/', $trimmed) === 1) {
+            return false;
+        }
+
+        // The underscores follow a letter, digit or hyphen, so they can only close if none of those come next.
+        // (Cursor::peek() would use more memory, as it caches characters by position.)
+        $charAfter = \mb_substr($bytesAfter, 0, 1, 'UTF-8');
+
+        return $charAfter === '' || \preg_match(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $charAfter) === 1 || \preg_match(RegexHelper::REGEX_PUNCTUATION, $charAfter) === 1;
     }
 }

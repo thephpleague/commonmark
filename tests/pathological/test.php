@@ -851,6 +851,21 @@ $cases = [
         'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . "a\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . 'a</p>',
     ],
+    'Rejected email autolinks ending in underscores inside links after many delimiters' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 20_000],
+        'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('[a@b.c_](x) ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('<a href="x">a@b.c_</a> ', $n) . 'a</p>',
+    ],
+    'Rejected email autolinks ending in underscores after the delimiter limit' => [
+        'extension' => 'autolink',
+        'configuration' => [
+            'max_delimiters_per_line' => 10_000,
+        ],
+        'sizes' => [1_000, 20_000],
+        'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . 'a</p>',
+    ],
     'Repeated email autolink schemes' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 100_000, 1_000_000],
