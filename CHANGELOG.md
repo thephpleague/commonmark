@@ -6,8 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- Text in a footnote whose first indented line has eight or more spaces is now a code block, as on GitHub; indent it by four spaces to keep it a paragraph (#1253)
+
 ### Fixed
-- Fixed footnotes losing characters from the start of a line when the first indented line of the footnote is indented by more than four spaces, and an indented code block at that place being rendered as a paragraph; now every line loses exactly four columns of indentation, as on GitHub
+- Fixed `<search>` not being recognized as the start of an HTML block in all the places CommonMark 0.31 allows it, and `<source>` still interrupting a paragraph; the tag list change announced in 2.5.3 had missed the regex used for parsing (#1252)
+- Fixed footnotes losing characters from the start of a line when their first indented line is indented by more than four spaces (#1253)
 
 ## [2.11.4] - 2026-12-24
 
