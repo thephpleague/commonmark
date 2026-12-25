@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed `<search>` not being recognized as the start of an HTML block in all the places CommonMark 0.31 allows it, and `<source>` still interrupting a paragraph; the tag list change announced in 2.5.3 had missed the regex used for parsing
+
 ## [2.11.4] - 2026-12-24
 
 ### Changed
