@@ -6,6 +6,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed attributes directly below a fenced code block being lost, or being added to the block quote or list item around it, instead of being added to the code block (#1255)
+- Fixed attributes on several lines below a block being lost at the end of the document, or being added to the block quote or list item around it when they are its last lines (#1255)
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
