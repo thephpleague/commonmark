@@ -166,6 +166,17 @@ $cases = [
             return \str_repeat(' *a', \intdiv($n - \strlen($closers), 3)) . $closers;
         },
     ],
+    'Emphasis next to unmatched tildes' => [
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('a**~~~b', 2 * $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('a<strong>~~~ba</strong>~~~b', $n) . '</p>',
+    ],
+    'Transparent delimiters next to each other' => [
+        // Each run must stop at its own character instead of looking past all the others
+        'extension' => 'transparent-delimiters',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('@=^', $n),
+    ],
     'Highlight closers with varying run lengths' => [
         // As above, but the pile is made of '*' openers which no '=' closer can ever match.
         // getDelimiterUse() returns 0 for every opener once the closer exceeds 2 characters,
