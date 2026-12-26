@@ -15,6 +15,7 @@ namespace League\CommonMark\Tests\Unit\Delimiter;
 
 use League\CommonMark\Delimiter\Delimiter;
 use League\CommonMark\Delimiter\DelimiterStack;
+use League\CommonMark\Delimiter\Processor\DelimiterProcessorCollection;
 use League\CommonMark\Node\Inline\Text;
 use PHPUnit\Framework\TestCase;
 
@@ -219,6 +220,70 @@ final class DelimiterStackTest extends TestCase
 
         $this->assertNull($delim3->getPrevious());
         $this->assertNull($delim3->getNext());
+    }
+
+    public function testMayCloseLastDelimiterIgnoresRemovedDelimiters(): void
+    {
+        $stack = new DelimiterStack();
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 1));
+
+        $stack->push($opener = new Delimiter('_', 1, new Text('_'), true, false, 0));
+        $stack->push(new Delimiter('*', 1, new Text('*'), false, true, 1));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+
+        $stack->push($closer1 = new Delimiter('_', 1, new Text('_'), false, true, 2));
+        $stack->push($closer2 = new Delimiter('_', 1, new Text('_'), false, true, 3));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 1));
+
+        $stack->removeDelimiter($closer1);
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 1));
+
+        $stack->removeDelimiter($closer2);
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+
+        $stack->removeDelimiter($opener);
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 1));
+    }
+
+    public function testMayCloseLastDelimiterUsesTheMultipleOf3Rule(): void
+    {
+        $stack = new DelimiterStack();
+        $stack->push(new Delimiter('_', 1, new Text('_'), true, false, 0));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 2));
+
+        $stack->push($delimiter = new Delimiter('_', 4, new Text('____'), true, true, 1));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 2));
+
+        // The original length counts, even if some have been used
+        $delimiter->setLength(2);
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 2));
+
+        $stack->push(new Delimiter('_', 3, new Text('___'), true, true, 2));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 3));
+    }
+
+    public function testMayCloseLastDelimiterRespectsTheLimit(): void
+    {
+        $stack = new DelimiterStack(3);
+        $stack->push(new Delimiter('_', 1, new Text('_'), true, false, 0));
+
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 2));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 3));
+    }
+
+    public function testProcessedDelimitersAreNotKeptInMemory(): void
+    {
+        $stack = new DelimiterStack();
+        $stack->push(new Delimiter('*', 1, $text = new Text('*'), true, false, 0));
+        $reference = \WeakReference::create($text);
+        unset($text);
+        $this->assertNotNull($reference->get());
+
+        $stack->processDelimiters(null, new DelimiterProcessorCollection());
+
+        $this->assertNull($reference->get());
     }
 
     public function testRemoveEarlierMatches(): void

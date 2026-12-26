@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the autolink extension not linking an email address at the end of underscore emphasis, such as `_foo@example.com_`; now it's linked, as on GitHub (#1249)
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
