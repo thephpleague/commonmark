@@ -119,7 +119,7 @@ final class AttributesHelper
             }
 
             if ($name === 'class') {
-                foreach (\array_filter(\explode(' ', $value)) as $class) {
+                foreach (self::classList($value) as $class) {
                     $attributes['class'][] = $class;
                 }
             } else {
@@ -178,7 +178,7 @@ final class AttributesHelper
     public static function classList($class): array
     {
         if (\is_string($class)) {
-            return \array_values(\array_filter(\explode(' ', \trim($class))));
+            return \array_values(\array_filter(\explode(' ', \trim($class)), static fn (string $token): bool => $token !== ''));
         }
 
         return \array_values((array) $class);
