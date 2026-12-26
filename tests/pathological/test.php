@@ -210,6 +210,42 @@ $cases = [
             return \str_repeat("'a \"a ", $k) . \str_repeat('*a ', $k) . \str_repeat("a' a\" ", $k);
         },
     ],
+    'Many emoji shortcodes' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat(':heart:', $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat("\u{2764}\u{FE0F}", $n) . '</p>',
+    ],
+    'Many unknown emoji shortcodes' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => ':heart:' . \str_repeat(' :unknown:', $n),
+        'expected' => static fn($n) => "<p>\u{2764}\u{FE0F}" . \str_repeat(' :unknown:', $n) . '</p>',
+    ],
+    'Many colons that could start or end an emoji shortcode' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => ':heart: ' . \str_repeat(':a', $n),
+        'expected' => static fn($n) => "<p>\u{2764}\u{FE0F} " . \str_repeat(':a', $n) . '</p>',
+    ],
+    'Many array slices with emoji shortcodes' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('a[:-1:][0] a[:100:, 0] ', $n) . ':heart:',
+        'expected' => static fn($n) => '<p>' . \str_repeat('a[:-1:][0] a[:100:, 0] ', $n) . "\u{2764}\u{FE0F}</p>",
+    ],
+    'Multibyte text with emoji shortcodes inside of words' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => ':heart: é' . \str_repeat('a:heart:', $n),
+        'expected' => static fn($n) => "<p>\u{2764}\u{FE0F} é" . \str_repeat('a:heart:', $n) . '</p>',
+    ],
+    'Unclosed emoji shortcode' => [
+        'extension' => 'emoji',
+        'sizes' => [1_000, 100_000, 1_000_000],
+        'input' => static fn($n) => ':heart: :' . \str_repeat('a', $n),
+        'expected' => static fn($n) => "<p>\u{2764}\u{FE0F} :" . \str_repeat('a', $n) . '</p>',
+    ],
     'Pattern [ (](' => [
         'sizes' => [500, 5_000, 50_000],
         'input' => static fn($n) => \str_repeat('[ (](', $n),

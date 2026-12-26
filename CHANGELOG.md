@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Added
+- Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
+
 ## [2.12.1] - 2026-12-29
 
 ### Fixed

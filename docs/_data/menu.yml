@@ -21,6 +21,7 @@ version:
             'Description Lists': '/2.x/extensions/description-lists/'
             'Disallowed Raw HTML': '/2.x/extensions/disallowed-raw-html/'
             'Embed': '/2.x/extensions/embed/'
+            'Emoji': '/2.x/extensions/emoji/'
             'External Links': '/2.x/extensions/external-links/'
             'Footnotes': '/2.x/extensions/footnotes/'
             'Front Matter': '/2.x/extensions/front-matter/'
