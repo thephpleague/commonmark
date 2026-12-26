@@ -103,6 +103,12 @@ final class StrikethroughExtensionTest extends TestCase
             ['foo~~**(bar)**~~baz', "<p>foo~~<strong>(bar)</strong>~~baz</p>\n"],
             ['**Note:**~~foo~~bar', "<p><strong>Note:</strong><del>foo</del>bar</p>\n"],
             ['~~**foo**~~', "<p><del><strong>foo</strong></del></p>\n"],
+            // Tildes which aren't strikethrough are ignored next to asterisks too, as on GitHub
+            ['3*~5* hotels', "<p>3<em>~5</em> hotels</p>\n"],
+            ['*a**~b', "<p>*a**~b</p>\n"],
+            ['a**~~a**~~', "<p>a<strong>~~a</strong>~~</p>\n"],
+            ['*a**~', "<p><em>a</em>*~</p>\n"],
+            ['~**a*', "<p>~*<em>a</em></p>\n"],
             ['> inside a ~~blockquote~~', "<blockquote>\n<p>inside a <del>blockquote</del></p>\n</blockquote>\n"],
         ];
     }

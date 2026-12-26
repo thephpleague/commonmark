@@ -54,3 +54,15 @@ $environment->addExtension(new StrikethroughExtension());
 $converter = new MarkdownConverter($environment);
 echo $converter->convert('This extension is ~~really good~~ great!');
 ```
+
+## Combining With Emphasis
+
+Asterisks next to tildes can open or close emphasis as if the tildes weren't there, like on GitHub.  This allows `foo**~~bar~~**baz` to work even though the asterisks touch other words:
+
+```html
+<p>foo<strong><del>bar</del></strong>baz</p>
+```
+
+Other delimiters handled by [delimiter processors](/2.x/customization/delimiter-processing/), like `==` from the [Highlight extension](/2.x/extensions/highlight/), can do the same.  The tildes don't have to be strikethrough: `3*~5* hotels` contains emphasis too.
+
+The opposite order, `foo~~**bar**~~baz`, isn't recognized as strikethrough here or on GitHub.  Add spaces around the tildes, or put the asterisks on the outside.

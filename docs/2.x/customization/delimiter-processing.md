@@ -91,6 +91,8 @@ Delimiters are usually punctuation, and punctuation can stop the delimiters next
 
 If your delimiters shouldn't have this effect, implement `TransparentDelimiterProcessorInterface`, like the [strikethrough extension](/2.x/extensions/strikethrough/) does.  It has no additional methods.  The delimiters next to yours can then also open or close as if yours weren't there.
 
+This applies to all delimiters next to yours, including those of other custom processors, but not to ones added by a [custom inline parser](#combining-inline-parsers-with-delimiter-processors), which decides for itself what can open or close.  Your delimiters are ignored even if they're never paired, unless there are fewer of them than the minimum length.  Some text may be formatted differently as a result, since its delimiters can be paired in other ways.
+
 ## Combining Inline Parsers with Delimiter Processors
 
 Basic delimiter processors, as covered above, do not require any custom inline parsers - they'll "just work".  But in some rare cases you may want to pair it with a custom [inline parser](/2.x/customization/inline-parsing/): the inline parser will identify the delimiter, adding an entry to the delimiter stack for the processor to process later.  Note that this is an advanced use case and you probably don't need this.  But if you do then read on.

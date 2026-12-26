@@ -18,7 +18,11 @@ namespace League\CommonMark\Delimiter\Processor;
  *
  * Delimiters are usually punctuation, so in "a**~~b~~**c" the tildes would keep the asterisks from being emphasis,
  * even though "a**b**c" is. If the processor for the tildes implements this interface, the asterisks can also open or
- * close as if the tildes weren't there. This never keeps a delimiter from opening or closing when it otherwise could.
+ * close as if the tildes weren't there.
+ *
+ * This applies to other delimiters handled by delimiter processors, but not to ones added by custom inline parsers. The
+ * run must be long enough for its processor, but doesn't have to be paired. This only adds ways to open or close, but
+ * some input can still lose formatting, since its delimiters may be paired differently.
  */
 interface TransparentDelimiterProcessorInterface extends DelimiterProcessorInterface
 {

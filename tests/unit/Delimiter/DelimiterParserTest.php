@@ -68,6 +68,27 @@ final class DelimiterParserTest extends TestCase
         $this->assertSame('<p>a**===b===**c</p>', $this->convert('a**===b===**c', $processors));
     }
 
+    public function testMinimumLengthIsNotNeededBeforeTheConfigurationIsAvailable(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        $isRegistered = false;
+        $processor    = $this->createStub(TransparentDelimiterProcessorInterface::class);
+        $processor->method('getOpeningCharacter')->willReturn('=');
+        $processor->method('getClosingCharacter')->willReturn('=');
+        $processor->method('getMinLength')->willReturnCallback(static function () use (&$isRegistered): int {
+            self::assertTrue($isRegistered, 'The configuration is only injected after the processor is added');
+
+            return 1;
+        });
+
+        $environment->addDelimiterProcessor($processor);
+        $isRegistered = true;
+
+        $this->assertSame('<p>a<em>=b</em>c</p>', \rtrim((string) (new MarkdownConverter($environment))->convert('a*=b*c')));
+    }
+
     /**
      * @param DelimiterProcessorInterface[] $processors
      */
