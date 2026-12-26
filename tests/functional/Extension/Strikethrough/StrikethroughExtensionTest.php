@@ -13,9 +13,12 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Tests\Functional\Extension\Strikethrough;
 
+use League\CommonMark\CommonMarkConverter;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\Highlight\HighlightExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
+use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Renderer\HtmlRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,6 +44,21 @@ final class StrikethroughExtensionTest extends TestCase
         $html = (string) $renderer->renderDocument($document);
 
         $this->assertSame($expected, $html);
+    }
+
+    public function testTildesNextToEmphasisWithoutTheExtension(): void
+    {
+        $this->assertSame("<p>foo**~~bar~~**baz</p>\n", (string) (new CommonMarkConverter())->convert('foo**~~bar~~**baz'));
+    }
+
+    public function testHighlightAroundStrikethrough(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new HighlightExtension());
+        $environment->addExtension(new StrikethroughExtension());
+
+        $this->assertSame("<p>foo<mark><del>bar</del></mark>baz</p>\n", (string) (new MarkdownConverter($environment))->convert('foo==~~bar~~==baz'));
     }
 
     /**
@@ -77,6 +95,14 @@ final class StrikethroughExtensionTest extends TestCase
             ['~~foo~~~~~bar~~', "<p><del>foo~~~~~bar</del></p>\n"],
             ['~~foo~~~~~~bar~~', "<p><del>foo~~~~~~bar</del></p>\n"],
             ['~~foo~~~~~~~bar~~', "<p><del>foo~~~~~~~bar</del></p>\n"],
+            ['foo**~~bar~~** baz', "<p>foo<strong><del>bar</del></strong> baz</p>\n"],
+            ['foo **~~bar~~**baz', "<p>foo <strong><del>bar</del></strong>baz</p>\n"],
+            ['foo*~bar~*baz', "<p>foo<em><del>bar</del></em>baz</p>\n"],
+            ['今日**~~100円~~**80円', "<p>今日<strong><del>100円</del></strong>80円</p>\n"],
+            ['foo **~~bar~~** baz', "<p>foo <strong><del>bar</del></strong> baz</p>\n"],
+            ['foo~~**(bar)**~~baz', "<p>foo~~<strong>(bar)</strong>~~baz</p>\n"],
+            ['**Note:**~~foo~~bar', "<p><strong>Note:</strong><del>foo</del>bar</p>\n"],
+            ['~~**foo**~~', "<p><del><strong>foo</strong></del></p>\n"],
             ['> inside a ~~blockquote~~', "<blockquote>\n<p>inside a <del>blockquote</del></p>\n</blockquote>\n"],
         ];
     }
