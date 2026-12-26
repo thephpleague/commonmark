@@ -67,6 +67,10 @@ final class FallbackNodeXmlRenderer implements XmlNodeRendererInterface
                 $property->setAccessible(true);
             }
 
+            if (! $property->isInitialized($node)) {
+                continue;
+            }
+
             $value = $property->getValue($node);
             if (self::isValueUsable($value)) {
                 $attrs[$property->getName()] = $value;
