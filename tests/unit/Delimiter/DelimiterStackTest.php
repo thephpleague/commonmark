@@ -245,6 +245,25 @@ final class DelimiterStackTest extends TestCase
         $this->assertFalse($stack->mayCloseLastDelimiter('_', 1));
     }
 
+    public function testMayCloseLastDelimiterUsesTheMultipleOf3Rule(): void
+    {
+        $stack = new DelimiterStack();
+        $stack->push(new Delimiter('_', 1, new Text('_'), true, false, 0));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 2));
+
+        $stack->push($delimiter = new Delimiter('_', 4, new Text('____'), true, true, 1));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 2));
+
+        // The original length counts, even if some have been used
+        $delimiter->setLength(2);
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 1));
+        $this->assertFalse($stack->mayCloseLastDelimiter('_', 2));
+
+        $stack->push(new Delimiter('_', 3, new Text('___'), true, true, 2));
+        $this->assertTrue($stack->mayCloseLastDelimiter('_', 3));
+    }
+
     public function testMayCloseLastDelimiterRespectsTheLimit(): void
     {
         $stack = new DelimiterStack(3);

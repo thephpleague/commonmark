@@ -268,7 +268,9 @@ final class DelimiterStack
     }
 
     /**
-     * Whether a run of this length could still be added and the most recent delimiter using the character can open
+     * Whether a run of this length could still be added and close the most recent delimiter using the character
+     *
+     * The run must not be able to open emphasis itself.
      *
      * @internal
      */
@@ -280,7 +282,12 @@ final class DelimiterStack
 
         $delimiter = $this->nearestOnStack($this->delimitersByCharacter[$character]);
 
-        return $delimiter !== null && $delimiter->canOpen();
+        if ($delimiter === null || ! $delimiter->canOpen()) {
+            return false;
+        }
+
+        // The "multiple of 3" rule, as in EmphasisDelimiterProcessor::getDelimiterUse()
+        return ! $delimiter->canClose() || $length % 3 === 0 || ($delimiter->getOriginalLength() + $length) % 3 !== 0;
     }
 
     /**

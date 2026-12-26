@@ -193,6 +193,12 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['_foo@example.com_é', '<p>_foo@example.com_é</p>'];
         yield ['_react@18.3_', '<p><em>react@18.3</em></p>'];
 
+        // The "multiple of 3" rule applies if the opening underscores could also close emphasis
+        yield ['(_)foo@example.com_', '<p>(<em>)<a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+        yield ['(___)foo@example.com___', '<p>(<em><strong>)<a href="mailto:foo@example.com">foo@example.com</a></strong></em></p>'];
+        yield ['(_)foo@example.com__', '<p>(_)foo@example.com__</p>'];
+        yield ['(__)foo@example.com_', '<p>(__)foo@example.com_</p>'];
+
         // Underscores next to punctuation inside the address can open or close emphasis themselves
         yield ['_foo_@example.com_', '<p><em>foo</em>@example.com_</p>'];
         yield ['_foo@example.com_-x_', '<p><em>foo@example.com</em>-x_</p>'];
