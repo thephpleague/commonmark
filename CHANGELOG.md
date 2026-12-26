@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the Autolink extension consuming the closing bracket of links and images when a URL in the text ends with a query, as in `[see http://x.com/?a=1](https://y.com)`
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
