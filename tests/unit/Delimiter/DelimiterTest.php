@@ -44,7 +44,7 @@ final class DelimiterTest extends TestCase
 
     public function testSetActive(): void
     {
-        $node      = $this->createMock(AbstractStringContainer::class);
+        $node      = $this->createStub(AbstractStringContainer::class);
         $delimiter = new Delimiter('*', 2, $node, true, false, null);
 
         $delimiter->setActive(true);
@@ -56,7 +56,7 @@ final class DelimiterTest extends TestCase
 
     public function testSetNext(): void
     {
-        $node      = $this->createMock(AbstractStringContainer::class);
+        $node      = $this->createStub(AbstractStringContainer::class);
         $delimiter = new Delimiter('*', 2, $node, true, false, null);
 
         $delimiter->setNext($delimiter);
@@ -68,7 +68,7 @@ final class DelimiterTest extends TestCase
 
     public function testSetLength(): void
     {
-        $node      = $this->createMock(AbstractStringContainer::class);
+        $node      = $this->createStub(AbstractStringContainer::class);
         $delimiter = new Delimiter('*', 2, $node, true, false, null);
 
         $delimiter->setLength(3);
@@ -78,7 +78,7 @@ final class DelimiterTest extends TestCase
 
     public function testSetPrevious(): void
     {
-        $node      = $this->createMock(AbstractStringContainer::class);
+        $node      = $this->createStub(AbstractStringContainer::class);
         $delimiter = new Delimiter('*', 2, $node, true, false, null);
 
         $delimiter->setPrevious($delimiter);

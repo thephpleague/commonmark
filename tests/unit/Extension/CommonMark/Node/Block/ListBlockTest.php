@@ -32,7 +32,7 @@ final class ListBlockTest extends TestCase
 
     public function testSetTight(): void
     {
-        $listData  = $this->createMock(ListData::class);
+        $listData  = $this->createStub(ListData::class);
         $listBlock = new ListBlock($listData);
 
         $listBlock->setTight(true);
