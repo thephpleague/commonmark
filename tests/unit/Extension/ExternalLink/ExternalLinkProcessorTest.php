@@ -32,7 +32,7 @@ final class ExternalLinkProcessorTest extends TestCase
     {
         $expected = '<p>My favorite sites are <a rel="noopener noreferrer" href="https://www.colinodell.com">https://www.colinodell.com</a> and <a rel="noopener noreferrer" href="https://commonmark.thephpleague.com">https://commonmark.thephpleague.com</a></p>';
 
-        $this->assertEquals($expected, $this->parse(self::INPUT));
+        $this->assertSame($expected, $this->parse(self::INPUT));
     }
 
     public function testCustomConfiguration(): void
@@ -47,7 +47,7 @@ final class ExternalLinkProcessorTest extends TestCase
             ],
         ];
 
-        $this->assertEquals($expected, $this->parse(self::INPUT, $config));
+        $this->assertSame($expected, $this->parse(self::INPUT, $config));
     }
 
     public function testWithBadUrls(): void
@@ -56,7 +56,7 @@ final class ExternalLinkProcessorTest extends TestCase
 
         $expected = '<p>Report <a href="javascript:alert(0);">xss</a> vulnerabilities by emailing <a href="mailto:colinodell@gmail.com">colinodell@gmail.com</a></p>';
 
-        $this->assertEquals($expected, $this->parse($input));
+        $this->assertSame($expected, $this->parse($input));
     }
 
     public function testUrlsWithoutTwoSlashesInMarkdown(): void
@@ -65,7 +65,7 @@ final class ExternalLinkProcessorTest extends TestCase
 
         $expected = '<p><a rel="noopener noreferrer" href="https:///evil.example">a</a> <a rel="noopener noreferrer" href="http:evil.example">b</a> <a rel="noopener noreferrer" href="///evil.example">c</a> <a href="https:///mysite.com">d</a></p>';
 
-        $this->assertEquals($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
+        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
     }
 
     /**
@@ -195,7 +195,7 @@ final class ExternalLinkProcessorTest extends TestCase
             ],
         ];
 
-        $this->assertEquals($expectedOutput, $this->parse(self::INPUT, $config));
+        $this->assertSame($expectedOutput, $this->parse(self::INPUT, $config));
     }
 
     /**
