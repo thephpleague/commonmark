@@ -28,7 +28,7 @@ final class QuoteProcessorTest extends TestCase
 {
     public function testSingleQuoteProcessor(): void
     {
-        $mockDelimiter = $this->createMock(DelimiterInterface::class);
+        $mockDelimiter = $this->createStub(DelimiterInterface::class);
 
         $processor = QuoteProcessor::createSingleQuoteProcessor();
 
@@ -48,7 +48,7 @@ final class QuoteProcessorTest extends TestCase
 
     public function testDoubleQuoteProcessor(): void
     {
-        $mockDelimiter = $this->createMock(DelimiterInterface::class);
+        $mockDelimiter = $this->createStub(DelimiterInterface::class);
 
         $processor = QuoteProcessor::createDoubleQuoteProcessor();
 

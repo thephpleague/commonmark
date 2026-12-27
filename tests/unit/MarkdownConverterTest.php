@@ -26,7 +26,7 @@ final class MarkdownConverterTest extends TestCase
 {
     public function testConstructorAndGetEnvironment(): void
     {
-        $environment = $this->createMock(EnvironmentInterface::class);
+        $environment = $this->createStub(EnvironmentInterface::class);
 
         $converter = new MarkdownConverter($environment);
 

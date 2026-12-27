@@ -36,7 +36,7 @@ final class BacktickParserTest extends TestCase
     {
         $paragraph     = new Paragraph();
         $cursor        = new Cursor($string);
-        $inlineContext = new InlineParserContext($cursor, $paragraph, $this->createMock(ReferenceMapInterface::class));
+        $inlineContext = new InlineParserContext($cursor, $paragraph, $this->createStub(ReferenceMapInterface::class));
 
         // Move to just before the first backtick
         $firstBacktickPos = \mb_strpos($string, '`', 0, 'utf-8');
@@ -129,7 +129,7 @@ final class BacktickParserTest extends TestCase
     {
         $paragraph = new Paragraph();
         $cursor    = new Cursor($string);
-        $context   = new InlineParserContext($cursor, $paragraph, $this->createMock(ReferenceMapInterface::class));
+        $context   = new InlineParserContext($cursor, $paragraph, $this->createStub(ReferenceMapInterface::class));
 
         return [new BacktickParser(), $cursor, $context, $paragraph];
     }
