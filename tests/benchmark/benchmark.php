@@ -247,7 +247,7 @@ if (extension_loaded('cmark')) {
 }
 
 if (count($config['parser'])) {
-    $parsers = array_filter($parsers, function ($parser) use ($config) {
+    $parsers = array_filter($parsers, function ($parser) use ($config): bool {
         return array_search($parser, $config['parser']) > -1;
     }, ARRAY_FILTER_USE_KEY);
 }
