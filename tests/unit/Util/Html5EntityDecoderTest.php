@@ -61,7 +61,7 @@ final class Html5EntityDecoderTest extends TestCase
     #[DataProvider('htmlEntityDataProvider')]
     public function testAllHtml5EntityReferences(string $entity, string $decoded): void
     {
-        $this->assertEquals($decoded, \html_entity_decode($entity, ENT_QUOTES | ENT_HTML5, 'UTF-8'), \sprintf('Failed parsing the "%s" entity', $entity));
+        $this->assertSame($decoded, \html_entity_decode($entity, ENT_QUOTES | ENT_HTML5, 'UTF-8'), \sprintf('Failed parsing the "%s" entity', $entity));
     }
 
     /**

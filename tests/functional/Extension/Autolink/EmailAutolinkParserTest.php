@@ -34,7 +34,7 @@ final class EmailAutolinkParserTest extends TestCase
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     /**

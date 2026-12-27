@@ -30,7 +30,7 @@ final class HtmlInputTest extends TestCase
         $converter    = new CommonMarkConverter();
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 
     public function testAllowHtmlInputConfig(): void
@@ -41,7 +41,7 @@ final class HtmlInputTest extends TestCase
         $converter    = new CommonMarkConverter(['html_input' => HtmlFilter::ALLOW]);
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 
     public function testEscapeHtmlInputConfig(): void
@@ -52,7 +52,7 @@ final class HtmlInputTest extends TestCase
         $converter    = new CommonMarkConverter(['html_input' => HtmlFilter::ESCAPE]);
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 
     public function testStripHtmlInputConfig(): void
@@ -63,6 +63,6 @@ final class HtmlInputTest extends TestCase
         $converter    = new CommonMarkConverter(['html_input' => HtmlFilter::STRIP]);
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 }
