@@ -630,7 +630,7 @@ final class EnvironmentTest extends TestCase
 
     public function testCustomUniqueSlugNormalizerIsNotWrapped(): void
     {
-        $normalizer = $this->createMock(UniqueSlugNormalizerInterface::class);
+        $normalizer = $this->createStub(UniqueSlugNormalizerInterface::class);
 
         $environment = new Environment([
             'slug_normalizer' => [

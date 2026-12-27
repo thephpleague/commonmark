@@ -34,7 +34,7 @@ final class DocumentTest extends TestCase
 
     public function testReferenceMapPassedIntoConstructor(): void
     {
-        $map = $this->createMock(ReferenceMapInterface::class);
+        $map = $this->createStub(ReferenceMapInterface::class);
 
         $document = new Document($map);
 

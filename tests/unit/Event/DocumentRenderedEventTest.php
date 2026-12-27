@@ -26,7 +26,7 @@ final class DocumentRenderedEventTest extends TestCase
 {
     public function testGettersAndReplacers(): void
     {
-        $output = $this->createMock(RenderedContentInterface::class);
+        $output = $this->createStub(RenderedContentInterface::class);
 
         $event = new DocumentRenderedEvent($output);
 

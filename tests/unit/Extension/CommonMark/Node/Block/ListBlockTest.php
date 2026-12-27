@@ -24,7 +24,7 @@ final class ListBlockTest extends TestCase
 {
     public function testConstructorAndGetListData(): void
     {
-        $listData  = $this->createMock(ListData::class);
+        $listData  = $this->createStub(ListData::class);
         $listBlock = new ListBlock($listData);
 
         $this->assertSame($listData, $listBlock->getListData());

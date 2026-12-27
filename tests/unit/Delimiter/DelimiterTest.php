@@ -21,7 +21,7 @@ final class DelimiterTest extends TestCase
 {
     public function testConstructorAndGetters(): void
     {
-        $node = $this->createMock(AbstractStringContainer::class);
+        $node = $this->createStub(AbstractStringContainer::class);
 
         $delimiter = new Delimiter('*', 2, $node, true, false, null);
         $this->assertSame('*', $delimiter->getChar());
