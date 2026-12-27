@@ -79,7 +79,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See#123 for more information.';
         $expected = '<p>See#123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '#', '\d+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '#', '\d+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -95,7 +95,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '@', '\d+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '@', '\d+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -111,7 +111,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '#', '[a-z]+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '#', '[a-z]+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -127,7 +127,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $returnsNull = $this->createMock(MentionGeneratorInterface::class);
+        $returnsNull = $this->createStub(MentionGeneratorInterface::class);
         $returnsNull->method('generateMention')->willReturn(null);
 
         $mentionParser = new MentionParser('test', '#', '\d+', $returnsNull);

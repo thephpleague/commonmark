@@ -138,7 +138,7 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $parser = $this->createMock(BlockStartParserInterface::class);
+        $parser = $this->createStub(BlockStartParserInterface::class);
         $environment->addBlockStartParser($parser);
 
         $this->assertContains($parser, $environment->getBlockStartParsers());
@@ -153,7 +153,7 @@ final class EnvironmentTest extends TestCase
         // This triggers the initialization
         $environment->getBlockStartParsers();
 
-        $parser = $this->createMock(BlockStartParserInterface::class);
+        $parser = $this->createStub(BlockStartParserInterface::class);
         $environment->addBlockStartParser($parser);
     }
 
@@ -161,7 +161,7 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $renderer = $this->createMock(NodeRendererInterface::class);
+        $renderer = $this->createStub(NodeRendererInterface::class);
         $environment->addRenderer('MyClass', $renderer);
 
         $this->assertContains($renderer, $environment->getRenderersForClass('MyClass'));
@@ -176,7 +176,7 @@ final class EnvironmentTest extends TestCase
         // This triggers the initialization
         $environment->getRenderersForClass('MyClass');
 
-        $renderer = $this->createMock(NodeRendererInterface::class);
+        $renderer = $this->createStub(NodeRendererInterface::class);
         $environment->addRenderer('MyClass', $renderer);
     }
 
@@ -189,7 +189,7 @@ final class EnvironmentTest extends TestCase
         // This triggers the initialization
         $environment->getInlineParsers();
 
-        $parser = $this->createMock(InlineParserInterface::class);
+        $parser = $this->createStub(InlineParserInterface::class);
         $environment->addInlineParser($parser);
     }
 
@@ -197,7 +197,7 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $processor = $this->createMock(DelimiterProcessorInterface::class);
+        $processor = $this->createStub(DelimiterProcessorInterface::class);
         $processor->method('getOpeningCharacter')->willReturn('*');
         $environment->addDelimiterProcessor($processor);
 
@@ -213,14 +213,14 @@ final class EnvironmentTest extends TestCase
         // This triggers the initialization
         $environment->getDelimiterProcessors();
 
-        $processor = $this->createMock(DelimiterProcessorInterface::class);
+        $processor = $this->createStub(DelimiterProcessorInterface::class);
         $environment->addDelimiterProcessor($processor);
     }
 
     public function testGetRendererForUnknownClass(): void
     {
         $environment  = new Environment();
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $environment->addRenderer(FakeBlock3::class, $mockRenderer);
 
         $this->assertEmpty($environment->getRenderersForClass(FakeBlock1::class));
@@ -229,7 +229,7 @@ final class EnvironmentTest extends TestCase
     public function testGetRendererForSubClass(): void
     {
         $environment  = new Environment();
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $environment->addRenderer(FakeBlock1::class, $mockRenderer);
 
         // Ensure the parent renderer is returned
@@ -242,7 +242,7 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $extension = $this->createMock(ExtensionInterface::class);
+        $extension = $this->createStub(ExtensionInterface::class);
         $environment->addExtension($extension);
 
         $this->assertContains($extension, $environment->getExtensions());
@@ -257,7 +257,7 @@ final class EnvironmentTest extends TestCase
         // This triggers the initialization
         $environment->getRenderersForClass('MyClass');
 
-        $extension = $this->createMock(ExtensionInterface::class);
+        $extension = $this->createStub(ExtensionInterface::class);
         $environment->addExtension($extension);
     }
 
@@ -349,9 +349,9 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $parser1 = $this->createMock(BlockStartParserInterface::class);
-        $parser2 = $this->createMock(BlockStartParserInterface::class);
-        $parser3 = $this->createMock(BlockStartParserInterface::class);
+        $parser1 = $this->createStub(BlockStartParserInterface::class);
+        $parser2 = $this->createStub(BlockStartParserInterface::class);
+        $parser3 = $this->createStub(BlockStartParserInterface::class);
 
         $environment->addBlockStartParser($parser1);
         $environment->addBlockStartParser($parser2, 500);
@@ -369,9 +369,9 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $parser1 = $this->createMock(InlineParserInterface::class);
-        $parser2 = $this->createMock(InlineParserInterface::class);
-        $parser3 = $this->createMock(InlineParserInterface::class);
+        $parser1 = $this->createStub(InlineParserInterface::class);
+        $parser2 = $this->createStub(InlineParserInterface::class);
+        $parser3 = $this->createStub(InlineParserInterface::class);
 
         $environment->addInlineParser($parser1);
         $environment->addInlineParser($parser2, 50);
@@ -388,9 +388,9 @@ final class EnvironmentTest extends TestCase
     {
         $environment = new Environment();
 
-        $renderer1 = $this->createMock(NodeRendererInterface::class);
-        $renderer2 = $this->createMock(NodeRendererInterface::class);
-        $renderer3 = $this->createMock(NodeRendererInterface::class);
+        $renderer1 = $this->createStub(NodeRendererInterface::class);
+        $renderer2 = $this->createStub(NodeRendererInterface::class);
+        $renderer3 = $this->createStub(NodeRendererInterface::class);
 
         $environment->addRenderer('foo', $renderer1);
         $environment->addRenderer('foo', $renderer2, 50);
@@ -446,7 +446,7 @@ final class EnvironmentTest extends TestCase
         $environment = new Environment();
 
         // Trigger initialization
-        $environment->dispatch($this->createMock(AbstractEvent::class));
+        $environment->dispatch($this->createStub(AbstractEvent::class));
 
         $environment->addEventListener(AbstractEvent::class, static function (AbstractEvent $e): void {
         });

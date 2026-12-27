@@ -33,7 +33,7 @@ final class DocumentRenderedEventTest extends TestCase
         $this->assertSame($output, $event->getOutput());
 
         // Replace the output with something else - the getter should return something different now
-        $event->replaceOutput($this->createMock(RenderedContentInterface::class));
+        $event->replaceOutput($this->createStub(RenderedContentInterface::class));
 
         $this->assertNotSame($output, $event->getOutput());
     }
