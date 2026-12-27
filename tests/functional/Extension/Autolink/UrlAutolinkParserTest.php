@@ -231,6 +231,9 @@ final class UrlAutolinkParserTest extends TestCase
         yield ["[see http://x.com/?q=1]\n\n[see http://x.com/?q=1]: /url", '<p><a href="/url">see http://x.com/?q=1</a></p>'];
         yield ["[see http://x.com/?filter[name]=x][id]\n\n[id]: /url", '<p><a href="/url">see http://x.com/?filter[name]=x</a></p>'];
         yield ['![see http://x.com/?a=1](/img)', '<p><img src="/img" alt="see http://x.com/?a=1" /></p>'];
+        yield ['[see www.x.com/?a[]=1](https://y.com)', '<p><a href="https://y.com">see www.x.com/?a[]=1</a></p>'];
+        yield ['[see http://x.com/?a=é[ü]=日本](https://y.com)', '<p><a href="https://y.com">see http://x.com/?a=é[ü]=日本</a></p>'];
+        yield ['[see http://x.com/?filter[name]=x#frag](https://y.com)', '<p><a href="https://y.com">see http://x.com/?filter[name]=x#frag</a></p>'];
         yield ['[see http://x.com] or http://y.com', '<p>[see <a href="http://x.com">http://x.com</a>] or <a href="http://y.com">http://y.com</a></p>'];
         yield ['[see http://x.com/?filter[name]=x]', '<p>[see <a href="http://x.com/?filter[name]=x">http://x.com/?filter[name]=x</a>]</p>'];
         yield ['[see http://x.com/?a[b][c]=1', '<p>[see <a href="http://x.com/?a[b][c]=1">http://x.com/?a[b][c]=1</a></p>'];

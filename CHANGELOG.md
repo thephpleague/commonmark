@@ -6,8 +6,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- The Autolink extension now ends a URL before an unmatched `]` in its query if there is an open `[` earlier in the text, even when the brackets don't form a link: `[see http://x.com/?q=1]` links `http://x.com/?q=1` instead of `http://x.com/?q=1]`. Pairs such as `?filter[name]=x` stay in the URL (#1261)
+
 ### Fixed
-- Fixed the Autolink extension consuming the closing bracket of links and images when a URL in the text ends with a query, as in `[see http://x.com/?a=1](https://y.com)`
+- Fixed the Autolink extension consuming the closing bracket of links and images when a URL in the text has a query, as in `[see http://x.com/?a=1](https://y.com)` (#1261)
 
 ## [2.11.5] - 2026-12-25
 

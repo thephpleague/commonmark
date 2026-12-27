@@ -56,8 +56,8 @@ final class UrlAutolinkParser implements InlineParserInterface
     private const QUERY    = '(?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
     private const FRAGMENT = '(?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
 
-    // In link text, capture the next "]" without consuming it. Scanning the whole query and then trimming
-    // it would repeatedly scan the same suffix for inputs like "](http://x.com/?a=1](http://...)".
+    // Used when a bracket is open. Stops at each "]", since scanning the whole query and then trimming it is quadratic
+    // for inputs like "[ [ [ ](http://a.b/?c](http://a.b/?c](http://a.b/?c"
     private const QUERY_PART = '(?:[\pL\pN\-._\~!$&\'\[()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
 
     private const PATH_QUERY_FRAGMENT_REGEX = '~' . self::PATH . self::QUERY . self::FRAGMENT . '~ixuA';
