@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed `XmlRenderer` throwing an error when a custom node without its own XML renderer has an uninitialized typed property; the property is now left out (#1259)
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed

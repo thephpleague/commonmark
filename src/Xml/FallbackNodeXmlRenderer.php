@@ -67,11 +67,8 @@ final class FallbackNodeXmlRenderer implements XmlNodeRendererInterface
                 $property->setAccessible(true);
             }
 
-            try {
-                if (! $property->isInitialized($node)) {
-                    continue;
-                }
-            } catch (\ReflectionException $e) {
+            // @phpstan-ignore missingType.checkedException (the property always belongs to the node's class)
+            if (! $property->isInitialized($node)) {
                 continue;
             }
 
