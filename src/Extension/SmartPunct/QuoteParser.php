@@ -47,13 +47,11 @@ final class QuoteParser implements InlineParserInterface
         $char   = $inlineContext->getFullMatch();
         $cursor = $inlineContext->getCursor();
 
-        $charBefore   = $cursor->peek(-1);
-        $charBefore ??= "\n";
+        $charBefore = $cursor->peek(-1) ?? "\n";
 
         $cursor->advance();
 
-        $charAfter   = $cursor->getCurrentCharacter();
-        $charAfter ??= "\n";
+        $charAfter = $cursor->getCurrentCharacter() ?? "\n";
 
         [$leftFlanking, $rightFlanking] = $this->determineFlanking($charBefore, $charAfter);
         $canOpen                        = $leftFlanking && ! $rightFlanking;

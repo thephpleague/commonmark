@@ -40,8 +40,7 @@ final class DelimiterParser implements InlineParserInterface
 
         \assert($processor !== null); // Delimiter processor should never be null here
 
-        $charBefore   = $cursor->peek(-1);
-        $charBefore ??= "\n";
+        $charBefore = $cursor->peek(-1) ?? "\n";
 
         while ($cursor->peek($numDelims) === $character) {
             ++$numDelims;
@@ -53,8 +52,7 @@ final class DelimiterParser implements InlineParserInterface
 
         $cursor->advanceBy($numDelims);
 
-        $charAfter   = $cursor->getCurrentCharacter();
-        $charAfter ??= "\n";
+        $charAfter = $cursor->getCurrentCharacter() ?? "\n";
 
         [$canOpen, $canClose] = self::determineCanOpenOrClose($charBefore, $charAfter, $character, $processor);
 
