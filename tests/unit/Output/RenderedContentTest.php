@@ -21,7 +21,7 @@ final class RenderedContentTest extends TestCase
 {
     public function testEverything(): void
     {
-        $document = $this->createMock(Document::class);
+        $document = $this->createStub(Document::class);
         $html     = '<h1>Hello World!</h1>';
         $object   = new RenderedContent($document, $html);
 
