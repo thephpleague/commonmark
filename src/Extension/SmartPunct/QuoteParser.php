@@ -57,7 +57,8 @@ final class QuoteParser implements InlineParserInterface
         $canOpen                        = $leftFlanking && ! $rightFlanking;
         $canClose                       = $rightFlanking;
 
-        // A single quote right after `]` or `)` cannot open a quotation, as in `[Foo](/url)'s`; cmark has the same rule
+        // As in cmark, a single quote right after `]` or `)` can't open a quotation, as in `[Foo](/url)'s`.
+        // Double quotes still can: they're never apostrophes, and unpaired ones would lose any custom quote characters.
         if ($char === Quote::SINGLE_QUOTE && ($charBefore === ']' || $charBefore === ')')) {
             $canOpen = false;
         }

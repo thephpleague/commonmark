@@ -166,9 +166,20 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
             'output'  => "<p>(a)’b’</p>\n",
         ];
 
-        yield 'double quote right after a closing parenthesis can still open a quotation' => [
+        yield 'double quotes right after a closing parenthesis are still curly' => [
             'input'   => '(a)"b" c',
             'output'  => "<p>(a)“b” c</p>\n",
         ];
+    }
+
+    public function testDoubleQuoteAfterClosingBracketUsesCustomQuoteCharacters(): void
+    {
+        $environment = new Environment(['smartpunct' => ['double_quote_opener' => '„', 'double_quote_closer' => '“']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert('(a)"b" and [c](/u)"d"')->getContent();
+
+        $this->assertSame("<p>(a)„b“ and <a href=\"/u\">c</a>„d“</p>\n", $html);
     }
 }
