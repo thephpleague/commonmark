@@ -51,14 +51,14 @@ final class HtmlElementTest extends TestCase
     {
         $p = new HtmlElement('p', [], '', false);
 
-        $this->assertEquals('<p></p>', (string) $p);
+        $this->assertSame('<p></p>', (string) $p);
     }
 
     public function testSelfClosingElement(): void
     {
         $hr = new HtmlElement('hr', [], '', true);
 
-        $this->assertEquals('<hr />', (string) $hr);
+        $this->assertSame('<hr />', (string) $hr);
     }
 
     public function testGetSetExistingAttribute(): void
