@@ -14,6 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed delimiters around strikethrough text, such as the asterisks in `foo**~~bar~~**baz`, not working when they touch a word; now they work as on GitHub (#1256)
+- Fixed `XmlRenderer` throwing an error when a custom node without its own XML renderer has an uninitialized typed property; the property is now left out (#1259)
 
 ## [2.11.5] - 2026-12-25
 
