@@ -27,7 +27,7 @@ final class MaxDelimitersPerLineTest extends TestCase
     {
         $converter = new CommonMarkConverter(['max_delimiters_per_line' => $maxDelimsPerLine]);
 
-        $this->assertEquals($expectedOutput, \trim($converter->convert($input)->getContent()));
+        $this->assertSame($expectedOutput, \trim($converter->convert($input)->getContent()));
     }
 
     /**

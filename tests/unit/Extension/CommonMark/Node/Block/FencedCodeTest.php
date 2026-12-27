@@ -25,9 +25,9 @@ final class FencedCodeTest extends TestCase
     {
         $fencedCode = new FencedCode(3, '~', 4);
 
-        $this->assertEquals(3, $fencedCode->getLength());
-        $this->assertEquals('~', $fencedCode->getChar());
-        $this->assertEquals(4, $fencedCode->getOffset());
+        $this->assertSame(3, $fencedCode->getLength());
+        $this->assertSame('~', $fencedCode->getChar());
+        $this->assertSame(4, $fencedCode->getOffset());
     }
 
     public function testSetChar(): void
@@ -35,7 +35,7 @@ final class FencedCodeTest extends TestCase
         $fencedCode = new FencedCode(3, '~', 4);
 
         $fencedCode->setChar('`');
-        $this->assertEquals('`', $fencedCode->getChar());
+        $this->assertSame('`', $fencedCode->getChar());
     }
 
     public function testSetLength(): void
@@ -43,7 +43,7 @@ final class FencedCodeTest extends TestCase
         $fencedCode = new FencedCode(3, '~', 4);
 
         $fencedCode->setLength(4);
-        $this->assertEquals(4, $fencedCode->getLength());
+        $this->assertSame(4, $fencedCode->getLength());
     }
 
     public function testSetOffset(): void
@@ -51,7 +51,7 @@ final class FencedCodeTest extends TestCase
         $fencedCode = new FencedCode(3, '~', 4);
 
         $fencedCode->setOffset(6);
-        $this->assertEquals(6, $fencedCode->getOffset());
+        $this->assertSame(6, $fencedCode->getOffset());
     }
 
     public function testGetAndSetInfo(): void
