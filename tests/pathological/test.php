@@ -883,6 +883,16 @@ $cases = [
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => \str_repeat('(http://a.b/', $n) . "\n",
     ],
+    'URL autolinks with queries inside open brackets' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 5_000, 25_000],
+        'input' => static fn($n) => \str_repeat('[ ', $n) . \str_repeat('](http://a.b/?c', $n) . "\n",
+    ],
+    'URL autolink with many bracket pairs in the query' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => '[ http://a.b/?' . \str_repeat('[]', $n) . "\n",
+    ],
     'Rejected URL autolink hosts followed by long paths' => [
         'extension' => 'autolink',
         'sizes' => [1_000, 10_000, 100_000],

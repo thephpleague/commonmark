@@ -52,11 +52,17 @@ final class UrlAutolinkParser implements InlineParserInterface
         )~ixuA';
 
     // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
-    private const PATH_QUERY_FRAGMENT_REGEX = '~
-        (?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+       # a path
-        (?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+ # a query (optional)
-        (?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+     # a fragment (optional)
-    ~ixuA';
+    private const PATH     = '(?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+';
+    private const QUERY    = '(?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
+    private const FRAGMENT = '(?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
+
+    // Used when a bracket is open. Stops at each "]", since scanning the whole query and then trimming it is quadratic
+    // for inputs like "[ [ [ ](http://a.b/?c](http://a.b/?c](http://a.b/?c"
+    private const QUERY_PART = '(?:[\pL\pN\-._\~!$&\'\[()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
+
+    private const PATH_QUERY_FRAGMENT_REGEX = '~' . self::PATH . self::QUERY . self::FRAGMENT . '~ixuA';
+    private const LINK_TEXT_REGEX           = '~' . self::PATH . '(?:\? ' . self::QUERY_PART . ')?+' . self::FRAGMENT . '~ixuA';
+    private const QUERY_CONTINUATION_REGEX  = '~\]' . self::QUERY_PART . self::FRAGMENT . '~ixuA';
 
     /**
      * @var string[]
@@ -161,23 +167,42 @@ final class UrlAutolinkParser implements InlineParserInterface
         }
 
         $matchEnd = $position + \strlen($matches[0]);
+        $url      = $matches[0];
+        $depth    = 0;
+        $regex    = $inlineContext->getDelimiterStack()->getLastBracket() === null ? self::PATH_QUERY_FRAGMENT_REGEX : self::LINK_TEXT_REGEX;
 
-        $result = \preg_match(self::PATH_QUERY_FRAGMENT_REGEX, $line, $rest, 0, $matchEnd);
-        if ($result === false) {
-            $this->failedCursor = \WeakReference::create($cursor);
-        }
+        while (true) {
+            $result = \preg_match($regex, $line, $rest, 0, $position + \strlen($url));
+            if ($result === false) {
+                $this->failedCursor = \WeakReference::create($cursor);
+            }
 
-        if ($result !== 1) {
-            return false;
+            if ($result !== 1) {
+                return false;
+            }
+
+            $url .= $rest[0];
+            if (! isset($rest['closingBracket'])) {
+                break;
+            }
+
+            // Keep paired brackets like filter[name] but leave the first unmatched "]" for the link parser.
+            $depth += \substr_count($rest[0], '[');
+            if ($depth === 0) {
+                break;
+            }
+
+            $depth--;
+            $regex = self::QUERY_CONTINUATION_REGEX;
         }
 
         // Don't link a host that the regex only partially matched (as in "http://a.b-/c"), unless it's too long to check
         // or a port follows it (like in 2.10, "http://a.b:80x" links "http://a.b:80")
-        if ($isValidDomain === true && $rest[0] === '' && ($matches[2] ?? '') === '' && self::continuesHost($line, $matchEnd)) {
+        if ($isValidDomain === true && $url === $matches[0] && ($matches[2] ?? '') === '' && self::continuesHost($line, $matchEnd)) {
             return false;
         }
 
-        $url = self::trimTrailingDelimiters($matches[0] . $rest[0]);
+        $url = self::trimTrailingDelimiters($url);
 
         // Trimming can consume the entire host (as in "www.___"), leaving only the prefix; other hosts start with a
         // character that isn't trimmed
