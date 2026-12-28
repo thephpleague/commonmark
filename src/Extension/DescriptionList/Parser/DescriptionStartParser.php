@@ -28,7 +28,7 @@ final class DescriptionStartParser implements BlockStartParserInterface
             return BlockStart::none();
         }
 
-        $start = $cursor->getPosition();
+        $start = $cursor->getColumn();
 
         $cursor->advanceToNextNonSpaceOrTab();
         if ($cursor->matchInPlace('/\G:[ \t]+/') === null) {
@@ -36,7 +36,7 @@ final class DescriptionStartParser implements BlockStartParserInterface
         }
 
         // Relative to the containing block, whose own markers or indentation come before $start
-        $indentation = $cursor->getPosition() - $start;
+        $indentation = $cursor->getColumn() - $start;
 
         $terms = $parserState->getParagraphContent();
 
