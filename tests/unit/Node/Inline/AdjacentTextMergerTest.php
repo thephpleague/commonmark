@@ -41,13 +41,13 @@ final class AdjacentTextMergerTest extends TestCase
 
         $this->assertCount(8, $children);
 
-        $this->assertTrue($children[0] instanceof Text);
+        $this->assertInstanceOf(Text::class, $children[0]);
         $this->assertEquals('https://eventum.example.net/history.php?iss', $children[0]->getLiteral());
 
-        $this->assertTrue($children[1] instanceof Text);
+        $this->assertInstanceOf(Text::class, $children[1]);
         $this->assertEquals('_id=107092', $children[1]->getLiteral());
 
-        $this->assertTrue($children[2] instanceof Newline);
+        $this->assertInstanceOf(Newline::class, $children[2]);
     }
 
     public function testMergeChildNodes(): void
@@ -70,12 +70,12 @@ final class AdjacentTextMergerTest extends TestCase
 
         $this->assertCount(3, $children);
 
-        $this->assertTrue($children[0] instanceof Text);
+        $this->assertInstanceOf(Text::class, $children[0]);
         $this->assertEquals('https://eventum.example.net/history.php?iss_id=107092', $children[0]->getLiteral());
 
-        $this->assertTrue($children[1] instanceof Newline);
+        $this->assertInstanceOf(Newline::class, $children[1]);
 
-        $this->assertTrue($children[2] instanceof Text);
+        $this->assertInstanceOf(Text::class, $children[2]);
         $this->assertEquals('https://gitlab.example.net/group/project/merge_requests/39#note_150630', $children[2]->getLiteral());
     }
 

@@ -81,10 +81,8 @@ final class AttributesListener
                     $target = $parent;
                 }
 
-                $id = \spl_object_id($target);
-                if (! isset($pending[$id])) {
-                    $pending[$id] = self::newPendingEntry($target);
-                }
+                $id             = \spl_object_id($target);
+                $pending[$id] ??= self::newPendingEntry($target);
 
                 $this->contribute($pending[$id], $node->getAttributes(), $direction === self::DIRECTION_SUFFIX);
             }

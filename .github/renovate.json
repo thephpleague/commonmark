@@ -18,6 +18,12 @@
             "pinDigests": true
         },
         {
+            "description": "eventmachine, which Jekyll needs to build the docs, doesn't compile on Ruby 4.1",
+            "matchManagers": ["dockerfile"],
+            "matchPackageNames": ["ruby"],
+            "allowedVersions": "<4"
+        },
+        {
             "matchManagers": ["composer"],
             "matchDepTypes": ["devDependencies"],
             "rangeStrategy": "widen",

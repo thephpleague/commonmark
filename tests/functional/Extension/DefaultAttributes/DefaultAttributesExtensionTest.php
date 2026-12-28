@@ -310,7 +310,7 @@ HTML,
                         'target' => '_blank',
                     ],
                     Heading::class => [
-                        'class' => static function (Heading $node) {
+                        'class' => static function (Heading $node): ?string {
                             if ($node->getLevel() === 1) {
                                 return 'page-title';
                             }
@@ -357,7 +357,7 @@ MD
                         'class' => 'blockquote',
                     ],
                     Paragraph::class => [
-                        'class' => static function (Paragraph $paragraph) {
+                        'class' => static function (Paragraph $paragraph): ?string {
                             if ($paragraph->previous() instanceof Heading && $paragraph->previous()->getLevel() === 1) {
                                 return 'lead';
                             }

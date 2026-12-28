@@ -142,7 +142,7 @@ EOT;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
     public function testTaskMarkersAfterAttributesAndFootnoteDefinitions(): void
