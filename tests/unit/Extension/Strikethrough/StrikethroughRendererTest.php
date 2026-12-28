@@ -39,7 +39,7 @@ final class StrikethroughRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('del', $result->getTagName());
         $this->assertStringContainsString('::children::', $result->getContents(true));
         $this->assertEquals(['id' => 'some"&amp;id'], $result->getAllAttributes());
