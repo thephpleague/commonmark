@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Node;
 
+use League\CommonMark\Node\Inline\Newline;
+
 final class StringContainerHelper
 {
     /**
-     * Extract text literals from all descendant nodes
+     * Extract text literals from all descendant nodes, with a "\n" for each line break between them
      *
      * @param Node          $node         Parent node
      * @param array<string> $excludeTypes Optional list of node class types to exclude
@@ -30,6 +32,8 @@ final class StringContainerHelper
         foreach ($node->iterator() as $child) {
             if ($child instanceof StringContainerInterface && ! self::isOneOf($child, $excludeTypes)) {
                 $text .= $child->getLiteral();
+            } elseif ($child instanceof Newline) {
+                $text .= "\n";
             }
         }
 
