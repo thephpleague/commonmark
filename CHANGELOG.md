@@ -8,6 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
+- Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
 
 ## [2.12.0] - 2026-12-28
 
