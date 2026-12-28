@@ -32,7 +32,6 @@ use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Reference\ReferenceInterface;
 use League\CommonMark\Reference\ReferenceMapInterface;
 use League\CommonMark\Util\LinkParserHelper;
-use League\CommonMark\Util\RegexHelper;
 
 final class CloseBracketParser implements InlineParserInterface, EnvironmentAwareInterface
 {
@@ -69,7 +68,7 @@ final class CloseBracketParser implements InlineParserInterface, EnvironmentAwar
         // Check to see if we have a link/image
 
         // Inline link?
-        if ($result = $this->tryParseInlineLinkAndTitle($cursor)) {
+        if ($result = LinkParserHelper::parseInlineLink($cursor)) {
             $link = $result;
         } elseif ($link = $this->tryParseReference($cursor, $inlineContext->getReferenceMap(), $opener, $startPos)) {
             $reference = $link;
@@ -123,57 +122,6 @@ final class CloseBracketParser implements InlineParserInterface, EnvironmentAwar
     public function setEnvironment(EnvironmentInterface $environment): void
     {
         $this->environment = $environment;
-    }
-
-    /**
-     * @return array<string, string>|null
-     */
-    private function tryParseInlineLinkAndTitle(Cursor $cursor): ?array
-    {
-        if ($cursor->getCurrentCharacter() !== '(') {
-            return null;
-        }
-
-        $previousState = $cursor->saveState();
-
-        $cursor->advanceBy(1);
-        self::skipSpacesTabsAndNewline($cursor);
-        if (($dest = LinkParserHelper::parseLinkDestination($cursor)) === null) {
-            $cursor->restoreState($previousState);
-
-            return null;
-        }
-
-        self::skipSpacesTabsAndNewline($cursor);
-        $previousCharacter = $cursor->peek(-1);
-        // We know from previous lines that we've advanced at least one space so far, so this next call should never be null
-        \assert(\is_string($previousCharacter));
-
-        $title = '';
-        // make sure there's a space before the title:
-        if (\preg_match(RegexHelper::REGEX_WHITESPACE_CHAR, $previousCharacter)) {
-            $title = LinkParserHelper::parseLinkTitle($cursor) ?? '';
-        }
-
-        self::skipSpacesTabsAndNewline($cursor);
-
-        if ($cursor->getCurrentCharacter() !== ')') {
-            $cursor->restoreState($previousState);
-
-            return null;
-        }
-
-        $cursor->advanceBy(1);
-
-        return ['url' => $dest, 'title' => $title];
-    }
-
-    /**
-     * Skips the spaces, tabs, and up to one newline that may separate the components of an inline link
-     */
-    private static function skipSpacesTabsAndNewline(Cursor $cursor): void
-    {
-        $cursor->matchInPlace('/\G[ \t]*+(?:\n[ \t]*+)?/');
     }
 
     private function tryParseReference(Cursor $cursor, ReferenceMapInterface $referenceMap, Bracket $opener, int $startPos): ?ReferenceInterface

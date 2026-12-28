@@ -29,7 +29,7 @@ final class UrlEncoderTest extends TestCase
     #[DataProvider('unescapeAndEncodeTestProvider')]
     public function testUnescapeAndEncode(string $input, string $expected): void
     {
-        $this->assertEquals($expected, UrlEncoder::unescapeAndEncode($input));
+        $this->assertSame($expected, UrlEncoder::unescapeAndEncode($input));
     }
 
     /**

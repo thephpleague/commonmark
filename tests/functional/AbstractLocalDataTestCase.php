@@ -57,7 +57,7 @@ abstract class AbstractLocalDataTestCase extends TestCase
         $failureMessage .= "\n=== expected ===============\n" . $html;
         $failureMessage .= "\n=== got ====================\n" . $actualResult;
 
-        $this->assertEquals($html, $actualResult, $failureMessage);
+        $this->assertSame($html, $actualResult, $failureMessage);
     }
 
     /**

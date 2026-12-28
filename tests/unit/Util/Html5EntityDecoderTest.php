@@ -12,12 +12,12 @@ final class Html5EntityDecoderTest extends TestCase
 {
     public function testEntityToChar(): void
     {
-        $this->assertEquals('©', Html5EntityDecoder::decode('&copy;'));
-        $this->assertEquals('&copy', Html5EntityDecoder::decode('&copy'));
-        $this->assertEquals('&MadeUpEntity;', Html5EntityDecoder::decode('&MadeUpEntity;'));
-        $this->assertEquals('#', Html5EntityDecoder::decode('&#35;'));
-        $this->assertEquals('Æ', Html5EntityDecoder::decode('&AElig;'));
-        $this->assertEquals('Ď', Html5EntityDecoder::decode('&Dcaron;'));
+        $this->assertSame('©', Html5EntityDecoder::decode('&copy;'));
+        $this->assertSame('&copy', Html5EntityDecoder::decode('&copy'));
+        $this->assertSame('&MadeUpEntity;', Html5EntityDecoder::decode('&MadeUpEntity;'));
+        $this->assertSame('#', Html5EntityDecoder::decode('&#35;'));
+        $this->assertSame('Æ', Html5EntityDecoder::decode('&AElig;'));
+        $this->assertSame('Ď', Html5EntityDecoder::decode('&Dcaron;'));
     }
 
     /**
@@ -61,7 +61,7 @@ final class Html5EntityDecoderTest extends TestCase
     #[DataProvider('htmlEntityDataProvider')]
     public function testAllHtml5EntityReferences(string $entity, string $decoded): void
     {
-        $this->assertEquals($decoded, \html_entity_decode($entity, ENT_QUOTES | ENT_HTML5, 'UTF-8'), \sprintf('Failed parsing the "%s" entity', $entity));
+        $this->assertSame($decoded, \html_entity_decode($entity, ENT_QUOTES | ENT_HTML5, 'UTF-8'), \sprintf('Failed parsing the "%s" entity', $entity));
     }
 
     /**

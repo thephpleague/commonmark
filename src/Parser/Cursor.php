@@ -285,9 +285,7 @@ class Cursor
 
     public function getCharacter(?int $index = null): ?string
     {
-        if ($index === null) {
-            $index = $this->currentPosition;
-        }
+        $index ??= $this->currentPosition;
 
         // Index out-of-bounds, or we're at the end
         if ($index < 0 || $index >= $this->length) {

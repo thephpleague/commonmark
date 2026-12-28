@@ -56,6 +56,7 @@ $config = [
         'adapter' => new OscaroteroEmbedAdapter(), // See the "Adapter" documentation below
         'allowed_domains' => ['youtube.com', 'twitter.com', 'github.com'],
         'fallback' => 'link',
+        'max_embeds' => 20,
     ],
 ];
 
@@ -101,12 +102,21 @@ By default, this option is an empty array (`[]`), which means that all domains a
 ### `fallback` option
 
 This option defines the behavior when a URL cannot be embedded, either because it's not in the list of `allowed_domains`,
-or because the `adapter` could not find embeddable content for that URL.
+because the document has more than [`max_embeds`](#max_embeds-option) of them, or because the `adapter` could not fetch the
+URL or find embeddable content for it.
 
 There are two possible values for this option:
 
 - `'link'` - the URL will be kept in the document as a link (**default**)
 - `'remove'` - the URL will be completely removed from the document
+
+### `max_embeds` option
+
+This option limits how many URLs from a single document are passed to the `adapter`, since fetching each one takes time,
+memory, and at least one network request.  The first ones in the document are embedded and any others use the `fallback`.
+URLs that aren't in the list of `allowed_domains` don't count towards the limit.
+
+The default is `20`.  You can raise it for trusted documents, or set it to `null` for no limit.
 
 ## Adapter
 
@@ -127,6 +137,27 @@ Note: `embed/embed` *requires* a PSR-17 implementation to be installed.  If you 
 - [guzzle/psr7](https://github.com/guzzle/psr7)
 - [nyholm/psr7](https://github.com/Nyholm/psr7)
 - [sunrise/http-message](https://github.com/sunrise-php/http-message)
+
+The URLs in a document that are in `allowed_domains` and within the `max_embeds` limit are fetched together. If any one of
+them fails (for example, because the host can't be reached), they are fetched again one by one, so that the others can still
+be embedded. No more of them are started once 5 seconds have passed since the first attempt began, so after a slow failure,
+such as a request timing out, the [`fallback`](#fallback-option) may be used for all of them. You can change that limit with
+the `$retrySeconds` argument of the adapter, or set it to `0` to never fetch them one by one.
+
+Failures don't cause an exception. To log them, or to avoid caching the output, pass an `$onError` callback, which
+receives the error and a list of the `Embed` nodes that will use the `fallback` because of it. The callback isn't called
+when a page was fetched but has no embeddable content, which includes most HTTP error pages. An exception thrown by the
+callback is not caught, so you can also use it to stop the conversion:
+
+```php
+use League\CommonMark\Extension\Embed\Bridge\OscaroteroEmbedAdapter;
+use League\CommonMark\Extension\Embed\Embed;
+
+$adapter = new OscaroteroEmbedAdapter(null, function (\Throwable $error, array $embeds): void {
+    $urls = array_map(fn (Embed $embed) => $embed->getUrl(), $embeds);
+    error_log(sprintf('Could not embed %s: %s', implode(', ', $urls), $error->getMessage()));
+});
+```
 
 Need to customize the maximum width/height of the embedded content? You can do that by instantiating the service provided by
 `embed/embed`, [configuring it as needed](https://github.com/oscarotero/Embed#settings), and passing that customized instance into the adapter:
@@ -193,7 +224,8 @@ Network egress restrictions on the server remain the most robust defense regardl
 ### Custom Adapter
 
 If you prefer to use a different library, you'll need to implement our `EmbedAdapterInterface` yourself with
-[whatever OEmbed library](https://packagist.org/?tags=oembed) you choose.
+[whatever OEmbed library](https://packagist.org/?tags=oembed) you choose. If a URL can't be fetched, leave that `Embed`
+without an embed code instead of throwing an exception, so that the [`fallback`](#fallback-option) is used for it.
 
 ## Tips
 

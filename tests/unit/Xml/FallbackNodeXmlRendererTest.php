@@ -35,6 +35,17 @@ final class FallbackNodeXmlRendererTest extends TestCase
         $this->assertSame(['literal' => '"'], $renderer->getXmlAttributes($inline));
     }
 
+    public function testUninitializedPropertiesAreOmitted(): void
+    {
+        $block = new class extends AbstractBlock {
+            private string $title;
+
+            private string $kind = 'note';
+        };
+
+        $this->assertSame(['kind' => 'note'], (new FallbackNodeXmlRenderer())->getXmlAttributes($block));
+    }
+
     public function testAnonymousNodeTagNames(): void
     {
         $renderer = new FallbackNodeXmlRenderer();

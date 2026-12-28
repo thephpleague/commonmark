@@ -90,7 +90,7 @@ final class HtmlInlineRendererTest extends TestCase
         $result = $this->renderer->render($inline, $fakeRenderer);
 
         $this->assertIsString($result);
-        $this->assertEquals('', $result);
+        $this->assertSame('', $result);
     }
 
     public function testRenderWithInvalidType(): void
