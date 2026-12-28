@@ -48,11 +48,11 @@ final class IndentedCodeRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('pre', $result->getTagName());
 
         $code = $result->getContents(false);
-        $this->assertTrue($code instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $code);
         $this->assertEquals('code', $code->getTagName());
         $this->assertNull($code->getAttribute('class'));
         $this->assertEquals(['id' => 'foo'], $code->getAllAttributes());

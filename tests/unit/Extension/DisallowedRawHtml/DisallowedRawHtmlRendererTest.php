@@ -27,13 +27,13 @@ final class DisallowedRawHtmlRendererTest extends TestCase
 {
     public function testWithEmptyHtml(): void
     {
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $mockRenderer->method('render')->willReturn('');
 
         $renderer = new DisallowedRawHtmlRenderer($mockRenderer);
         $renderer->setConfiguration($this->createConfiguration());
 
-        $this->assertSame('', $renderer->render($this->createMock(Node::class), new FakeChildNodeRenderer()));
+        $this->assertSame('', $renderer->render($this->createStub(Node::class), new FakeChildNodeRenderer()));
     }
 
     /**
@@ -42,13 +42,13 @@ final class DisallowedRawHtmlRendererTest extends TestCase
     #[DataProvider('dataProviderForTestWithDefaultSettings')]
     public function testWithDefaultSettings(string $input, string $expectedOutput): void
     {
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $mockRenderer->method('render')->willReturn($input);
 
         $renderer = new DisallowedRawHtmlRenderer($mockRenderer);
         $renderer->setConfiguration($this->createConfiguration());
 
-        $this->assertSame($expectedOutput, $renderer->render($this->createMock(Node::class), new FakeChildNodeRenderer()));
+        $this->assertSame($expectedOutput, $renderer->render($this->createStub(Node::class), new FakeChildNodeRenderer()));
     }
 
     /**
@@ -99,7 +99,7 @@ final class DisallowedRawHtmlRendererTest extends TestCase
     #[DataProvider('dataProviderForTestWithCustomSettings')]
     public function testWithCustomSettings(string $input, string $expectedOutput): void
     {
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $mockRenderer->method('render')->willReturn($input);
 
         $renderer = new DisallowedRawHtmlRenderer($mockRenderer);
@@ -111,7 +111,7 @@ final class DisallowedRawHtmlRendererTest extends TestCase
             ],
         ]));
 
-        $this->assertSame($expectedOutput, $renderer->render($this->createMock(Node::class), new FakeChildNodeRenderer()));
+        $this->assertSame($expectedOutput, $renderer->render($this->createStub(Node::class), new FakeChildNodeRenderer()));
     }
 
     /**
@@ -146,7 +146,7 @@ final class DisallowedRawHtmlRendererTest extends TestCase
 
     public function testRegexErrorIsNotTreatedAsNoMatch(): void
     {
-        $mockRenderer = $this->createMock(NodeRendererInterface::class);
+        $mockRenderer = $this->createStub(NodeRendererInterface::class);
         $mockRenderer->method('render')->willReturn('<script>alert(1)</script>');
 
         $renderer = new DisallowedRawHtmlRenderer($mockRenderer);
@@ -158,7 +158,7 @@ final class DisallowedRawHtmlRendererTest extends TestCase
         \ini_set('pcre.jit', '0');
         \ini_set('pcre.backtrack_limit', '1');
         try {
-            $output = $renderer->render($this->createMock(Node::class), new FakeChildNodeRenderer());
+            $output = $renderer->render($this->createStub(Node::class), new FakeChildNodeRenderer());
         } finally {
             \ini_set('pcre.jit', (string) $jit);
             \ini_set('pcre.backtrack_limit', (string) $backtrackLimit);

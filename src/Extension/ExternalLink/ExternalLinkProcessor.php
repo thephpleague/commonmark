@@ -126,12 +126,13 @@ final class ExternalLinkProcessor
      */
     public static function hostMatches(string $host, $compareTo): bool
     {
+        // Host names are case-insensitive
         foreach ((array) $compareTo as $c) {
             if (\strpos($c, '/') === 0) {
-                if (\preg_match($c, $host)) {
+                if (\preg_match($c . 'i', $host)) {
                     return true;
                 }
-            } elseif ($c === $host) {
+            } elseif (\mb_strtolower($c, 'UTF-8') === \mb_strtolower($host, 'UTF-8')) {
                 return true;
             }
         }

@@ -43,7 +43,7 @@ final class ListItemRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('li', $result->getTagName());
         $this->assertEquals('<li id="foo">::children::</li>', $result->__toString());
     }

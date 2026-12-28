@@ -44,7 +44,7 @@ EOT;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
     public function testConfigStringGenerator(): void
@@ -72,7 +72,7 @@ EOT;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
     public function testConfigCallableGenerator(): void
@@ -91,7 +91,7 @@ EOT;
                 'github_handle' => [
                     'prefix'    => '@',
                     'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w)',
-                    'generator' => static function (Mention $mention) {
+                    'generator' => static function (Mention $mention): Mention {
                         $mention->setUrl(\sprintf('https://github.com/%s', $mention->getIdentifier()));
 
                         return $mention;
@@ -104,7 +104,7 @@ EOT;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
     public function testConfigObjectImplementingMentionGeneratorInterface(): void
@@ -139,7 +139,7 @@ EOT;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
     public function testConfigUnknownGenerator(): void

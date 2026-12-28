@@ -38,7 +38,7 @@ final class DescriptionTermRendererTest extends TestCase
 
         $result = $this->renderer->render($term, new FakeChildNodeRenderer());
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('dt', $result->getTagName());
         $this->assertStringContainsString('::children::', $result->getContents(true));
     }

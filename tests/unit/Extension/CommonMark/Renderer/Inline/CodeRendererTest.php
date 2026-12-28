@@ -41,7 +41,7 @@ final class CodeRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('code', $result->getTagName());
         $this->assertStringContainsString('echo &quot;hello world&quot;;', $result->getContents(true));
         $this->assertEquals(['id' => 'foo'], $result->getAllAttributes());

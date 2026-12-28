@@ -81,7 +81,7 @@ final class InlineParserEngineTest extends TestCase
 
         $this->assertCount(1, $paragraph->children());
         $child = $paragraph->firstChild();
-        $this->assertTrue($child instanceof Text);
+        $this->assertInstanceOf(Text::class, $child);
         $this->assertSame('The quick brown fox jumps over the lazy dog', $child->getLiteral());
     }
 
@@ -264,11 +264,11 @@ final class InlineParserEngineTest extends TestCase
         $this->assertCount(2, $paragraph->children());
 
         $text = $paragraph->firstChild();
-        $this->assertTrue($text instanceof Text);
+        $this->assertInstanceOf(Text::class, $text);
         $this->assertSame('AAA ÀÀ ', $text->getLiteral());
 
         $link = $paragraph->lastChild();
-        $this->assertTrue($link instanceof Link);
+        $this->assertInstanceOf(Link::class, $link);
         $this->assertSame('label', $link->firstChild()->getLiteral());
         $this->assertSame('https://url', $link->getUrl());
     }

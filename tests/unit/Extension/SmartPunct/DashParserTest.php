@@ -32,7 +32,7 @@ final class DashParserTest extends TestCase
     {
         $paragraph = new Paragraph();
         $cursor    = new Cursor($string);
-        $context   = new InlineParserContext($cursor, $paragraph, $this->createMock(ReferenceMapInterface::class));
+        $context   = new InlineParserContext($cursor, $paragraph, $this->createStub(ReferenceMapInterface::class));
         $cursor->advanceBy($start);
 
         $parsed = (new DashParser())->parse($context->withMatches(['-']));
