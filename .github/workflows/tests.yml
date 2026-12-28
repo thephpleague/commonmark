@@ -146,7 +146,7 @@ jobs:
               with:
                   fetch-depth: 0 # super-linter needs the full git history
 
-            - uses: docker://ghcr.io/super-linter/super-linter@sha256:acc7cc64c938cb76c7239f2a862674cdc0078776f280bdd6bb6802c693e0cf3b # slim-v7.1.0
+            - uses: docker://ghcr.io/super-linter/super-linter@sha256:2e0133ae0f9571a8077cc6712fdd674ca861d8e7c2b32692bf6d530f1b349cc5 # slim-v7.1.0
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                   LINTER_RULES_PATH: '.' # From https://github.com/github/super-linter/pull/859#issuecomment-709625090
