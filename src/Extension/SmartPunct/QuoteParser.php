@@ -54,8 +54,10 @@ final class QuoteParser implements InlineParserInterface
         $charAfter = $cursor->getCurrentCharacter() ?? "\n";
 
         [$leftFlanking, $rightFlanking] = $this->determineFlanking($charBefore, $charAfter);
-        $canOpen                        = $leftFlanking && ! $rightFlanking;
         $canClose                       = $rightFlanking;
+
+        // As in cmark, a quote right after `(` or `[` can open a quotation even if punctuation follows, as in `("*Foo*")`.
+        $canOpen = $leftFlanking && (! $rightFlanking || $charBefore === '(' || $charBefore === '[');
 
         // As in cmark, a single quote right after `]` or `)` can't open a quotation, as in `[Foo](/url)'s`.
         // Double quotes still can: they're never apostrophes, and unpaired ones would lose any custom quote characters.
