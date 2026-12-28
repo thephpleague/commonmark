@@ -126,13 +126,17 @@ final class ExternalLinkProcessor
      */
     public static function hostMatches(string $host, $compareTo): bool
     {
+        // The parser percent-encodes non-ASCII characters, which browsers decode again in host names
+        $decodedHost = \rawurldecode($host);
+
         // Host names are case-insensitive
         foreach ((array) $compareTo as $c) {
             if (\strpos($c, '/') === 0) {
-                if (\preg_match($c . 'i', $host)) {
+                // Regexes may be written for either form of the host
+                if (\preg_match($c . 'i', $host) || \preg_match($c . 'i', $decodedHost)) {
                     return true;
                 }
-            } elseif (\mb_strtolower($c, 'UTF-8') === \mb_strtolower($host, 'UTF-8')) {
+            } elseif (\mb_strtolower(\rawurldecode($c), 'UTF-8') === \mb_strtolower($decodedHost, 'UTF-8')) {
                 return true;
             }
         }

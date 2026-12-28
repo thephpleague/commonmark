@@ -78,6 +78,8 @@ This can be a single host name, like `'example.com'`, which must match **exactly
 
 Wildcard matching is also supported using regular expression like `'/(^|\.)example\.com$/'`.  Note that you must use `/` characters to delimit your regex.  Letter case is ignored here too, as if the regex had the `i` flag.
 
+Hosts with non-ASCII characters can be written as they are, like `'münchen.example'`.  In a regex, add the `u` flag to also ignore the letter case of those characters: `'/(^|\.)münchen\.example$/u'`.
+
 This configuration option also accepts an array of multiple strings and/or regexes:
 
 ```php
