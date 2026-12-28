@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
+
 ## [2.12.0] - 2026-12-28
 
 ### Added
@@ -26,7 +29,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed `XmlRenderer` throwing an error when a custom node without its own XML renderer has an uninitialized typed property; the property is now left out (#1259)
 - Fixed the Autolink extension consuming the closing bracket of links and images when a URL in the text has a query, as in `[see http://x.com/?a=1](https://y.com)` (#1261)
 - Fixed SmartPunct turning an apostrophe right after `]` or `)` into an opening quote when another single quote follows, such as in `[Foo](/url)'s friends' house` (#1265)
-- Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it's an opening quote, as in cmark (#1272)
 - Fixed links to an `external_link/internal_hosts` host being treated as external when the host is written in a different letter case, such as `https://Example.com` for `example.com` (#1250)
 - Fixed full reference links and images not being recognized when the label has a backslash at the end of a line, or is over 1,000 bytes but within the 999-character limit (#1254)
 - Fixed `LinkParserHelper::parseLinkLabel()` leaving the cursor advanced after rejecting a label over 999 characters (#1254)
