@@ -46,7 +46,7 @@ abstract class AbstractSpecTestCase extends TestCase
         $failureMessage .= "\n=== expected ===============\n" . $this->showSpaces($output);
         $failureMessage .= "\n=== got ====================\n" . $this->showSpaces($actualResult);
 
-        $this->assertEquals($output, $actualResult, $failureMessage);
+        $this->assertSame($output, $actualResult, $failureMessage);
     }
 
     abstract public static function dataProvider(): \Generator;

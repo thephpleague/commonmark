@@ -50,7 +50,7 @@ final class ArrayCollectionTest extends TestCase
         $collection = new ArrayCollection($array);
         $iterator   = $collection->getIterator();
 
-        $this->assertTrue($iterator instanceof \ArrayIterator);
+        $this->assertInstanceOf(\ArrayIterator::class, $iterator);
         $this->assertEquals($array, $iterator->getArrayCopy());
     }
 

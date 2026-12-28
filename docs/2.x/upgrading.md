@@ -16,6 +16,29 @@ redirect_from:
 
 # Upgrading to Newer Versions
 
+## Upgrading from 2.11 to 2.12
+
+There are no breaking API changes when upgrading from 2.11 to 2.12, but one behavior of the `Strikethrough` extension changed.
+
+### Delimiters Around Strikethrough Text Work Next to Words
+
+Emphasis and other delimiters around strikethrough text now also work when they touch a word, like on GitHub.  For example,
+`foo**~~bar~~**baz` is now strong; previously the asterisks were left in the output as text.
+
+Other delimiters next to tildes are affected as well, including `==` from the `Highlight` extension and those of custom
+delimiter processors.  This also changes the output of some other documents:
+
+- The tildes don't have to be strikethrough: `3*~5* hotels` now contains emphasis.  To avoid that, escape the asterisks:
+  `3\*~5\* hotels`.
+- Some input is paired differently and can lose formatting: `*a**~b` is now plain text, and `a**~~a**~~` is now
+  strong instead of containing strikethrough.
+
+### New: Transparent Delimiter Processors
+
+If you've written a custom delimiter processor whose delimiters shouldn't stop the ones next to them from opening or
+closing, you can implement the new `TransparentDelimiterProcessorInterface`.  This is entirely optional; see
+[Transparent Delimiters](/2.x/customization/delimiter-processing/#transparent-delimiters) for details.
+
 ## Upgrading from 2.10 to 2.11
 
 There are no breaking API changes when upgrading from 2.10 to 2.11, but one behavior of the `Footnote` extension changed.

@@ -25,7 +25,7 @@ final class TextNormalizerTest extends TestCase
     #[DataProvider('dataProviderForTestNormalize')]
     public function testNormalize(string $input, string $expectedOutput): void
     {
-        $this->assertEquals($expectedOutput, (new TextNormalizer())->normalize($input));
+        $this->assertSame($expectedOutput, (new TextNormalizer())->normalize($input));
     }
 
     /**

@@ -34,7 +34,7 @@ final class SafeLinksTest extends TestCase
         $converter    = new CommonMarkConverter();
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 
     public function testSafeConfig(): void
@@ -45,7 +45,7 @@ final class SafeLinksTest extends TestCase
         $converter    = new CommonMarkConverter(['allow_unsafe_links' => false]);
         $actualOutput = \trim((string) $converter->convert($input));
 
-        $this->assertEquals($expectedOutput, $actualOutput);
+        $this->assertSame($expectedOutput, $actualOutput);
     }
 
     /**
@@ -61,7 +61,7 @@ final class SafeLinksTest extends TestCase
         $converter    = new MarkdownConverter($environment);
         $actualOutput = \trim((string) $converter->convert(\sprintf('[click me](javascript:alert(1)){href="%s"}', $url)));
 
-        $this->assertEquals('<p><a>click me</a></p>', $actualOutput);
+        $this->assertSame('<p><a>click me</a></p>', $actualOutput);
     }
 
     /**

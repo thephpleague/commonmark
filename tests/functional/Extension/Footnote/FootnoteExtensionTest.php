@@ -119,7 +119,7 @@ final class FootnoteExtensionTest extends TestCase
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public static function dataProviderForTestFootnotesWithCustomOptions(): \Generator
@@ -144,7 +144,7 @@ final class FootnoteExtensionTest extends TestCase
         $input    = "Here[^note1]\n\n[^note1]: There";
         $expected = '<p>Here<sup id="fnref:note1"><a class="footnote-ref" href="#fn:note1" role="doc-noteref">1</a></sup></p>' . "\n" . '<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:note1" role="doc-endnote"><p>There&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:note1" role="doc-backlink" /></p></li></ol></div>';
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testRepeatedCaseVariantReferencesGetDistinctSuffixes(): void

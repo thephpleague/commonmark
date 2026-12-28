@@ -217,7 +217,7 @@ final class QueryTest extends TestCase
         $test = Query::type(SimpleNode::class);
 
         $this->assertTrue($test(new SimpleNode()));
-        $this->assertFalse($test($this->createMock(Node::class)));
+        $this->assertFalse($test($this->createStub(Node::class)));
     }
 
     public function testHasChild(): void
