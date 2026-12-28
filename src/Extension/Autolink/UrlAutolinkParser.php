@@ -53,9 +53,9 @@ final class UrlAutolinkParser implements InlineParserInterface
 
     // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
     private const PATH_QUERY_FRAGMENT_REGEX = '~
-        (?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+       # a path
-        (?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+ # a query (optional)
-        (?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+     # a fragment (optional)
+        (?:/ (?:[\pL\pN\pM\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+       # a path
+        (?:\? (?:[\pL\pN\pM\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+ # a query (optional)
+        (?:\# (?:[\pL\pN\pM\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+     # a fragment (optional)
     ~ixuA';
 
     /**

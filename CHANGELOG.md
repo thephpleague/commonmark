@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed autolinked URLs being cut off at the first combining mark in the path, query, or fragment, such as the vowel signs in `https://hi.wikipedia.org/wiki/हिन्दी`
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
