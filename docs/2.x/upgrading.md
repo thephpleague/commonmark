@@ -19,7 +19,8 @@ redirect_from:
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some
-documents with footnotes, strikethrough text, URLs in brackets, or smart punctuation are rendered differently.
+documents with footnotes, strikethrough text, attributes, URLs in brackets, or smart punctuation are rendered
+differently.
 
 ### Embeds Are Limited to 20 per Document
 
@@ -61,6 +62,21 @@ unmatched `]` in its query, so `[see http://x.com/?q=1]` no longer includes the 
 With the [SmartPunct extension](/2.x/extensions/smart-punctuation/), a single quote right after `]` or `)` is now always an
 apostrophe or closing quote, so `(a)'b'` becomes `(a)’b’` instead of `(a)‘b’`.  To still get a quotation, add a space
 before the quote or write the curly quotes yourself.
+
+### Attributes Below a Block Apply to That Block
+
+With the [Attributes extension](/2.x/extensions/attributes/), attributes directly below a fenced code block, or on several
+lines below any block, are now added to that block.  Previously they could be lost, or added to the block quote, list item
+or footnote around it.  In a tight list they still apply to the list item, and attributes directly followed by another
+block, without a blank line in between, still apply to that next block.
+
+To style a block quote or list instead, put the attributes on the line directly before it.
+
+### Internal Host Regexes Ignore Letter Case
+
+Regexes in the [`external_link/internal_hosts`](/2.x/extensions/external-links/#internal_hosts) option now ignore letter
+case, as if they had the `i` flag, because host names are case-insensitive.  To keep a pattern case-sensitive, add `(?-i)`
+at its start: `/(?-i)^example\.com$/`.
 
 ### New: Transparent Delimiter Processors
 
