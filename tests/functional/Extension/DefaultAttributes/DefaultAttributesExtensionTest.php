@@ -81,6 +81,7 @@ final class DefaultAttributesExtensionTest extends TestCase
         }
 
         yield 'strict: multi-word string'   => ['btn btn-link', true, 'btn btn-link'];
+        yield 'strict: zero class'          => ['0 btn', true, '0 btn'];
         yield 'strict: string[]'            => [['btn', 'btn-primary'], true, 'btn btn-primary'];
         yield 'strict: static method string' => [$staticMethod, true, $staticMethod];
         yield 'strict: array callable'      => [[AttributeCallbacks::class, 'cssClass'], true, AttributeCallbacks::class . ' cssClass'];
