@@ -21,7 +21,7 @@ use League\CommonMark\Delimiter\Processor\DelimiterProcessorInterface;
 use League\CommonMark\Node\Inline\AbstractStringContainer;
 use League\CommonMark\Node\Inline\Text;
 
-final class TestDelimiterProcessor implements DelimiterProcessorInterface
+class TestDelimiterProcessor implements DelimiterProcessorInterface
 {
     private string $char;
 

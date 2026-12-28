@@ -142,7 +142,7 @@ $environment->addRenderer(Table::class, new HtmlDecorator(new TableRenderer(), '
 
 ## XML Rendering
 
-The [XML renderer](/2.x/xml/) will automatically attempt to convert any AST nodes to XML by inspecting the name of the block/inline node and its attributes. You can instead control the XML element name and attributes by making your renderer implement `XmlNodeRendererInterface`:
+The [XML renderer](/2.x/xml/) will automatically attempt to convert any AST nodes to XML by inspecting the name of the block/inline node and its attributes. Typed properties that have not been initialized are left out. You can instead control the XML element name and attributes by making your renderer implement `XmlNodeRendererInterface`:
 
 ```php
 use League\CommonMark\Node\Node;

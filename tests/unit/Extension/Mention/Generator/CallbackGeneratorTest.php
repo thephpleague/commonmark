@@ -24,7 +24,7 @@ final class CallbackGeneratorTest extends TestCase
 {
     public function testWithStringReturn(): void
     {
-        $generator = new CallbackGenerator(static function (Mention $mention) {
+        $generator = new CallbackGenerator(static function (Mention $mention): Mention {
             // Stuff the three params into the URL just to prove we received them all properly
             $mention->setUrl(\sprintf('https://www.example.com/%s/%s/%s', $mention->getIdentifier(), $mention->getLabel(), $mention->getPrefix()));
             // Change the label
@@ -58,7 +58,7 @@ final class CallbackGeneratorTest extends TestCase
         $emphasis = new Emphasis('_');
         $emphasis->appendChild(new Text('[members only]'));
 
-        $generator = new CallbackGenerator(static function (Mention $mention) use ($emphasis) {
+        $generator = new CallbackGenerator(static function (Mention $mention) use ($emphasis): Emphasis {
             // Pretend callback does some access logic to determine visibility.
             return $emphasis;
         });
@@ -76,7 +76,7 @@ final class CallbackGeneratorTest extends TestCase
     {
         $this->expectException(LogicException::class);
 
-        $generator = new CallbackGenerator(static function (Mention $mention) {
+        $generator = new CallbackGenerator(static function (Mention $mention): Mention {
             // This ensures that if the URL is not set, but the mention is
             // returned (which is inherited from AbstractInline, then an
             // exception is properly thrown.
@@ -90,7 +90,7 @@ final class CallbackGeneratorTest extends TestCase
     {
         $this->expectException(LogicException::class);
 
-        $generator = new CallbackGenerator(static function (Mention $mention) {
+        $generator = new CallbackGenerator(static function (Mention $mention): Mention {
             // Test what happens when returning a new mention without a URL
             return new Mention('test', '@', 'foo');
         });
@@ -102,7 +102,7 @@ final class CallbackGeneratorTest extends TestCase
     {
         $this->expectException(LogicException::class);
 
-        $generator = new CallbackGenerator(static function () {
+        $generator = new CallbackGenerator(static function (): \stdClass {
             return new \stdClass(); // something that is not a string or null
         });
 

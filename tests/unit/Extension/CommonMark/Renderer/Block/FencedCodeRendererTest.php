@@ -49,11 +49,11 @@ final class FencedCodeRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('pre', $result->getTagName());
 
         $code = $result->getContents(false);
-        $this->assertTrue($code instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $code);
         $this->assertEquals('code', $code->getTagName());
         $this->assertStringContainsString('bar language-php', $code->getAttribute('class'));
         $this->assertStringContainsString('hello world', $code->getContents(true));
@@ -73,11 +73,11 @@ final class FencedCodeRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('pre', $result->getTagName());
 
         $code = $result->getContents(false);
-        $this->assertTrue($code instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $code);
         $this->assertEquals('code', $code->getTagName());
         $this->assertEquals('bar', $code->getAttribute('class'));
         $this->assertStringContainsString('hello world', $code->getContents(true));

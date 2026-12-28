@@ -28,7 +28,7 @@ final class AbstractBlockTest extends TestCase
         $block = new class extends AbstractBlock {
         };
 
-        $parent = $this->createMock(AbstractBlock::class);
+        $parent = $this->createStub(AbstractBlock::class);
         self::getMethod('setParent')->invoke($block, $parent);
         $this->assertSame($parent, $block->parent());
 
