@@ -131,6 +131,10 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['/\\evil.example', true];
         yield ['https://evil.example\\@mysite.com', true];
 
+        // A trailing dot denotes the DNS root and doesn't change the host
+        yield ['https://mysite.com./page', false];
+        yield ['https://evil.example./page', true];
+
         // Userinfo and ports aren't part of the host
         yield ['https://mysite.com@evil.example', true];
         yield ['https://evil.example#@mysite.com', true];
@@ -196,6 +200,12 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/', true];
         yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/i', true];
         yield ['m%C3%BCnchen.example', '/(^|\.)m%C3%BCnchen\.example$/', true];
+
+        // A trailing dot denotes the DNS root and doesn't change the host
+        yield ['colinodell.com.', 'colinodell.com', true];
+        yield ['colinodell.com', 'colinodell.com.', true];
+        yield ['www.colinodell.com.', '/(^|\.)colinodell\.com$/', true];
+        yield ['colinodell.com.evil.example.', 'colinodell.com', false];
 
         // Subdomains won't match unless using regex
         yield ['www.colinodell.com', 'colinodell.com', false];

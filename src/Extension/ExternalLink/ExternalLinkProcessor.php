@@ -126,13 +126,16 @@ final class ExternalLinkProcessor
      */
     public static function hostMatches(string $host, $compareTo): bool
     {
+        // A trailing dot denotes the DNS root, so "example.com." is the same host as "example.com"
+        $host = \rtrim($host, '.');
+
         // Host names are case-insensitive
         foreach ((array) $compareTo as $c) {
             if (\strpos($c, '/') === 0) {
                 if (\preg_match($c . 'i', $host)) {
                     return true;
                 }
-            } elseif (\mb_strtolower($c, 'UTF-8') === \mb_strtolower($host, 'UTF-8')) {
+            } elseif (\mb_strtolower(\rtrim($c, '.'), 'UTF-8') === \mb_strtolower($host, 'UTF-8')) {
                 return true;
             }
         }
