@@ -170,6 +170,26 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
             'input'   => '(a)"b" c',
             'output'  => "<p>(a)“b” c</p>\n",
         ];
+
+        yield 'double quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => 'The film ("*Metropolis*")',
+            'output'  => "<p>The film (“<em>Metropolis</em>”)</p>\n",
+        ];
+
+        yield 'double quote between an opening bracket and other punctuation opens a quotation' => [
+            'input'   => 'He agreed ["..."]',
+            'output'  => "<p>He agreed [“…”]</p>\n",
+        ];
+
+        yield 'single quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => "The film ('*Metropolis*')",
+            'output'  => "<p>The film (‘<em>Metropolis</em>’)</p>\n",
+        ];
+
+        yield 'quote between an opening bracket and a space does not open a quotation' => [
+            'input'   => '(" a")',
+            'output'  => "<p>(” a”)</p>\n",
+        ];
     }
 
     public function testDoubleQuoteAfterClosingBracketUsesCustomQuoteCharacters(): void
