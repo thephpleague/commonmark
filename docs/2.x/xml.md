@@ -65,4 +65,6 @@ $environment = new Environment(['xml' => ['max_indentation_level' => 0]]);
 
 ## Customizing the XML Output
 
+By default, the XML renderer uses `<custom_block_anonymous>` and `<custom_inline_anonymous>` for custom blocks and inlines defined as anonymous classes.
+
 See the [rendering documentation](/2.x/customization/rendering/#xml-rendering) for information on customizing the XML output.

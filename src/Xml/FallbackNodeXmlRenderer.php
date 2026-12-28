@@ -40,7 +40,8 @@ final class FallbackNodeXmlRenderer implements XmlNodeRendererInterface
         }
 
         $type      = $node instanceof AbstractBlock ? 'block' : 'inline';
-        $shortName = \strtolower((new \ReflectionClass($node))->getShortName());
+        $class     = new \ReflectionClass($node);
+        $shortName = $class->isAnonymous() ? 'anonymous' : \strtolower($class->getShortName());
 
         return $this->classCache[$className] = \sprintf('custom_%s_%s', $type, $shortName);
     }
