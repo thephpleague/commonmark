@@ -57,6 +57,12 @@ final class QuoteParser implements InlineParserInterface
         $canOpen                        = $leftFlanking && ! $rightFlanking;
         $canClose                       = $rightFlanking;
 
+        // As in cmark, a single quote right after `]` or `)` can't open a quotation, as in `[Foo](/url)'s`.
+        // Double quotes still can: they're never apostrophes, and unpaired ones would lose any custom quote characters.
+        if ($char === Quote::SINGLE_QUOTE && ($charBefore === ']' || $charBefore === ')')) {
+            $canOpen = false;
+        }
+
         // Kept so an unpaired double quote can still be turned into the right curly quote
         $node = new Quote($char, ['delim' => true, 'can_close' => $canClose]);
         $inlineContext->getContainer()->appendChild($node);
