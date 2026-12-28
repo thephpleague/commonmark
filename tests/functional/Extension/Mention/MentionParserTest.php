@@ -79,7 +79,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See#123 for more information.';
         $expected = '<p>See#123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '#', '\d+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '#', '\d+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -95,7 +95,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '@', '\d+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '@', '\d+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -111,7 +111,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $mentionParser = new MentionParser('test', '#', '[a-z]+', $this->createMock(MentionGeneratorInterface::class));
+        $mentionParser = new MentionParser('test', '#', '[a-z]+', $this->createStub(MentionGeneratorInterface::class));
 
         $environment = new Environment();
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -127,7 +127,7 @@ final class MentionParserTest extends TestCase
         $input    = 'See #123 for more information.';
         $expected = '<p>See #123 for more information.</p>';
 
-        $returnsNull = $this->createMock(MentionGeneratorInterface::class);
+        $returnsNull = $this->createStub(MentionGeneratorInterface::class);
         $returnsNull->method('generateMention')->willReturn(null);
 
         $mentionParser = new MentionParser('test', '#', '\d+', $returnsNull);
@@ -143,7 +143,7 @@ final class MentionParserTest extends TestCase
 
     public function testMentionParserUsingCallback(): void
     {
-        $callable = static function (Mention $mention) {
+        $callable = static function (Mention $mention): Mention {
             // Stuff the three params into the URL just to prove we received them all properly
             $mention->setUrl(\sprintf('https://www.example.com/%s/%s/%s', $mention->getIdentifier(), $mention->getLabel(), $mention->getPrefix()));
             // Change the label
@@ -168,7 +168,7 @@ final class MentionParserTest extends TestCase
 
     public function testMentionParserUsingCallbackReturnsAbstractInline(): void
     {
-        $callable = static function (Mention $mention) {
+        $callable = static function (Mention $mention): Emphasis {
             // Pretend callback does some access logic to determine visibility.
             $emphasis = new Emphasis('*');
             $emphasis->appendChild(new Text('[members only]'));

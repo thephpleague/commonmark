@@ -49,7 +49,7 @@ final class ListBlockRendererTest extends TestCase
 
         $result = $this->renderer->render($list, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('ol', $result->getTagName());
         $this->assertSame($expectedAttributeValue, $result->getAttribute('start'));
         $this->assertStringContainsString('::children::', $result->getContents(true));
@@ -78,7 +78,7 @@ final class ListBlockRendererTest extends TestCase
 
         $result = $this->renderer->render($list, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('ul', $result->getTagName());
         $this->assertStringContainsString('::children::', $result->getContents(true));
         $this->assertEquals(['id' => 'foo'], $result->getAllAttributes());

@@ -91,7 +91,7 @@ EOT;
                 'github_handle' => [
                     'prefix'    => '@',
                     'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w)',
-                    'generator' => static function (Mention $mention) {
+                    'generator' => static function (Mention $mention): Mention {
                         $mention->setUrl(\sprintf('https://github.com/%s', $mention->getIdentifier()));
 
                         return $mention;
