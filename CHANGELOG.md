@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.12.0] - 2026-12-28
+
 ### Added
 - Added `TransparentDelimiterProcessorInterface`, a marker interface for delimiter processors whose delimiters shouldn't stop the ones next to them from opening or closing (#1256)
 - Added the `embed/max_embeds` configuration option, which limits how many URLs the `EmbedExtension` embeds in each document (GHSA-5gh6-chcf-gvwv)
@@ -1101,7 +1103,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.11.5...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.0...HEAD
+[2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
 [2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
 [2.11.4]: https://github.com/thephpleague/commonmark/compare/2.11.3...2.11.4
 [2.11.3]: https://github.com/thephpleague/commonmark/compare/2.11.2...2.11.3
