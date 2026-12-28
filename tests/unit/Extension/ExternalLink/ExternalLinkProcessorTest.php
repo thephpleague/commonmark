@@ -156,7 +156,7 @@ final class ExternalLinkProcessorTest extends TestCase
     #[DataProvider('dataProviderForTestHostMatches')]
     public function testHostMatches(string $host, $compareTo, bool $expected): void
     {
-        $this->assertEquals($expected, ExternalLinkProcessor::hostMatches($host, $compareTo));
+        $this->assertSame($expected, ExternalLinkProcessor::hostMatches($host, $compareTo));
     }
 
     /**

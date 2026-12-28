@@ -24,7 +24,7 @@ final class HtmlElementTest extends TestCase
     public function testConstructorOneArgument(): void
     {
         $p = new HtmlElement('p');
-        $this->assertEquals('p', $p->getTagName());
+        $this->assertSame('p', $p->getTagName());
         $this->assertEmpty($p->getAllAttributes());
         $this->assertEmpty($p->getContents());
     }
@@ -32,7 +32,7 @@ final class HtmlElementTest extends TestCase
     public function testConstructorTwoArguments(): void
     {
         $img = new HtmlElement('img', ['src' => 'foo.jpg']);
-        $this->assertEquals('img', $img->getTagName());
+        $this->assertSame('img', $img->getTagName());
         $this->assertCount(1, $img->getAllAttributes());
         $this->assertEquals('foo.jpg', $img->getAttribute('src'));
         $this->assertEmpty($img->getContents());
@@ -41,7 +41,7 @@ final class HtmlElementTest extends TestCase
     public function testConstructorThreeArguments(): void
     {
         $li = new HtmlElement('li', ['class' => 'odd'], 'Foo');
-        $this->assertEquals('li', $li->getTagName());
+        $this->assertSame('li', $li->getTagName());
         $this->assertCount(1, $li->getAllAttributes());
         $this->assertEquals('odd', $li->getAttribute('class'));
         $this->assertEquals('Foo', $li->getContents());
@@ -142,14 +142,14 @@ final class HtmlElementTest extends TestCase
         $this->assertIsString($div->getContents(true));
         $this->assertEquals('<p></p><img />', $div->getContents(true));
 
-        $this->assertEquals('<div><p></p><img /></div>', $div->__toString());
+        $this->assertSame('<div><p></p><img /></div>', $div->__toString());
     }
 
     public function testToStringWithUnescapedAttribute(): void
     {
         $element = new HtmlElement('p', ['id' => 'foo', 'class' => 'test" onclick="javascript:doBadThings();'], 'click me');
 
-        $this->assertEquals('<p id="foo" class="test&quot; onclick=&quot;javascript:doBadThings();">click me</p>', $element->__toString());
+        $this->assertSame('<p id="foo" class="test&quot; onclick=&quot;javascript:doBadThings();">click me</p>', $element->__toString());
     }
 
     public function testNullContentConstructor(): void

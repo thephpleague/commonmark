@@ -32,10 +32,10 @@ final class QuoteProcessorTest extends TestCase
 
         $processor = QuoteProcessor::createSingleQuoteProcessor();
 
-        $this->assertEquals("'", $processor->getOpeningCharacter());
-        $this->assertEquals("'", $processor->getClosingCharacter());
-        $this->assertEquals(1, $processor->getMinLength());
-        $this->assertEquals(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
+        $this->assertSame("'", $processor->getOpeningCharacter());
+        $this->assertSame("'", $processor->getClosingCharacter());
+        $this->assertSame(1, $processor->getMinLength());
+        $this->assertSame(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
 
         $opener = new Text();
         $closer = new Text();
@@ -52,10 +52,10 @@ final class QuoteProcessorTest extends TestCase
 
         $processor = QuoteProcessor::createDoubleQuoteProcessor();
 
-        $this->assertEquals('"', $processor->getOpeningCharacter());
-        $this->assertEquals('"', $processor->getClosingCharacter());
-        $this->assertEquals(1, $processor->getMinLength());
-        $this->assertEquals(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
+        $this->assertSame('"', $processor->getOpeningCharacter());
+        $this->assertSame('"', $processor->getClosingCharacter());
+        $this->assertSame(1, $processor->getMinLength());
+        $this->assertSame(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
 
         $opener = new Text();
         $closer = new Text();

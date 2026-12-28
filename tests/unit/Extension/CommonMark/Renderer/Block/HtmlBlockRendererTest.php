@@ -98,7 +98,7 @@ final class HtmlBlockRendererTest extends TestCase
         $result = $this->renderer->render($block, $fakeRenderer);
 
         $this->assertIsString($result);
-        $this->assertEquals('', $result);
+        $this->assertSame('', $result);
     }
 
     public function testRenderWithInvalidType(): void
