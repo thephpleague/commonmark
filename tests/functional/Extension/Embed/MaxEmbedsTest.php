@@ -19,6 +19,7 @@ use League\CommonMark\Extension\Embed\EmbedExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Tests\Unit\Extension\Embed\FakeAdapter;
 use League\Config\Exception\InvalidConfigurationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MaxEmbedsTest extends TestCase
@@ -28,6 +29,7 @@ final class MaxEmbedsTest extends TestCase
      *
      * @param array<string, mixed> $config
      */
+    #[DataProvider('provideLimits')]
     public function testLimitsEmbedsPerDocument(array $config, int $expected): void
     {
         $converter = $this->createConverter($config, $adapter = new FakeAdapter());

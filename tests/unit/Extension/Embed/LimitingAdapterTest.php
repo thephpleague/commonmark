@@ -15,6 +15,7 @@ namespace League\CommonMark\Tests\Unit\Extension\Embed;
 
 use League\CommonMark\Extension\Embed\Embed;
 use League\CommonMark\Extension\Embed\LimitingAdapter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class LimitingAdapterTest extends TestCase
@@ -22,6 +23,7 @@ final class LimitingAdapterTest extends TestCase
     /**
      * @dataProvider provideLimits
      */
+    #[DataProvider('provideLimits')]
     public function testOnlyPassesTheFirstEmbeds(int $limit, int $expected): void
     {
         $embeds = [new Embed('https://example.com/1'), new Embed('https://example.com/2'), new Embed('https://example.com/3')];

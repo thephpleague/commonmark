@@ -25,6 +25,7 @@ use League\CommonMark\Extension\Embed\Bridge\OscaroteroEmbedAdapter;
 use League\CommonMark\Extension\Embed\Embed;
 use League\CommonMark\Extension\Embed\EmbedExtension;
 use League\CommonMark\MarkdownConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
@@ -60,6 +61,7 @@ final class OscaroteroEmbedAdapterFailureTest extends TestCase
     /**
      * @dataProvider provideFailingUrls
      */
+    #[DataProvider('provideFailingUrls')]
     public function testFailureUsesTheLinkFallback(string $url): void
     {
         $this->assertSame(
@@ -71,6 +73,7 @@ final class OscaroteroEmbedAdapterFailureTest extends TestCase
     /**
      * @dataProvider provideFailingUrls
      */
+    #[DataProvider('provideFailingUrls')]
     public function testFailureUsesTheRemoveFallback(string $url): void
     {
         $this->assertSame(
@@ -93,6 +96,7 @@ final class OscaroteroEmbedAdapterFailureTest extends TestCase
     /**
      * @dataProvider provideFailingUrls
      */
+    #[DataProvider('provideFailingUrls')]
     public function testOtherUrlsAreStillEmbeddedAfterAFailure(string $url): void
     {
         $html = $this->convert(self::GOOD_URL . "\n\n" . $url . "\n\n" . self::GOOD_URL);
@@ -106,6 +110,7 @@ final class OscaroteroEmbedAdapterFailureTest extends TestCase
     /**
      * @dataProvider provideRetrySecondsShorterThanTheSlowUrl
      */
+    #[DataProvider('provideRetrySecondsShorterThanTheSlowUrl')]
     public function testUrlsAreNotFetchedOneByOneAfterTheTimeLimit(float $retrySeconds): void
     {
         $html = $this->convert(self::GOOD_URL . "\n\n" . self::SLOW_BROKEN_URL, 'link', null, $retrySeconds);
