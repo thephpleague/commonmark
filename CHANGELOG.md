@@ -13,6 +13,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
 - Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
 - Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
+- Fixed `XmlRenderer` producing XML that parsers reject when the document contains characters XML doesn't allow, such as most control characters (also when written like `&#x1B;`); they're now replaced with U+FFFD, as in cmark
 
 ## [2.12.1] - 2026-12-29
 

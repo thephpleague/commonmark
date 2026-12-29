@@ -53,6 +53,10 @@ Alternatively, if you already have a `Document` object you want to visualize in 
 
 Like with `CommonMarkConverter::convert()`, the `renderDocument()` actually returns an instance of `League\CommonMark\Output\RenderedContentInterface`.  You can cast this (implicitly, as shown above, or explicitly) to a `string` or call `getContent()` to get the final XML output.
 
+## Characters Not Allowed in XML
+
+XML 1.0 doesn't allow most control characters, nor U+FFFE and U+FFFF. If the document contains any of them, they are replaced with the replacement character `U+FFFD`, so that XML parsers accept the output.
+
 ## Indentation
 
 Nested elements are indented by four spaces per level, up to the `xml/max_indentation_level` [configuration option](/2.x/configuration/) (default: `16`).  Elements nested more deeply than that are still rendered in full - they simply don't get indented any further, which keeps the size of the output proportional to the size of the document instead of growing quadratically with its depth.
