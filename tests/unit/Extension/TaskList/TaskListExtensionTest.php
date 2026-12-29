@@ -160,7 +160,7 @@ EOT;
             $converter->convert("- {.done}\n  [x] Ship it")->getContent()
         );
         $this->assertStringContainsString(
-            '<li><input checked="" disabled="" type="checkbox"> bar</li>',
+            '<p><input checked="" disabled="" type="checkbox"> bar</p>',
             $converter->convert("- [^1]: note\n\n  [x] bar\n\n[^1]")->getContent()
         );
     }

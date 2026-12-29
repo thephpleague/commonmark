@@ -10,6 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the Autolink extension not linking an email address at the end of underscore emphasis, such as `_foo@example.com_`; now it's linked, as on GitHub (#1249)
 - Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external (#1279)
 - Fixed links to a non-ASCII `external_link/internal_hosts` host, such as `münchen.example`, being treated as external unless the host is percent-encoded in the configuration; regexes still need the encoded form (#1278)
+- Fixed a blank line after a footnote definition not making the list, list item or description around it loose; `Footnote` blocks no longer include trailing blank lines in their line ranges (#1282)
 - Fixed autolinked URLs being cut off at the first combining mark or zero-width (non-)joiner in the path, query, or fragment, such as the vowel signs in `https://hi.wikipedia.org/wiki/हिन्दी` (#1275)
 - Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
 - Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)

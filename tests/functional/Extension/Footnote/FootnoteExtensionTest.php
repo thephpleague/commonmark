@@ -16,10 +16,14 @@ namespace League\CommonMark\Tests\Functional\Extension\Footnote;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
+use League\CommonMark\Extension\Footnote\Node\Footnote;
 use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Node\Query;
+use League\CommonMark\Parser\MarkdownParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -290,5 +294,68 @@ final class FootnoteExtensionTest extends TestCase
 
         $this->assertSame(1, \substr_count($html, 'id="fnref:a__2"'));
         $this->assertSame(1, \substr_count($html, 'id="fnref:a__3"'));
+    }
+
+    /**
+     * @dataProvider provideListsWithFootnotes
+     */
+    #[DataProvider('provideListsWithFootnotes')]
+    public function testBlankLineAfterFootnoteMakesListLoose(string $input, string $expectedList): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $this->assertSame($expectedList, (string) (new MarkdownConverter($environment))->convert($input));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideListsWithFootnotes(): iterable
+    {
+        yield 'blank line before the next item' => ["- a\n- [^1]: n\n\n- b\n", "<ul>\n<li>\n<p>a</p>\n</li>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"];
+        yield 'blank line before the next block of the item' => ["- [^1]: n\n\n  b\n", "<ul>\n<li>\n<p>b</p>\n</li>\n</ul>\n"];
+        yield 'blank line after an empty footnote' => ["- [^1]:\n\n- b\n", "<ul>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"];
+        yield 'blank line after a footnote ending with a list' => ["- [^1]: n\n\n      - x\n\n- b\n", "<ul>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"];
+        yield 'blank line after a footnote in a footnote' => ["- [^1]: [^2]: m\n\n- b\n", "<ul>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"];
+        yield 'blank line after a footnote in a nested list' => ["- a\n  - [^1]: n\n\n- c\n", "<ul>\n<li>\n<p>a</p>\n<ul>\n<li></li>\n</ul>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>\n"];
+        yield 'blank line before the next block of a description' => ["T\n: [^1]: n\n\n  b\n", "<dl>\n<dt>T</dt>\n<dd><p>b</p></dd>\n</dl>\n"];
+        yield 'no blank line' => ["- a\n- [^1]: n\n- b\n", "<ul>\n<li>a</li>\n<li></li>\n<li>b</li>\n</ul>\n"];
+        yield 'no blank line after a lazy continuation line' => ["- [^1]: n\nlazy\n- b\n", "<ul>\n<li></li>\n<li>b</li>\n</ul>\n"];
+        yield 'blank line inside the footnote only' => ["- [^1]: n\n\n      m\n- b\n", "<ul>\n<li></li>\n<li>b</li>\n</ul>\n"];
+        yield 'blank line after the last item' => ["- a\n- [^1]: n\n\n", "<ul>\n<li>a</li>\n<li></li>\n</ul>\n"];
+    }
+
+    /**
+     * @dataProvider provideFootnoteLineRanges
+     */
+    #[DataProvider('provideFootnoteLineRanges')]
+    public function testFootnoteLineRange(string $definition, int $expectedEndLine): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $document = (new MarkdownParser($environment))->parse("Here[^1]\n\n" . $definition);
+        $footnote = (new Query())->where(Query::type(Footnote::class))->findOne($document);
+
+        $this->assertInstanceOf(Footnote::class, $footnote);
+        $this->assertSame(3, $footnote->getStartLine());
+        $this->assertSame($expectedEndLine, $footnote->getEndLine());
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function provideFootnoteLineRanges(): iterable
+    {
+        yield 'one line' => ['[^1]: a', 3];
+        yield 'trailing blank lines' => ["[^1]: a\n\n\n", 3];
+        yield 'followed by another block' => ["[^1]: a\n\n# b\n", 3];
+        yield 'several paragraphs' => ["[^1]: a\n\n    b\n    c\n\n", 6];
+        yield 'nested blocks' => ["[^1]: a\n\n    > - b\n    > - c\n\nd\n", 6];
+        yield 'empty' => ["[^1]:\n\nb\n", 3];
     }
 }
