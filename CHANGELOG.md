@@ -7,8 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-
-- Footnotes no longer get `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the `<li>` keeps its native role, and the list around it is still marked as `doc-endnotes`
+- Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
 
 ## [2.12.1] - 2026-12-29
 
