@@ -90,7 +90,7 @@ final class ExternalLinkProcessorTest extends TestCase
 
         $expected = '<p><a href="https://m%C3%BCnchen.example">a</a> <a href="https://M%C3%9CNCHEN.example">https://MÜNCHEN.example</a> <a href="https://www.k%C3%B6ln.example">c</a> <a rel="noopener noreferrer" href="https://munchen.example">d</a></p>';
 
-        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['münchen.example', '/(^|\.)köln\.example$/']]]));
+        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['münchen.example', 'www.köln.example']]]));
     }
 
     /**
@@ -211,10 +211,12 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['M%C3%9CNCHEN.example', 'münchen.example', true];
         yield ['münchen.example', 'm%C3%BCnchen.example', true];
         yield ['m%C3%BCnchen.example', 'm%C3%BCnchen.example', true];
-        yield ['www.m%C3%BCnchen.example', '/(^|\.)münchen\.example$/', true];
-        yield ['M%C3%9CNCHEN.example', '/^münchen\.example$/u', true];
         yield ['m%C3%BCnchen.example', 'munchen.example', false];
         yield ['www.m%C3%BCnchen.example', 'münchen.example', false];
+
+        // Regexes see the host as it is in the link, so "é" can't pass for a word boundary
+        yield ['%C3%A9mysite.com', '/(?<![\w-])mysite\.com$/', false];
+        yield ['%C3%A9mysite.com', '/(^|[^a-z0-9-])mysite\.com$/', false];
 
         // Subdomains won't match unless using regex
         yield ['www.colinodell.com', 'colinodell.com', false];
