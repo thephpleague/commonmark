@@ -1,3 +1,6 @@
 parameters:
     ignoreErrors:
         - '#\[BC\] CHANGED: The number of required arguments for League\\CommonMark\\Extension\\TableOfContents\\TableOfContentsGenerator\#__construct\(\) increased from 4 to 5#'
+        # `self` is the same type as the class's own name, but the checker compares them as text
+        - '/\[BC\] CHANGED: The return type of ([\w\\]+)(?:#|::)\w+\(\) changed from \1((?:\|null)?) to the non-covariant self\2$/'
+        - '/\[BC\] CHANGED: The parameter \$\w+ of ([\w\\]+)(?:#|::)\w+\(\) changed from \1((?:\|null)?) to a non-contravariant self\2$/'
