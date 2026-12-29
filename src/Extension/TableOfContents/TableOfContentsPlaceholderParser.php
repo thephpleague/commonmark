@@ -57,8 +57,9 @@ final class TableOfContentsPlaceholderParser extends AbstractBlockContinueParser
                     return BlockStart::none();
                 }
 
-                // The placeholder must be the only thing on the line
-                if ($cursor->matchInPlace('/\G' . \preg_quote($placeholder, '/') . '$/') === null) {
+                // The placeholder must be the only thing on the line. As in a paragraph, up to three spaces
+                // may come before it, and any spaces or tabs after it.
+                if ($cursor->matchInPlace('/\G {0,3}' . \preg_quote($placeholder, '/') . '[ \t]*+$/') === null) {
                     return BlockStart::none();
                 }
 
