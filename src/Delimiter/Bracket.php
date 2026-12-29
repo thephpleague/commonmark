@@ -18,13 +18,13 @@ use League\CommonMark\Node\Node;
 final class Bracket
 {
     private Node $node;
-    private ?Bracket $previous;
+    private ?self $previous;
     private bool $hasNext = false;
     private int $position;
     private bool $image;
     private bool $active = true;
 
-    public function __construct(Node $node, ?Bracket $previous, int $position, bool $image)
+    public function __construct(Node $node, ?self $previous, int $position, bool $image)
     {
         $this->node     = $node;
         $this->previous = $previous;
@@ -37,7 +37,7 @@ final class Bracket
         return $this->node;
     }
 
-    public function getPrevious(): ?Bracket
+    public function getPrevious(): ?self
     {
         return $this->previous;
     }

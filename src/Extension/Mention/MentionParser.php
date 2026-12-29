@@ -75,12 +75,12 @@ final class MentionParser implements InlineParserInterface
         return true;
     }
 
-    public static function createWithStringTemplate(string $name, string $prefix, string $mentionRegex, string $urlTemplate): MentionParser
+    public static function createWithStringTemplate(string $name, string $prefix, string $mentionRegex, string $urlTemplate): self
     {
         return new self($name, $prefix, $mentionRegex, new StringTemplateLinkGenerator($urlTemplate));
     }
 
-    public static function createWithCallback(string $name, string $prefix, string $mentionRegex, callable $callback): MentionParser
+    public static function createWithCallback(string $name, string $prefix, string $mentionRegex, callable $callback): self
     {
         return new self($name, $prefix, $mentionRegex, new CallbackGenerator($callback));
     }
