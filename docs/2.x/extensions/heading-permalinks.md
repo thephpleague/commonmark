@@ -287,6 +287,8 @@ Then targeting the `html_class` given in the configuration in your CSS:
  */
 .heading-permalink::after {
   display: inline-block;
+  width: 1em;
+  height: 1em;
   content: "";
   /**
    * Octicon Link (https://iconify.design/icon-sets/octicon/link.html)
