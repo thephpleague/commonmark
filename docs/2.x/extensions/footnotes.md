@@ -213,7 +213,11 @@ Then target the `backref_class` given in the configuration in your CSS:
  */
 .footnote-backref::after {
   display: inline-block;
+  width: 1em;
+  height: 1em;
   content: "";
+  /* Gives screen readers a name for the link; older browsers ignore this line */
+  content: "" / "Back to reference";
   /**
    * Octicon Link (https://iconify.design/icon-sets/octicon/link.html)
    * [Pro Tip] Use an SVG URL encoder (https://yoksel.github.io/url-encoder).
