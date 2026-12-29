@@ -7,7 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown
+- Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown; a document that starts with `--- ` as a thematic break and has another `---` line is now read as front matter too, as it already was without the space (#1287)
 
 ## [2.12.1] - 2026-12-29
 
