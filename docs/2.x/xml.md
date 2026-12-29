@@ -55,7 +55,7 @@ Like with `CommonMarkConverter::convert()`, the `renderDocument()` actually retu
 
 ## Characters Not Allowed in XML
 
-XML 1.0 doesn't allow most control characters, nor U+FFFE and U+FFFF. If the document contains any of them, they are replaced with the replacement character `U+FFFD`, so that XML parsers accept the output.
+XML 1.0 doesn't allow most ASCII control characters, nor U+FFFE and U+FFFF. If the document contains any of them, they are replaced with the replacement character `U+FFFD`, so that XML parsers accept the output.
 
 ## Indentation
 
