@@ -7,6 +7,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown; a document that starts with `--- ` as a thematic break and has another `---` line is now read as front matter too, as it already was without the space (#1287)
+- Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
 - Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
 
 ## [2.12.1] - 2026-12-29
