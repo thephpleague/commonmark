@@ -23,7 +23,7 @@ use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
  * Provides regular expressions and utilities for parsing Markdown
  *
  * All of the PARTIAL_ regex constants assume that they'll be used in case-insensitive searches
- * All other complete regexes provided by this class (either via constants or methods) will have case-insensitivity enabled.
+ * Complete regexes include the appropriate flags for each pattern.
  *
  * @phpcs:disable Generic.Strings.UnnecessaryStringConcat.Found
  *
@@ -224,7 +224,7 @@ final class RegexHelper
             case HtmlBlock::TYPE_4:
                 return '/^<![A-Z]/i';
             case HtmlBlock::TYPE_5_CDATA:
-                return '/^<!\[CDATA\[/i';
+                return '/^<!\[CDATA\[/';
             case HtmlBlock::TYPE_6_BLOCK_ELEMENT:
                 return '%^</?+(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[123456]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:\s++|[/]?+[>]|$)%i';
             case HtmlBlock::TYPE_7_MISC_ELEMENT:

@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed lowercase and mixed-case variants of `<![CDATA[` starting HTML blocks and interrupting paragraphs
+
 ## [2.11.5] - 2026-12-25
 
 ### Changed
