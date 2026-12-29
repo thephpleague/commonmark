@@ -59,65 +59,69 @@ final class HeadingPermalinkProcessor implements EnvironmentAwareInterface
             $idPrefix .= '-';
         }
 
-        $headings = [];
-        foreach ($e->getDocument()->iterator(NodeIterator::FLAG_BLOCKS_ONLY) as $node) {
-            if ($node instanceof Heading && $node->getLevel() >= $min && $node->getLevel() <= $max) {
-                $headings[] = $node;
-            }
-        }
-
-        // Ids set explicitly (e.g. via the Attributes extension) are kept as-is, so
-        // collect them up front: a generated slug must not reuse one, no matter
-        // whether the heading carrying it comes before or after the generated one.
+        $headings  = [];
         $customIds = [];
-        if ($applyToHeading) {
-            foreach ($headings as $heading) {
-                $existingId = self::existingId($heading);
-                if ($existingId !== null) {
-                    $customIds[$existingId] = true;
-                }
+
+        foreach ($e->getDocument()->iterator(NodeIterator::FLAG_BLOCKS_ONLY) as $node) {
+            if (! ($node instanceof Heading && $node->getLevel() >= $min && $node->getLevel() <= $max)) {
+                continue;
+            }
+
+            $customId   = $applyToHeading ? self::getCustomId($node) : null;
+            $headings[] = [$node, $customId];
+
+            if ($customId !== null && $this->slugNormalizer instanceof UniqueSlugNormalizerInterface) {
+                $customIds[$customId] = true;
             }
         }
 
-        foreach ($headings as $heading) {
-            $this->addHeadingLink($heading, $slugLength, $idPrefix, $applyToHeading, $headingClass, $customIds);
+        $colliding = [];
+
+        // Each heading is finished before the next one is normalized, as custom normalizers may look at the IDs of earlier headings
+        foreach ($headings as [$heading, $customId]) {
+            $slug = $this->generateSlug($heading, StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]), $slugLength);
+
+            if ($customId === null && isset($customIds[$slug])) {
+                $colliding[] = [$heading, $slug];
+                continue;
+            }
+
+            $this->addHeadingLink($heading, $customId ?? $slug, $idPrefix, $applyToHeading, $headingClass);
+        }
+
+        // These go last so that the other headings keep the slugs they would have had anyway
+        foreach ($colliding as [$heading, $baseSlug]) {
+            $slug = $baseSlug;
+
+            // Retrying with the slug instead of the heading's text, which can be much longer, keeps this linear
+            while (isset($customIds[$slug])) {
+                // Each ID can only collide once, which also ends the loop if a custom normalizer keeps returning it
+                unset($customIds[$slug]);
+                $slug = $this->generateSlug($heading, $baseSlug, $slugLength);
+            }
+
+            $this->addHeadingLink($heading, $slug, $idPrefix, $applyToHeading, $headingClass);
         }
     }
 
-    private static function existingId(Heading $heading): ?string
+    private function generateSlug(Heading $heading, string $text, int $slugLength): string
+    {
+        return $this->slugNormalizer->normalize($text, [
+            'node' => $heading,
+            'length' => $slugLength,
+        ]);
+    }
+
+    private static function getCustomId(Heading $heading): ?string
     {
         // The id may have been set by other code, so it isn't guaranteed to be a usable string
-        $existingId = $heading->data->has('attributes/id') ? $heading->data->get('attributes/id') : null;
+        $id = $heading->data->has('attributes/id') ? $heading->data->get('attributes/id') : null;
 
-        return \is_string($existingId) && $existingId !== '' ? $existingId : null;
+        return \is_string($id) && $id !== '' ? $id : null;
     }
 
-    /**
-     * @param array<string, true> $customIds
-     */
-    private function addHeadingLink(Heading $heading, int $slugLength, string $idPrefix, bool $applyToHeading, string $headingClass, array $customIds): void
+    private function addHeadingLink(Heading $heading, string $slug, string $idPrefix, bool $applyToHeading, string $headingClass): void
     {
-        $existingId = $applyToHeading ? self::existingId($heading) : null;
-
-        if ($existingId !== null) {
-            $slug = $existingId;
-        } else {
-            $text = StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]);
-            $slug = $this->slugNormalizer->normalize($text, [
-                'node' => $heading,
-                'length' => $slugLength,
-            ]);
-
-            // Asking the unique normalizer again hands out the next suffix
-            // ("installation-1", "installation-2", ...) until the slug is free.
-            while ($this->slugNormalizer instanceof UniqueSlugNormalizerInterface && isset($customIds[$slug])) {
-                $slug = $this->slugNormalizer->normalize($text, [
-                    'node' => $heading,
-                    'length' => $slugLength,
-                ]);
-            }
-        }
-
         if ($applyToHeading) {
             $heading->data->set('attributes/id', $idPrefix . $slug);
         }

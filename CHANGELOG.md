@@ -7,7 +7,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed duplicate heading ids when a custom `{#id}` (with `apply_id_to_heading`) matched the slug generated for another heading; the generated slug now gets the next numeric suffix (#1280)
 - Fixed the Autolink extension not linking an email address at the end of underscore emphasis, such as `_foo@example.com_`; now it's linked, as on GitHub (#1249)
 - Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external (#1279)
 - Fixed links to a non-ASCII `external_link/internal_hosts` host, such as `münchen.example`, being treated as external unless the host is percent-encoded in the configuration; regexes still need the encoded form (#1278)
@@ -17,6 +16,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
 - Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
 - Fixed the later lines of a description that has a tab after the colon keeping part of their indentation, which nested the items of a list and added spaces to indented code; a new paragraph now needs to line up with the description's text, as it already did with spaces (#1277)
+- Fixed SmartPunct ignoring the configured `double_quote_opener` and `double_quote_closer` for double quotes without a pair, such as at the start of each paragraph of a longer quotation (#1281)
+- Fixed SmartPunct replacing a configured quote character that is a straight `"` or `'` with a curly one (#1281)
+- Fixed a heading getting the same ID as another heading's custom ID, such as `{#installation}`, when `heading_permalink/apply_id_to_heading` is enabled; now the custom ID is kept and the other heading gets a different one, normally with a suffix like `-1` (#1283)
 
 ## [2.12.0] - 2026-12-28
 

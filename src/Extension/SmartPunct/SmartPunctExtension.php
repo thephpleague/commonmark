@@ -56,7 +56,10 @@ final class SmartPunctExtension implements ConfigurableExtensionInterface
                 $environment->getConfiguration()->get('smartpunct/single_quote_closer')
             ))
 
-            ->addEventListener(DocumentParsedEvent::class, new ReplaceUnpairedQuotesListener())
+            ->addEventListener(DocumentParsedEvent::class, new ReplaceUnpairedQuotesListener(
+                $environment->getConfiguration()->get('smartpunct/double_quote_opener'),
+                $environment->getConfiguration()->get('smartpunct/double_quote_closer')
+            ))
 
             ->addRenderer(Document::class, new CoreBlockRenderer\DocumentRenderer(), 0)
             ->addRenderer(Paragraph::class, new CoreBlockRenderer\ParagraphRenderer(), 0)
