@@ -31,7 +31,11 @@ final class EmailAutolinkParser implements InlineParserInterface
     // A candidate that parse() will reject is still matched, so that the next one starts where it ended
     // rather than inside it. The exception is one followed by another @: as in cmark-gfm, its domain is
     // then the next candidate's local part, so the match fails and is retried from the domain.
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
+    //
+    // An address whose domain ends with an underscore is only linked if that closes emphasis, so any
+    // underscores before the address are matched separately, leaving them for the emphasis to open with.
+    // Those followed by a dot aren't, as the dot would then match as the continuation of a domain.
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?<![A-Za-z0-9.\-_+])_++(?=(?!\.)[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -39,6 +43,18 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     // The GFM spec doesn't list - and _, but cmark-gfm accepts them
     private const RESOURCE_CHARACTERS = self::ALPHANUMERIC . '@.-_';
+
+    /** @psalm-readonly */
+    private bool $markCandidates;
+
+    /**
+     * @param bool $markCandidates Whether to mark addresses followed by underscores, so that they can be linked if those
+     *                             close emphasis. This requires the listener and renderer which AutolinkExtension registers.
+     */
+    public function __construct(bool $markCandidates = false)
+    {
+        $this->markCandidates = $markCandidates;
+    }
 
     public function getMatchDefinition(): InlineParserMatch
     {
@@ -50,7 +66,7 @@ final class EmailAutolinkParser implements InlineParserInterface
     public function parse(InlineParserContext $inlineContext): bool
     {
         $match = $inlineContext->getFullMatch();
-        // A match without an @ only continues the domain of an earlier match
+        // A match without an @ only continues the domain of an earlier match, or comes before the address
         $atPosition = \strpos($match, '@');
         if ($atPosition === false) {
             return false;
@@ -83,15 +99,28 @@ final class EmailAutolinkParser implements InlineParserInterface
         if ($resource !== '') {
             $email .= '/' . $resource;
         } elseif (! $endsWithLetter) {
+            // Underscores can be part of the domain, but not if they close emphasis (as in "_foo@example.com_"). That's
+            // not known until the delimiters are processed, so EmailAutolinkCandidateListener links those.
+            $trimmed = \rtrim($email, '_');
+            if ($this->markCandidates && \preg_match('/[A-Za-z]$/D', $trimmed) === 1) {
+                $inlineContext->getContainer()->appendChild(new EmailAutolinkCandidate($trimmed));
+            }
+
             return false;
         }
 
-        // Only a protocol autolink can contain a colon; otherwise it's a bare address
-        $url = \strpos($email, ':') === false ? 'mailto:' . $email : $email;
-
         $cursor->advanceBy(\strlen($email));
-        $inlineContext->getContainer()->appendChild(new Link($url, $email));
+        $inlineContext->getContainer()->appendChild(self::createLink($email));
 
         return true;
+    }
+
+    /**
+     * @internal
+     */
+    public static function createLink(string $address): Link
+    {
+        // Only a protocol autolink can contain a colon; otherwise it's a bare address
+        return new Link(\strpos($address, ':') === false ? 'mailto:' . $address : $address, $address);
     }
 }
