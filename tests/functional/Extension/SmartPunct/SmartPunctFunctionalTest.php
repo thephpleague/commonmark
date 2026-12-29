@@ -202,4 +202,15 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
 
         $this->assertSame("<p>(a)„b“ and <a href=\"/u\">c</a>„d“</p>\n", $html);
     }
+
+    public function testUnpairedDoubleQuotesUseCustomQuoteCharacters(): void
+    {
+        $environment = new Environment(['smartpunct' => ['double_quote_opener' => '«', 'double_quote_closer' => '»', 'single_quote_opener' => '‹', 'single_quote_closer' => '›']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("\"It's the first paragraph.\n\n\"And 'the' last.\" *a*\"")->getContent();
+
+        $this->assertSame("<p>«It’s the first paragraph.</p>\n<p>«And ‹the› last.» <em>a</em>»</p>\n", $html);
+    }
 }
