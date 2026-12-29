@@ -52,6 +52,13 @@ final class FootnoteParser extends AbstractBlockContinueParser
         return BlockContinue::none();
     }
 
+    public function closeBlock(): void
+    {
+        // Leave out trailing blank lines, as looseness checks compare the line numbers of neighboring blocks
+        $lastChild = $this->block->lastChild();
+        $this->block->setEndLine($lastChild instanceof AbstractBlock ? $lastChild->getEndLine() : $this->block->getStartLine());
+    }
+
     public function isContainer(): bool
     {
         return true;

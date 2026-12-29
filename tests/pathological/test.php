@@ -862,6 +862,24 @@ $cases = [
         'input' => static fn($n) => \str_repeat('xmpp:a@b.c2/... ', $n) . "a\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('xmpp:a@b.c2/... ', $n) . 'a</p>',
     ],
+    'Underscores that could start an email address' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('_a', $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('_a', $n) . '</p>',
+    ],
+    'Email autolinks before underscores that close nothing' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 20_000],
+        'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . 'a</p>',
+    ],
+    'Email autolinks before underscores that close emphasis' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 20_000],
+        'input' => static fn($n) => \str_repeat('_a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('<em><a href="mailto:a@b.c">a@b.c</a></em> ', $n) . 'a</p>',
+    ],
     'Repeated email autolink schemes' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 100_000, 1_000_000],
