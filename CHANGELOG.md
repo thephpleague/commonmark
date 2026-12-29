@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.12.1] - 2026-12-29
+
 ### Fixed
 - Fixed the Autolink extension not linking an email address at the end of underscore emphasis, such as `_foo@example.com_`; now it's linked, as on GitHub (#1249)
 - Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external (#1279)
@@ -1117,7 +1119,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.0...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.1...HEAD
+[2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1
 [2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
 [2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
 [2.11.4]: https://github.com/thephpleague/commonmark/compare/2.11.3...2.11.4
