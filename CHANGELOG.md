@@ -7,10 +7,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external
+- Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external (#1279)
+- Fixed links to a non-ASCII `external_link/internal_hosts` host, such as `münchen.example`, being treated as external unless the host is percent-encoded in the configuration; regexes still need the encoded form (#1278)
+- Fixed autolinked URLs being cut off at the first combining mark or zero-width (non-)joiner in the path, query, or fragment, such as the vowel signs in `https://hi.wikipedia.org/wiki/हिन्दी` (#1275)
 - Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
 - Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
 - Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
+- Fixed the later lines of a description that has a tab after the colon keeping part of their indentation, which nested the items of a list and added spaces to indented code; a new paragraph now needs to line up with the description's text, as it already did with spaces (#1277)
 
 ## [2.12.0] - 2026-12-28
 

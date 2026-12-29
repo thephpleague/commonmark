@@ -52,13 +52,13 @@ final class UrlAutolinkParser implements InlineParserInterface
         )~ixuA';
 
     // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
-    private const PATH     = '(?:/ (?:[\pL\pN\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+';
-    private const QUERY    = '(?:\? (?:[\pL\pN\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
-    private const FRAGMENT = '(?:\# (?:[\pL\pN\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
+    private const PATH     = '(?:/ (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+';
+    private const QUERY    = '(?:\? (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
+    private const FRAGMENT = '(?:\# (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
 
     // Used when a bracket is open. Stops at each "]", since scanning the whole query and then trimming it is quadratic
     // for inputs like "[ [ [ ](http://a.b/?c](http://a.b/?c](http://a.b/?c"
-    private const QUERY_PART = '(?:[\pL\pN\-._\~!$&\'\[()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
+    private const QUERY_PART = '(?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'\[()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
 
     private const PATH_QUERY_FRAGMENT_REGEX = '~' . self::PATH . self::QUERY . self::FRAGMENT . '~ixuA';
     private const LINK_TEXT_REGEX           = '~' . self::PATH . '(?:\? ' . self::QUERY_PART . ')?+' . self::FRAGMENT . '~ixuA';
