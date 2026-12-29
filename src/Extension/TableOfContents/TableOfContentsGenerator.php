@@ -25,9 +25,10 @@ use League\CommonMark\Extension\TableOfContents\Normalizer\FlatNormalizerStrateg
 use League\CommonMark\Extension\TableOfContents\Normalizer\NormalizerStrategyInterface;
 use League\CommonMark\Extension\TableOfContents\Normalizer\RelativeNormalizerStrategy;
 use League\CommonMark\Node\Block\Document;
+use League\CommonMark\Node\Inline\Newline;
 use League\CommonMark\Node\NodeIterator;
 use League\CommonMark\Node\RawMarkupContainerInterface;
-use League\CommonMark\Node\StringContainerHelper;
+use League\CommonMark\Node\StringContainerInterface;
 use League\Config\Exception\InvalidConfigurationException;
 
 final class TableOfContentsGenerator implements TableOfContentsGeneratorInterface
@@ -91,7 +92,7 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
             $toc->setEndLine($heading->getEndLine());
 
             // Create the new link
-            $link = new Link('#' . $this->fragmentPrefix . $headingLink->getSlug(), StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]));
+            $link = new Link('#' . $this->fragmentPrefix . $headingLink->getSlug(), $this->getHeadingText($heading));
 
             $listItem = new ListItem($toc->getListData());
             $listItem->setStartLine($heading->getStartLine());
@@ -146,6 +147,24 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
                 }
             }
         }
+    }
+
+    /**
+     * Unlike heading slugs, which join the lines as GitHub does, this keeps line breaks so that words stay apart
+     */
+    private function getHeadingText(Heading $heading): string
+    {
+        $text = '';
+
+        foreach ($heading->iterator() as $node) {
+            if ($node instanceof Newline) {
+                $text .= "\n";
+            } elseif ($node instanceof StringContainerInterface && ! $node instanceof RawMarkupContainerInterface) {
+                $text .= $node->getLiteral();
+            }
+        }
+
+        return $text;
     }
 
     private function getNormalizer(TableOfContents $toc): NormalizerStrategyInterface

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Extension\Autolink;
 
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
+use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\ConfigurableExtensionInterface;
 use League\Config\ConfigurationBuilderInterface;
 use Nette\Schema\Expect;
@@ -30,10 +31,13 @@ final class AutolinkExtension implements ConfigurableExtensionInterface
 
     public function register(EnvironmentBuilderInterface $environment): void
     {
-        $environment->addInlineParser(new EmailAutolinkParser());
+        $environment->addInlineParser(new EmailAutolinkParser(true));
         $environment->addInlineParser(new UrlAutolinkParser(
             $environment->getConfiguration()->get('autolink.allowed_protocols'),
             $environment->getConfiguration()->get('autolink.default_protocol'),
         ));
+        // Runs before other listeners, so that they only see the final links
+        $environment->addEventListener(DocumentParsedEvent::class, new EmailAutolinkCandidateListener(), 2000);
+        $environment->addRenderer(EmailAutolinkCandidate::class, new EmailAutolinkCandidateRenderer());
     }
 }

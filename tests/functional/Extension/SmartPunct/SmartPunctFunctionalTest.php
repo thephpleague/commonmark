@@ -170,6 +170,26 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
             'input'   => '(a)"b" c',
             'output'  => "<p>(a)“b” c</p>\n",
         ];
+
+        yield 'double quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => 'The film ("*Metropolis*")',
+            'output'  => "<p>The film (“<em>Metropolis</em>”)</p>\n",
+        ];
+
+        yield 'double quote between an opening bracket and other punctuation opens a quotation' => [
+            'input'   => 'He agreed ["..."]',
+            'output'  => "<p>He agreed [“…”]</p>\n",
+        ];
+
+        yield 'single quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => "The film ('*Metropolis*')",
+            'output'  => "<p>The film (‘<em>Metropolis</em>’)</p>\n",
+        ];
+
+        yield 'quote between an opening bracket and a space does not open a quotation' => [
+            'input'   => '(" a")',
+            'output'  => "<p>(” a”)</p>\n",
+        ];
     }
 
     public function testDoubleQuoteAfterClosingBracketUsesCustomQuoteCharacters(): void
@@ -181,5 +201,27 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
         $html = (new MarkdownConverter($environment))->convert('(a)"b" and [c](/u)"d"')->getContent();
 
         $this->assertSame("<p>(a)„b“ and <a href=\"/u\">c</a>„d“</p>\n", $html);
+    }
+
+    public function testUnpairedDoubleQuotesUseCustomQuoteCharacters(): void
+    {
+        $environment = new Environment(['smartpunct' => ['double_quote_opener' => '«', 'double_quote_closer' => '»', 'single_quote_opener' => '‹', 'single_quote_closer' => '›']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("\"It's the first paragraph.\n\n\"And 'the' last.\" *a*\"")->getContent();
+
+        $this->assertSame("<p>«It’s the first paragraph.</p>\n<p>«And ‹the› last.» <em>a</em>»</p>\n", $html);
+    }
+
+    public function testStraightQuotesCanBeConfigured(): void
+    {
+        $environment = new Environment(['smartpunct' => ['double_quote_opener' => '„', 'double_quote_closer' => '"', 'single_quote_opener' => "'", 'single_quote_closer' => "'"]]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("\"It's 'a' *b*\" \"c")->getContent();
+
+        $this->assertSame("<p>„It’s 'a' <em>b</em>&quot; „c</p>\n", $html);
     }
 }

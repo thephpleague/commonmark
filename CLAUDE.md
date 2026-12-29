@@ -19,7 +19,7 @@ league/commonmark is a highly-extensible PHP Markdown parser that fully supports
 - `composer phpstan` - Run PHPStan static analysis
 - `composer psalm` - Run Psalm static analysis with stats
 
-(IMPORTANT: you MUST ALWAYS use PHP 7.4 to run `phpcs` and `phpcbf`. You SHOULD use the `php` service from docker-compose, which uses that version. Example: `docker compose exec php composer phpcs`)
+Run `phpcs` and `phpcbf` on PHP 7.4, the version CI uses for them. This includes `composer test`, which runs `phpcs` first. The `php` service in docker-compose has that version: `docker compose exec php composer phpcs`
 
 ### Benchmarking
 - `./tests/benchmark/benchmark.php` - Compare performance against other Markdown parsers
@@ -82,11 +82,11 @@ league/commonmark is a highly-extensible PHP Markdown parser that fully supports
 - `MarkdownParser.php` - Main parsing coordinator
 
 **`src/Node/`**: AST node definitions
-- `Block/` - Block-level nodes (paragraphs, headings, lists, etc.)
-- `Inline/` - Inline nodes (text, emphasis, links, etc.)
+- `Block/` and `Inline/` - Base classes and core nodes only (`Document`, `Paragraph`, `Text`, `Newline`)
+- Headings, lists, emphasis, links, etc. are in `src/Extension/CommonMark/Node/`; other extensions keep their own nodes
 
 **`src/Renderer/`**: Output rendering
-- `Block/` and `Inline/` subdirectories mirror node structure
+- `Block/` and `Inline/` - Renderers for the core nodes; the rest are in `src/Extension/CommonMark/Renderer/` and the other extensions
 - `HtmlRenderer.php` - Main HTML output renderer
 
 ## AST (Abstract Syntax Tree) Manipulation
@@ -114,7 +114,7 @@ The library uses a doubly-linked AST where all elements (including the root `Doc
 3. Follow existing extension patterns in `src/Extension/`
 
 ### Key Interfaces
-- **Block Parsers**: `BlockStartParserInterface` - implement `tryStart()` and `tryContinue()`
+- **Block Parsers**: `BlockStartParserInterface` - implement `tryStart()` to detect a block; `BlockContinueParserInterface` - implement `tryContinue()` to handle its following lines
 - **Inline Parsers**: `InlineParserInterface` - implement `getMatchDefinition()` and `parse()`
 - **Delimiter Processors**: `DelimiterProcessorInterface` - for emphasis-style wrapping syntax
 - **Renderers**: `NodeRendererInterface` - implement `render()`, use `HtmlElement` for safety
@@ -137,6 +137,22 @@ The library uses a doubly-linked AST where all elements (including the root `Doc
 - `composer test` - Full test suite
 - `composer phpunit` - PHPUnit tests only
 - `composer pathological` - Security/performance tests
+
+## Verification
+
+### Before reporting a fix or PR as ready
+
+- Get a fresh independent review of the final diff. Passing your own tests is not enough.
+- For regex, delimiter or parser changes, time adversarial inputs at doubling sizes (long runs of brackets, backslashes, delimiters and nesting) to catch quadratic behaviour.
+- State exactly what was and was not tested, including known gaps in fuzzers or generators.
+
+## Pull requests and commits
+
+### Contributor PRs and commits
+
+- If a maintainer has approved a change to a contributor's PR and the fork allows maintainer edits, push it directly. Do not ask the contributor for permission in the reply.
+- Sign all commits, including those on local release branches, and verify signatures before handing a branch over.
+- PHPUnit data providers must use the `#[DataProvider]` attribute, not only the annotation.
 
 ## Security Configuration (CRITICAL for Untrusted Input)
 

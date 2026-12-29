@@ -91,6 +91,8 @@ If this value is `true`, the `id` attributes will be written to the `<h>` tag in
 
 If the [Attributes extension](/2.x/extensions/attributes/) is also being used and is adding an `id` attribute to the `<h>` tag, setting this value to `true` will result in using the `id` value from the Attributes extension instead of the automatically generated slug.
 
+If another heading's generated slug matches such a custom `id`, the custom `id` is kept and the other heading gets a different slug, normally with a numeric suffix, even if it comes first (unless [`slug_normalizer/unique`](/2.x/customization/slug-normalizer/#unique) is `false`).  Custom `id`s never get a suffix, so using the same one twice still produces duplicates.
+
 ### `heading_class`
 
 The class will be added to the `<h>` tag (no matter if `apply_id_to_heading` is set true or false)

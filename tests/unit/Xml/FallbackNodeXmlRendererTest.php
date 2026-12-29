@@ -16,6 +16,7 @@ namespace League\CommonMark\Tests\Unit\Xml;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\SmartPunct\Quote;
 use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Inline\AbstractInline;
 use League\CommonMark\Xml\FallbackNodeXmlRenderer;
 use PHPUnit\Framework\TestCase;
 
@@ -43,5 +44,17 @@ final class FallbackNodeXmlRendererTest extends TestCase
         };
 
         $this->assertSame(['kind' => 'note'], (new FallbackNodeXmlRenderer())->getXmlAttributes($block));
+    }
+
+    public function testAnonymousNodeTagNames(): void
+    {
+        $renderer = new FallbackNodeXmlRenderer();
+        $block    = new class extends AbstractBlock {
+        };
+        $inline   = new class extends AbstractInline {
+        };
+
+        $this->assertSame('custom_block_anonymous', $renderer->getXmlTagName($block));
+        $this->assertSame('custom_inline_anonymous', $renderer->getXmlTagName($inline));
     }
 }

@@ -54,16 +54,18 @@ final class QuoteParser implements InlineParserInterface
         $charAfter = $cursor->getCurrentCharacter() ?? "\n";
 
         [$leftFlanking, $rightFlanking] = $this->determineFlanking($charBefore, $charAfter);
-        $canOpen                        = $leftFlanking && ! $rightFlanking;
         $canClose                       = $rightFlanking;
 
+        // As in cmark, a quote right after `(` or `[` can open a quotation even if punctuation follows, as in `("*Foo*")`.
+        $canOpen = $leftFlanking && (! $rightFlanking || $charBefore === '(' || $charBefore === '[');
+
         // As in cmark, a single quote right after `]` or `)` can't open a quotation, as in `[Foo](/url)'s`.
-        // Double quotes still can: they're never apostrophes, and unpaired ones would lose any custom quote characters.
+        // Double quotes still can: they're never apostrophes.
         if ($char === Quote::SINGLE_QUOTE && ($charBefore === ']' || $charBefore === ')')) {
             $canOpen = false;
         }
 
-        // Kept so an unpaired double quote can still be turned into the right curly quote
+        // Kept so an unpaired double quote can still be turned into the right opening or closing quote
         $node = new Quote($char, ['delim' => true, 'can_close' => $canClose]);
         $inlineContext->getContainer()->appendChild($node);
 

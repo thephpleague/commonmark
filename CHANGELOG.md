@@ -6,6 +6,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.12.1] - 2026-12-29
+
+### Fixed
+- Fixed the Autolink extension not linking an email address at the end of underscore emphasis, such as `_foo@example.com_`; now it's linked, as on GitHub (#1249)
+- Fixed the External Link extension treating a link to an internal host written with a trailing dot, as in `https://example.com./page`, as external (#1279)
+- Fixed links to a non-ASCII `external_link/internal_hosts` host, such as `münchen.example`, being treated as external unless the host is percent-encoded in the configuration; regexes still need the encoded form (#1278)
+- Fixed a blank line after a footnote definition not making the list, list item or description around it loose; `Footnote` blocks no longer include trailing blank lines in their line ranges (#1282)
+- Fixed autolinked URLs being cut off at the first combining mark or zero-width (non-)joiner in the path, query, or fragment, such as the vowel signs in `https://hi.wikipedia.org/wiki/हिन्दी` (#1275)
+- Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
+- Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
+- Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
+- Fixed the later lines of a description that has a tab after the colon keeping part of their indentation, which nested the items of a list and added spaces to indented code; a new paragraph now needs to line up with the description's text, as it already did with spaces (#1277)
+- Fixed SmartPunct ignoring the configured `double_quote_opener` and `double_quote_closer` for double quotes without a pair, such as at the start of each paragraph of a longer quotation (#1281)
+- Fixed SmartPunct replacing a configured quote character that is a straight `"` or `'` with a curly one (#1281)
+- Fixed a heading getting the same ID as another heading's custom ID, such as `{#installation}`, when `heading_permalink/apply_id_to_heading` is enabled; now the custom ID is kept and the other heading gets a different one, normally with a suffix like `-1` (#1283)
+
 ## [2.12.0] - 2026-12-28
 
 ### Added
@@ -1103,7 +1119,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.0...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.1...HEAD
+[2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1
 [2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
 [2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
 [2.11.4]: https://github.com/thephpleague/commonmark/compare/2.11.3...2.11.4
