@@ -291,7 +291,7 @@ final class Environment implements EnvironmentInterface, EnvironmentBuilderInter
      *
      * @param array<string, mixed> $config
      */
-    public static function createCommonMarkEnvironment(array $config = []): Environment
+    public static function createCommonMarkEnvironment(array $config = []): self
     {
         $environment = new self($config);
         $environment->addExtension(new CommonMarkCoreExtension());
@@ -304,7 +304,7 @@ final class Environment implements EnvironmentInterface, EnvironmentBuilderInter
      *
      * @param array<string, mixed> $config
      */
-    public static function createGFMEnvironment(array $config = []): Environment
+    public static function createGFMEnvironment(array $config = []): self
     {
         $environment = new self($config);
         $environment->addExtension(new CommonMarkCoreExtension());
