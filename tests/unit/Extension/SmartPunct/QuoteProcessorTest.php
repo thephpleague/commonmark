@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Extension\SmartPunct;
 
 use League\CommonMark\Delimiter\DelimiterInterface;
+use League\CommonMark\Extension\SmartPunct\Quote;
 use League\CommonMark\Extension\SmartPunct\QuoteProcessor;
 use League\CommonMark\Node\Inline\Text;
 use PHPUnit\Framework\TestCase;
@@ -62,6 +63,8 @@ final class QuoteProcessorTest extends TestCase
 
         $processor->process($opener, $closer, 1);
 
+        $this->assertInstanceOf(Quote::class, $opener->next());
+        $this->assertInstanceOf(Quote::class, $closer->previous());
         $this->assertEquals('“', $opener->next()->getLiteral());
         $this->assertEquals('”', $closer->previous()->getLiteral());
     }
