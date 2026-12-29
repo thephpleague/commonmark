@@ -67,6 +67,19 @@ final class FootnoteBackrefRendererTest extends TestCase
         $this->assertStringContainsString('class="my-custom-class"', $output);
     }
 
+    public function testEmptySymbolStillClosesTheLink(): void
+    {
+        $renderer = new FootnoteBackrefRenderer();
+        $renderer->setConfiguration($this->createConfiguration(['footnote' => ['backref_symbol' => '']]));
+
+        $fakeReference   = new Reference('label', 'dest', 'title');
+        $footnoteBackref = new FootnoteBackref($fakeReference);
+
+        $output = $renderer->render($footnoteBackref, new FakeChildNodeRenderer());
+
+        $this->assertStringEndsWith('role="doc-backlink"></a>', $output);
+    }
+
     /**
      * @param array<string, mixed> $values
      */
