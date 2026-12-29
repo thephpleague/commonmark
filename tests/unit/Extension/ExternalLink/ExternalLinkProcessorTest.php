@@ -174,6 +174,14 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['mailto:someone@evil.example', null];
         yield ['javascript:alert(1)', null];
 
+        // A number after such a scheme isn't a port
+        yield ['tel:112', null];
+        yield ['TEL:112', null];
+        yield ['sms:12345', null];
+        yield ['tel:+15551234567', null];
+        yield ['foo://evil.example:80/', true];
+        yield ['foo://mysite.com:80/', false];
+
         // Relative links have no host
         yield ['/evil.example', null];
         yield ['evil.example', null];
