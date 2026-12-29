@@ -138,6 +138,22 @@ The library uses a doubly-linked AST where all elements (including the root `Doc
 - `composer phpunit` - PHPUnit tests only
 - `composer pathological` - Security/performance tests
 
+## Verification
+
+### Before reporting a fix or PR as ready
+
+- Get a fresh independent review of the final diff. Passing your own tests is not enough.
+- For regex, delimiter or parser changes, time adversarial inputs at doubling sizes (long runs of brackets, backslashes, delimiters and nesting) to catch quadratic behaviour.
+- State exactly what was and was not tested, including known gaps in fuzzers or generators.
+
+## Pull requests and commits
+
+### Contributor PRs and commits
+
+- If a maintainer has approved a change to a contributor's PR and the fork allows maintainer edits, push it directly. Do not ask the contributor for permission in the reply.
+- Sign all commits, including those on local release branches, and verify signatures before handing a branch over.
+- PHPUnit data providers must use the `#[DataProvider]` attribute, not only the annotation.
+
 ## Security Configuration (CRITICAL for Untrusted Input)
 
 When handling untrusted user input, certain security settings are essential to prevent XSS, DoS, and other attacks. These particular ones should be checked where necessary:
