@@ -7,6 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
 - Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
 
 ## [2.12.1] - 2026-12-29

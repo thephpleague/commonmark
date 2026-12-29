@@ -56,7 +56,7 @@ final class FootnoteBackrefRenderer implements NodeRendererInterface, XmlNodeRen
         $symbol = $this->config->get('footnote/backref_symbol');
         \assert(\is_string($symbol));
 
-        return '&nbsp;' . new HtmlElement('a', $attrs->export(), \htmlspecialchars($symbol), true);
+        return '&nbsp;' . new HtmlElement('a', $attrs->export(), \htmlspecialchars($symbol));
     }
 
     public function setConfiguration(ConfigurationInterface $configuration): void
