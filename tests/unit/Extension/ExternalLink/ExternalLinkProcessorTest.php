@@ -182,6 +182,11 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['foo://evil.example:80/', true];
         yield ['foo://mysite.com:80/', false];
 
+        // Browsers read a host and port without "//" as a scheme and a path
+        yield ['evil.example:8080', null];
+        yield ['mysite.com:8080/page', null];
+        yield ['localhost:8080', null];
+
         // Relative links have no host
         yield ['/evil.example', null];
         yield ['evil.example', null];

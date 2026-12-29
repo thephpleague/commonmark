@@ -14,7 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
 - Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
 - Fixed the Table of Contents placeholder being left in the output as text when spaces or tabs follow it, or up to three spaces come before it; like the bare placeholder, such a line now becomes a table of contents even right after a paragraph or above a `---` line, where it used to be part of that paragraph or of a heading (#1292)
-- Fixed the External Link extension treating links with a short number after the scheme, such as `tel:112` or `sms:12345`, as external; a `host:port` link without `//`, such as `example.com:8080`, no longer counts as external either, as browsers read it as a scheme
+- Fixed the External Link extension treating links with a short number after the scheme, such as `tel:112` or `sms:12345`, as external; a `host:port` link without `//`, such as `example.com:8080`, no longer counts as external either, as browsers read it as a scheme (#1294)
 
 ## [2.12.1] - 2026-12-29
 
