@@ -59,9 +59,9 @@ final class SafeLinksTest extends TestCase
         $environment->addExtension(new AttributesExtension());
 
         $converter    = new MarkdownConverter($environment);
-        $actualOutput = \trim((string) $converter->convert(\sprintf('[click me](javascript:alert(1)){href="%s"}', $url)));
+        $actualOutput = \trim((string) $converter->convert(\sprintf('*click me*{href="%s"}', $url)));
 
-        $this->assertSame('<p><a>click me</a></p>', $actualOutput);
+        $this->assertSame('<p><em>click me</em></p>', $actualOutput);
     }
 
     /**

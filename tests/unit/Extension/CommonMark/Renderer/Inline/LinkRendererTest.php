@@ -98,6 +98,18 @@ final class LinkRendererTest extends TestCase
         $this->assertSame('<a></a>', (string) $result);
     }
 
+    public function testRenderDisallowUnsafeLinkIgnoresHrefAttribute(): void
+    {
+        $this->renderer->setConfiguration($this->createConfiguration([
+            'allow_unsafe_links' => false,
+        ]));
+
+        $inline = new Link('javascript:void(0)');
+        $inline->data->set('attributes', ['id' => 'foo', 'href' => 'https://example.com']);
+
+        $this->assertSame('<a id="foo"></a>', (string) $this->renderer->render($inline, new FakeChildNodeRenderer()));
+    }
+
     public function testRenderWithInvalidType(): void
     {
         $this->expectException(InvalidArgumentException::class);

@@ -45,7 +45,9 @@ final class LinkRenderer implements NodeRendererInterface, XmlNodeRendererInterf
         $attrs = $node->data->get('attributes');
 
         $forbidUnsafeLinks = ! $this->config->get('allow_unsafe_links');
-        if (! ($forbidUnsafeLinks && RegexHelper::isLinkPotentiallyUnsafe($node->getUrl()))) {
+        if ($forbidUnsafeLinks && RegexHelper::isLinkPotentiallyUnsafe($node->getUrl())) {
+            unset($attrs['href']);
+        } else {
             $attrs['href'] = $node->getUrl();
         }
 
