@@ -20,7 +20,7 @@ final class HtmlRendererTest extends TestCase
     {
         $document = new Document();
 
-        $documentRenderer = $this->createMock(NodeRendererInterface::class);
+        $documentRenderer = $this->createStub(NodeRendererInterface::class);
         $documentRenderer->method('render')->willReturn('::document::');
 
         $environment = new Environment();
@@ -32,7 +32,7 @@ final class HtmlRendererTest extends TestCase
 
     public function testRenderNodesWithBlocks(): void
     {
-        $blockRenderer = $this->createMock(NodeRendererInterface::class);
+        $blockRenderer = $this->createStub(NodeRendererInterface::class);
         $blockRenderer->method('render')->willReturn('::block::');
 
         $environment = new Environment();
@@ -50,7 +50,7 @@ final class HtmlRendererTest extends TestCase
 
     public function testRenderNodesWithInlines(): void
     {
-        $inlineRenderer = $this->createMock(NodeRendererInterface::class);
+        $inlineRenderer = $this->createStub(NodeRendererInterface::class);
         $inlineRenderer->method('render')->willReturn('::inline::');
 
         $environment = new Environment();
@@ -88,7 +88,7 @@ final class HtmlRendererTest extends TestCase
     {
         $this->expectException(NoMatchingRendererException::class);
 
-        $environment = $this->createMock(EnvironmentInterface::class);
+        $environment = $this->createStub(EnvironmentInterface::class);
         $environment->method('getRenderersForClass')->willReturn([]);
 
         $renderer = new HtmlRenderer($environment);

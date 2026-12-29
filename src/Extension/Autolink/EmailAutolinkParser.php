@@ -17,7 +17,6 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Parser\Inline\InlineParserInterface;
 use League\CommonMark\Parser\Inline\InlineParserMatch;
 use League\CommonMark\Parser\InlineParserContext;
-use League\CommonMark\Util\RegexHelper;
 
 final class EmailAutolinkParser implements InlineParserInterface
 {
@@ -35,8 +34,8 @@ final class EmailAutolinkParser implements InlineParserInterface
     //
     // An address whose domain ends with an underscore is only linked if that closes emphasis, so any
     // underscores before the address are matched separately, leaving them for the emphasis to open with.
-    // (Using \K instead would need more memory for every address; see InlineParserEngine.)
-    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?=_)(?<![A-Za-z0-9.\-_+])_++(?=(?!\.)[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
+    // Those followed by a dot aren't, as the dot would then match as the continuation of a domain.
+    private const REGEX = '(?:\G(?<=[A-Za-z0-9\-_])(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+|(?<![A-Za-z0-9.\-_+])_++(?=(?!\.)[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?<=_)(?!@|\.[A-Za-z0-9]))|(?:(?<![A-Za-z0-9])(?:mailto|xmpp):|\G|(?<![A-Za-z0-9.\-_+]))[A-Za-z0-9.\-_+]++@[A-Za-z0-9\-_]*+(?:(?:\.[A-Za-z0-9][A-Za-z0-9\-_]*+){1,64}+(?:(?<=[A-Za-z])|(?!@))|(?!@|\.[A-Za-z0-9])))';
 
     private const ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
@@ -44,6 +43,18 @@ final class EmailAutolinkParser implements InlineParserInterface
 
     // The GFM spec doesn't list - and _, but cmark-gfm accepts them
     private const RESOURCE_CHARACTERS = self::ALPHANUMERIC . '@.-_';
+
+    /** @psalm-readonly */
+    private bool $markCandidates;
+
+    /**
+     * @param bool $markCandidates Whether to mark addresses followed by underscores, so that they can be linked if those
+     *                             close emphasis. This requires the listener and renderer which AutolinkExtension registers.
+     */
+    public function __construct(bool $markCandidates = false)
+    {
+        $this->markCandidates = $markCandidates;
+    }
 
     public function getMatchDefinition(): InlineParserMatch
     {
@@ -82,50 +93,34 @@ final class EmailAutolinkParser implements InlineParserInterface
             $resource = \rtrim(\substr($line, $end + 1, \strspn($line, self::RESOURCE_CHARACTERS, $end + 1)), '.-_');
         }
 
-        // Underscores can be part of the domain, but not if they close emphasis (as in "_foo@example.com_")
-        if ($resource === '' && \substr($email, -1) === '_' && self::endsWithClosingDelimiter($inlineContext, $email, \substr($line, $end, 4))) {
-            $email = \rtrim($email, '_');
-        }
-
         // As in cmark-gfm, an address without a resource must end with an ASCII letter
         $lastChar       = \substr($email, -1);
         $endsWithLetter = ($lastChar >= 'a' && $lastChar <= 'z') || ($lastChar >= 'A' && $lastChar <= 'Z');
         if ($resource !== '') {
             $email .= '/' . $resource;
         } elseif (! $endsWithLetter) {
+            // Underscores can be part of the domain, but not if they close emphasis (as in "_foo@example.com_"). That's
+            // not known until the delimiters are processed, so EmailAutolinkCandidateListener links those.
+            $trimmed = \rtrim($email, '_');
+            if ($this->markCandidates && \preg_match('/[A-Za-z]$/D', $trimmed) === 1) {
+                $inlineContext->getContainer()->appendChild(new EmailAutolinkCandidate($trimmed));
+            }
+
             return false;
         }
 
-        // Only a protocol autolink can contain a colon; otherwise it's a bare address
-        $url = \strpos($email, ':') === false ? 'mailto:' . $email : $email;
-
         $cursor->advanceBy(\strlen($email));
-        $inlineContext->getContainer()->appendChild(new Link($url, $email));
+        $inlineContext->getContainer()->appendChild(self::createLink($email));
 
         return true;
     }
 
     /**
-     * Whether the underscores at the end of the address will close emphasis opened earlier
-     *
-     * @param string $bytesAfter Enough bytes to contain the character after the address, if there is one
+     * @internal
      */
-    private static function endsWithClosingDelimiter(InlineParserContext $inlineContext, string $email, string $bytesAfter): bool
+    public static function createLink(string $address): Link
     {
-        $trimmed = \rtrim($email, '_');
-        if (! $inlineContext->getDelimiterStack()->mayCloseLastDelimiter('_', \strlen($email) - \strlen($trimmed))) {
-            return false;
-        }
-
-        // Underscores at the start or next to punctuation could open or close emphasis themselves
-        if (\preg_match('/^_|_[^A-Za-z0-9_]|[^A-Za-z0-9_]_/', $trimmed) === 1) {
-            return false;
-        }
-
-        // The underscores follow a letter, digit or hyphen, so they can only close if none of those come next.
-        // (Cursor::peek() would use more memory, as it caches characters by position.)
-        $charAfter = \mb_substr($bytesAfter, 0, 1, 'UTF-8');
-
-        return $charAfter === '' || \preg_match(RegexHelper::REGEX_UNICODE_WHITESPACE_CHAR, $charAfter) === 1 || \preg_match(RegexHelper::REGEX_PUNCTUATION, $charAfter) === 1;
+        // Only a protocol autolink can contain a colon; otherwise it's a bare address
+        return new Link(\strpos($address, ':') === false ? 'mailto:' . $address : $address, $address);
     }
 }

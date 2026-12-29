@@ -24,6 +24,7 @@ use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Tests\Functional\Delimiter\TransparentTestDelimiterProcessor;
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
@@ -59,6 +60,10 @@ switch ($argv[2] ?? null) {
     case 'footnotes':
         $environment->addExtension(new FootnoteExtension());
         break;
+    case 'footnotes-attributes':
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addExtension(new AttributesExtension());
+        break;
     case 'heading-permalink':
         $environment->addExtension(new HeadingPermalinkExtension());
         break;
@@ -74,6 +79,11 @@ switch ($argv[2] ?? null) {
     case 'table-of-contents':
         $environment->addExtension(new HeadingPermalinkExtension());
         $environment->addExtension(new TableOfContentsExtension());
+        break;
+    case 'transparent-delimiters':
+        foreach (['@', '=', '^'] as $character) {
+            $environment->addDelimiterProcessor(new TransparentTestDelimiterProcessor($character, 1));
+        }
         break;
     case 'gfm':
     default:

@@ -81,6 +81,7 @@ final class DefaultAttributesExtensionTest extends TestCase
         }
 
         yield 'strict: multi-word string'   => ['btn btn-link', true, 'btn btn-link'];
+        yield 'strict: zero class'          => ['0 btn', true, '0 btn'];
         yield 'strict: string[]'            => [['btn', 'btn-primary'], true, 'btn btn-primary'];
         yield 'strict: static method string' => [$staticMethod, true, $staticMethod];
         yield 'strict: array callable'      => [[AttributeCallbacks::class, 'cssClass'], true, AttributeCallbacks::class . ' cssClass'];
@@ -310,7 +311,7 @@ HTML,
                         'target' => '_blank',
                     ],
                     Heading::class => [
-                        'class' => static function (Heading $node) {
+                        'class' => static function (Heading $node): ?string {
                             if ($node->getLevel() === 1) {
                                 return 'page-title';
                             }
@@ -357,7 +358,7 @@ MD
                         'class' => 'blockquote',
                     ],
                     Paragraph::class => [
-                        'class' => static function (Paragraph $paragraph) {
+                        'class' => static function (Paragraph $paragraph): ?string {
                             if ($paragraph->previous() instanceof Heading && $paragraph->previous()->getLevel() === 1) {
                                 return 'lead';
                             }

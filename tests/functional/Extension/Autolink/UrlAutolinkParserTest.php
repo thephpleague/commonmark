@@ -35,7 +35,7 @@ final class UrlAutolinkParserTest extends TestCase
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     /**
@@ -218,6 +218,17 @@ final class UrlAutolinkParserTest extends TestCase
         // Test that < immediately terminates an autolink
         yield ['www.commonmark.org/he<lp', '<p><a href="http://www.commonmark.org/he">www.commonmark.org/he</a>&lt;lp</p>'];
 
+        // Combining marks, such as Hindi vowel signs and decomposed accents, are part of the path, query and fragment
+        yield ['https://hi.wikipedia.org/wiki/हिन्दी end', '<p><a href="https://hi.wikipedia.org/wiki/हिन्दी">https://hi.wikipedia.org/wiki/हिन्दी</a> end</p>'];
+        yield ['https://x.y/?q=हिन्दी#हिन्दी end', '<p><a href="https://x.y/?q=हिन्दी#हिन्दी">https://x.y/?q=हिन्दी#हिन्दी</a> end</p>'];
+        yield ["www.x.y/cafe\u{301}/a. end", "<p><a href=\"http://www.x.y/cafe\u{301}/a\">www.x.y/cafe\u{301}/a</a>. end</p>"];
+        yield ['[see https://x.y/?q=हिन्दी] end', '<p>[see <a href="https://x.y/?q=हिन्दी">https://x.y/?q=हिन्दी</a>] end</p>'];
+
+        // Zero-width (non-)joiners are part of the spelling of some words in Persian, Malayalam and other languages
+        yield ["https://x.y/می\u{200C}خواهم end", "<p><a href=\"https://x.y/می\u{200C}خواهم\">https://x.y/می\u{200C}خواهم</a> end</p>"];
+        yield ["https://x.y/?q=ക്\u{200D}ഷ#ക്\u{200D}ഷ end", "<p><a href=\"https://x.y/?q=ക്\u{200D}ഷ#ക്\u{200D}ഷ\">https://x.y/?q=ക്\u{200D}ഷ#ക്\u{200D}ഷ</a> end</p>"];
+        yield ["[see https://x.y/?q=می\u{200C}خواهم] end", "<p>[see <a href=\"https://x.y/?q=می\u{200C}خواهم\">https://x.y/?q=می\u{200C}خواهم</a>] end</p>"];
+
         // Regression: two links with one underscore each
         yield ["https://eventum.example.net/history.php?iss_id=107092\nhttps://gitlab.example.net/group/project/merge_requests/39#note_150630", "<p><a href=\"https://eventum.example.net/history.php?iss_id=107092\">https://eventum.example.net/history.php?iss_id=107092</a>\n<a href=\"https://gitlab.example.net/group/project/merge_requests/39#note_150630\">https://gitlab.example.net/group/project/merge_requests/39#note_150630</a></p>"];
 
@@ -225,6 +236,19 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['<https://www.google.com>', '<p><a href="https://www.google.com">https://www.google.com</a></p>'];
         yield ['[www.google.com](https://www.google.com)', '<p><a href="https://www.google.com">www.google.com</a></p>'];
         yield ['[search on **www.google.com**](https://www.google.com)', '<p><a href="https://www.google.com">search on <strong>www.google.com</strong></a></p>'];
+
+        // An unmatched ] can close the link text even when the query contains brackets
+        yield ['[see http://x.com/?a=1](https://y.com)', '<p><a href="https://y.com">see http://x.com/?a=1</a></p>'];
+        yield ["[see http://x.com/?q=1]\n\n[see http://x.com/?q=1]: /url", '<p><a href="/url">see http://x.com/?q=1</a></p>'];
+        yield ["[see http://x.com/?filter[name]=x][id]\n\n[id]: /url", '<p><a href="/url">see http://x.com/?filter[name]=x</a></p>'];
+        yield ['![see http://x.com/?a=1](/img)', '<p><img src="/img" alt="see http://x.com/?a=1" /></p>'];
+        yield ['[see www.x.com/?a[]=1](https://y.com)', '<p><a href="https://y.com">see www.x.com/?a[]=1</a></p>'];
+        yield ['[see http://x.com/?a=é[ü]=日本](https://y.com)', '<p><a href="https://y.com">see http://x.com/?a=é[ü]=日本</a></p>'];
+        yield ['[see http://x.com/?filter[name]=x#frag](https://y.com)', '<p><a href="https://y.com">see http://x.com/?filter[name]=x#frag</a></p>'];
+        yield ['[see http://x.com] or http://y.com', '<p>[see <a href="http://x.com">http://x.com</a>] or <a href="http://y.com">http://y.com</a></p>'];
+        yield ['[see http://x.com/?filter[name]=x]', '<p>[see <a href="http://x.com/?filter[name]=x">http://x.com/?filter[name]=x</a>]</p>'];
+        yield ['[see http://x.com/?a[b][c]=1', '<p>[see <a href="http://x.com/?a[b][c]=1">http://x.com/?a[b][c]=1</a></p>'];
+        yield ['http://x.com/?a=]x', '<p><a href="http://x.com/?a=]x">http://x.com/?a=]x</a></p>'];
 
         // Issue 492: underscores in URLs (see https://github.com/thephpleague/commonmark/issues/492)
         yield ['http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)', '<p><a href="http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)">http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)</a></p>'];

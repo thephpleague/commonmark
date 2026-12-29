@@ -145,5 +145,61 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
             'input'   => '..... . . . . a----b',
             'output'  => "<p>….… . . a––b</p>\n",
         ];
+
+        yield 'apostrophe right after a link is not an opening quote' => [
+            'input'   => "[Foo](/u)'s friends' house",
+            'output'  => "<p><a href=\"/u\">Foo</a>’s friends’ house</p>\n",
+        ];
+
+        yield 'apostrophe right after a closing bracket is not an opening quote' => [
+            'input'   => "[a]'s b'",
+            'output'  => "<p>[a]’s b’</p>\n",
+        ];
+
+        yield 'apostrophe right after a closing parenthesis is not an opening quote' => [
+            'input'   => "The API (REST)'s clients' keys",
+            'output'  => "<p>The API (REST)’s clients’ keys</p>\n",
+        ];
+
+        yield 'single quote right after a closing parenthesis never opens a quotation' => [
+            'input'   => "(a)'b'",
+            'output'  => "<p>(a)’b’</p>\n",
+        ];
+
+        yield 'double quotes right after a closing parenthesis are still curly' => [
+            'input'   => '(a)"b" c',
+            'output'  => "<p>(a)“b” c</p>\n",
+        ];
+
+        yield 'double quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => 'The film ("*Metropolis*")',
+            'output'  => "<p>The film (“<em>Metropolis</em>”)</p>\n",
+        ];
+
+        yield 'double quote between an opening bracket and other punctuation opens a quotation' => [
+            'input'   => 'He agreed ["..."]',
+            'output'  => "<p>He agreed [“…”]</p>\n",
+        ];
+
+        yield 'single quote between an opening parenthesis and emphasis opens a quotation' => [
+            'input'   => "The film ('*Metropolis*')",
+            'output'  => "<p>The film (‘<em>Metropolis</em>’)</p>\n",
+        ];
+
+        yield 'quote between an opening bracket and a space does not open a quotation' => [
+            'input'   => '(" a")',
+            'output'  => "<p>(” a”)</p>\n",
+        ];
+    }
+
+    public function testDoubleQuoteAfterClosingBracketUsesCustomQuoteCharacters(): void
+    {
+        $environment = new Environment(['smartpunct' => ['double_quote_opener' => '„', 'double_quote_closer' => '“']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert('(a)"b" and [c](/u)"d"')->getContent();
+
+        $this->assertSame("<p>(a)„b“ and <a href=\"/u\">c</a>„d“</p>\n", $html);
     }
 }

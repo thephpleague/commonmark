@@ -24,7 +24,7 @@ final class CursorTest extends TestCase
     public function testConstructor(): void
     {
         $cursor = new Cursor('foo');
-        $this->assertEquals('foo', $cursor->getLine());
+        $this->assertSame('foo', $cursor->getLine());
     }
 
     public function testConstructorWithInvalidUTF8(): void
@@ -42,8 +42,8 @@ final class CursorTest extends TestCase
     {
         $cursor = new Cursor($string);
 
-        $this->assertEquals($expectedPosition, $cursor->getNextNonSpacePosition());
-        $this->assertEquals($expectedPosition, $cursor->getNextNonSpacePosition());
+        $this->assertSame($expectedPosition, $cursor->getNextNonSpacePosition());
+        $this->assertSame($expectedPosition, $cursor->getNextNonSpacePosition());
     }
 
     /**
@@ -94,7 +94,7 @@ final class CursorTest extends TestCase
         $cursor = new Cursor($string);
         $cursor->advanceBy($position);
 
-        $this->assertEquals($expectedValue, $cursor->getIndent());
+        $this->assertSame($expectedValue, $cursor->getIndent());
     }
 
     /**
@@ -206,7 +206,7 @@ final class CursorTest extends TestCase
     {
         $cursor = new Cursor($string);
 
-        $this->assertEquals($expectedValue, $cursor->isBlank());
+        $this->assertSame($expectedValue, $cursor->isBlank());
     }
 
     /**
@@ -235,7 +235,7 @@ final class CursorTest extends TestCase
             $cursor->advance();
         }
 
-        $this->assertEquals($expectedPosition, $cursor->getPosition());
+        $this->assertSame($expectedPosition, $cursor->getPosition());
     }
 
     /**
@@ -270,7 +270,7 @@ final class CursorTest extends TestCase
         $cursor = new Cursor($string);
         $cursor->advanceBy($advance);
 
-        $this->assertEquals($expectedPosition, $cursor->getPosition());
+        $this->assertSame($expectedPosition, $cursor->getPosition());
     }
 
     /**
@@ -426,9 +426,9 @@ final class CursorTest extends TestCase
     {
         $cursor = new Cursor('foo bar');
         $cursor->advance();
-        $this->assertEquals(1, $cursor->getPosition());
+        $this->assertSame(1, $cursor->getPosition());
         $cursor->advanceBy(0);
-        $this->assertEquals(1, $cursor->getPosition());
+        $this->assertSame(1, $cursor->getPosition());
     }
 
     public function testAdvanceByColumnOffset(): void
@@ -436,15 +436,15 @@ final class CursorTest extends TestCase
         $cursor = new Cursor("1. \t\tthere");
         $cursor->advanceBy(3);
 
-        $this->assertEquals(5, $cursor->getIndent());
-        $this->assertEquals(3, $cursor->getPosition());
-        $this->assertEquals(3, $cursor->getColumn());
+        $this->assertSame(5, $cursor->getIndent());
+        $this->assertSame(3, $cursor->getPosition());
+        $this->assertSame(3, $cursor->getColumn());
 
         $cursor->advanceBy(4, true);
 
-        $this->assertEquals(1, $cursor->getIndent());
-        $this->assertEquals(4, $cursor->getPosition());
-        $this->assertEquals(7, $cursor->getColumn());
+        $this->assertSame(1, $cursor->getIndent());
+        $this->assertSame(4, $cursor->getPosition());
+        $this->assertSame(7, $cursor->getColumn());
     }
 
     /**
@@ -456,7 +456,7 @@ final class CursorTest extends TestCase
         $cursor = new Cursor($subject);
         $cursor->advanceBy($startPos);
 
-        $this->assertEquals($expectedResult, $cursor->advanceToNextNonSpaceOrTab());
+        $this->assertSame($expectedResult, $cursor->advanceToNextNonSpaceOrTab());
 
         $this->assertSame($cursor->getPosition(), $cursor->getNextNonSpacePosition());
         $this->assertSame(0, $cursor->getIndent());
@@ -498,7 +498,7 @@ final class CursorTest extends TestCase
         $cursor = new Cursor($subject);
         $cursor->advanceBy($startPos);
 
-        $this->assertEquals($expectedResult, $cursor->advanceToNextNonSpaceOrNewline());
+        $this->assertSame($expectedResult, $cursor->advanceToNextNonSpaceOrNewline());
     }
 
     /**
@@ -537,7 +537,7 @@ final class CursorTest extends TestCase
         $cursor = new Cursor($string);
         $cursor->advanceBy($position);
 
-        $this->assertEquals($expectedResult, $cursor->getRemainder());
+        $this->assertSame($expectedResult, $cursor->getRemainder());
     }
 
     /**
@@ -570,7 +570,7 @@ final class CursorTest extends TestCase
             $cursor->advanceBy($advanceBy);
         }
 
-        $this->assertEquals($expectedValue, $cursor->isAtEnd());
+        $this->assertSame($expectedValue, $cursor->isAtEnd());
     }
 
     /**
@@ -601,7 +601,7 @@ final class CursorTest extends TestCase
         $result = $cursor->match($regex);
 
         $this->assertEquals($expectedResult, $result);
-        $this->assertEquals($expectedPosition, $cursor->getPosition());
+        $this->assertSame($expectedPosition, $cursor->getPosition());
     }
 
     /**

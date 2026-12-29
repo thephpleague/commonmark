@@ -43,13 +43,6 @@ final class DelimiterStack
 
     private int $remainingDelimiters = 0;
 
-    /**
-     * The delimiters pushed for each character, in order; some may no longer be on the stack
-     *
-     * @var array<string, list<DelimiterInterface>>
-     */
-    private array $delimitersByCharacter = [];
-
     public function __construct(int $maximumStackSize = PHP_INT_MAX)
     {
         $this->remainingDelimiters = $maximumStackSize;
@@ -82,8 +75,6 @@ final class DelimiterStack
         }
 
         $this->top = $newDelimiter;
-
-        $this->delimitersByCharacter[$newDelimiter->getChar()][] = $newDelimiter;
     }
 
     /**
@@ -113,10 +104,6 @@ final class DelimiterStack
         $lastChecked = null;
 
         while ($delimiter !== null && self::getIndex($delimiter) > $stackBottom) {
-            // It will be removed once processed, so don't keep it in memory until the end of the line
-            $this->nearestOnStack($this->delimitersByCharacter[$delimiter->getChar()]);
-            \array_pop($this->delimitersByCharacter[$delimiter->getChar()]);
-
             $lastChecked = $delimiter;
             $delimiter   = $delimiter->getPrevious();
         }
@@ -176,19 +163,19 @@ final class DelimiterStack
     }
 
     /**
-     * Returns the last of the given delimiters that is still on the stack, dropping the ones after it that aren't
+     * Returns the last of the given openers that is still on the stack, dropping the ones after it that aren't
      *
-     * @param list<DelimiterInterface> $delimiters
+     * @param list<DelimiterInterface> $openers
      */
-    private function nearestOnStack(array &$delimiters): ?DelimiterInterface
+    private function nearestOpenerOnStack(array &$openers): ?DelimiterInterface
     {
-        while (($delimiter = \end($delimiters)) !== false) {
+        while (($opener = \end($openers)) !== false) {
             // removeDelimiter() clears both links, and a delimiter still on the stack without either is the top
-            if ($delimiter->getPrevious() !== null || $delimiter->getNext() !== null || $delimiter === $this->top) {
-                return $delimiter;
+            if ($opener->getPrevious() !== null || $opener->getNext() !== null || $opener === $this->top) {
+                return $opener;
             }
 
-            \array_pop($delimiters);
+            \array_pop($openers);
         }
 
         return null;
@@ -268,29 +255,6 @@ final class DelimiterStack
     }
 
     /**
-     * Whether a run of this length could still be added and close the most recent delimiter using the character
-     *
-     * The run must not be able to open emphasis itself.
-     *
-     * @internal
-     */
-    public function mayCloseLastDelimiter(string $character, int $length): bool
-    {
-        if ($length > $this->remainingDelimiters || ! isset($this->delimitersByCharacter[$character])) {
-            return false;
-        }
-
-        $delimiter = $this->nearestOnStack($this->delimitersByCharacter[$character]);
-
-        if ($delimiter === null || ! $delimiter->canOpen()) {
-            return false;
-        }
-
-        // The "multiple of 3" rule, as in EmphasisDelimiterProcessor::getDelimiterUse()
-        return ! $delimiter->canClose() || $length % 3 === 0 || ($delimiter->getOriginalLength() + $length) % 3 !== 0;
-    }
-
-    /**
      * @param DelimiterInterface|int|null $stackBottom
      *
      * @todo change $stackBottom to an int in 3.0
@@ -338,7 +302,7 @@ final class DelimiterStack
             if ($delimiterProcessor instanceof NonWrappingDelimiterProcessorInterface) {
                 // Pairs of these leave the delimiters between them on the stack, so start from the nearest
                 // opener of this kind instead of walking back over those delimiters again for every closer
-                $opener = isset($nonWrappingOpeners[$openingDelimiterChar]) ? $this->nearestOnStack($nonWrappingOpeners[$openingDelimiterChar]) : null;
+                $opener = isset($nonWrappingOpeners[$openingDelimiterChar]) ? $this->nearestOpenerOnStack($nonWrappingOpeners[$openingDelimiterChar]) : null;
             }
 
             while ($opener !== null && ($openerPosition = self::getIndex($opener)) > $stackBottomPosition && $openerPosition >= ($openersBottom[$openersBottomCacheKey] ?? 0)) {

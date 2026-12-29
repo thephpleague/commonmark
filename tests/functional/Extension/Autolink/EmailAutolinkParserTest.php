@@ -34,7 +34,7 @@ final class EmailAutolinkParserTest extends TestCase
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testUnderscoresPastTheDelimiterLimitDoNotCloseEmphasis(): void
@@ -185,6 +185,17 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['_mailto:foo@example.com_', '<p><em><a href="mailto:foo@example.com">mailto:foo@example.com</a></em></p>'];
         yield ['_xmpp:foo@example.com_', '<p><em><a href="xmpp:foo@example.com">xmpp:foo@example.com</a></em></p>'];
 
+        yield ['_+foo--bar@example.com_', '<p><em><a href="mailto:+foo--bar@example.com">+foo--bar@example.com</a></em></p>'];
+
+        // That depends on how the delimiters are finally paired, not just on the nearest one
+        yield ['_Contact _me_ at foo@example.com_', '<p><em>Contact <em>me</em> at <a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+        yield ['_a _b x@y.co_ z@w.co_', '<p><em>a <em>b <a href="mailto:x@y.co">x@y.co</a></em> <a href="mailto:z@w.co">z@w.co</a></em></p>'];
+        yield ['_a (__)foo@example.com_', '<p><em>a (__)<a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+        yield ['*a _b* foo@example.com_', '<p><em>a _b</em> foo@example.com_</p>'];
+        yield ['**Ask _Bob** at foo@example.com_', '<p><strong>Ask _Bob</strong> at foo@example.com_</p>'];
+        yield ['_[foo@example.com_](x)', '<p>_<a href="x">foo@example.com_</a></p>'];
+        yield ['a foo@example.com_ b@c.de_ d', '<p>a foo@example.com_ b@c.de_ d</p>'];
+
         // Other trailing underscores still are
         yield ['_see_ foo@example.com_', '<p><em>see</em> foo@example.com_</p>'];
         yield ['_foo@example.com', '<p><a href="mailto:_foo@example.com">_foo@example.com</a></p>'];
@@ -203,6 +214,21 @@ final class EmailAutolinkParserTest extends TestCase
         yield ['_foo_@example.com_', '<p><em>foo</em>@example.com_</p>'];
         yield ['_foo@example.com_-x_', '<p><em>foo@example.com</em>-x_</p>'];
         yield ['_-_foo@example.com_', '<p>_-<em>foo@example.com</em></p>'];
+
+        // A dot after the opening underscore isn't mistaken for the next label of a domain
+        yield ['_.a@b.co_+c@d.co', '<p><em>.a@b.co</em><a href="mailto:+c@d.co">+c@d.co</a></p>'];
+
+        yield ['_https://example.com/हिन्दी foo@example.com_', '<p><em><a href="https://example.com/हिन्दी">https://example.com/हिन्दी</a> <a href="mailto:foo@example.com">foo@example.com</a></em></p>'];
+
+        // An underscore that doesn't open emphasis might be part of the address, so it isn't linked without it
+        yield ['_Mail \_foo@example.com_', '<p><em>Mail _foo@example.com</em></p>'];
+        yield ['_Mail &#95;foo@example.com_', '<p><em>Mail _foo@example.com</em></p>'];
+        yield ['_josé_maria@example.com_', '<p><em>josé_maria@example.com</em></p>'];
+
+        // Only the end of the whole domain counts, not the end of a regex match
+        $longDomain = 'b' . \str_repeat('.c', 64) . '_.d';
+
+        yield ['_a@' . $longDomain, '<p><a href="mailto:_a@' . $longDomain . '">_a@' . $longDomain . '</a></p>'];
 
         // The opening underscore isn't matched separately if the domain is too long for a single regex match
         yield ['_a _foo@' . $domain . '_', '<p>_a <em>foo@' . $domain . '</em></p>'];

@@ -41,7 +41,7 @@ final class BlockQuoteRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('blockquote', $result->getTagName());
         $this->assertEmpty($result->getContents(true));
         $this->assertEquals(['id' => 'id'], $result->getAllAttributes());
@@ -56,7 +56,7 @@ final class BlockQuoteRendererTest extends TestCase
 
         $result = $this->renderer->render($block, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('blockquote', $result->getTagName());
         $this->assertStringContainsString('::children::', $result->getContents(true));
         $this->assertEquals(['id' => 'id'], $result->getAllAttributes());
