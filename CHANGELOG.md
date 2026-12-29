@@ -11,6 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
 - Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
 - Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
+- Fixed the later lines of a description that has a tab after the colon keeping part of their indentation, which nested the items of a list and added spaces to indented code; a new paragraph now needs to line up with the description's text, as it already did with spaces (#1277)
 
 ## [2.12.0] - 2026-12-28
 
