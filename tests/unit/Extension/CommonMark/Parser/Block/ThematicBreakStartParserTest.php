@@ -26,7 +26,7 @@ final class ThematicBreakStartParserTest extends TestCase
         $cursor->advance();
 
         $parser = new ThematicBreakStartParser();
-        $start  = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start  = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
         $this->assertTrue($cursor->isAtEnd());
@@ -38,7 +38,7 @@ final class ThematicBreakStartParserTest extends TestCase
         $cursor->advanceBy(2);
 
         $parser = new ThematicBreakStartParser();
-        $this->assertNull($parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class)));
+        $this->assertNull($parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class)));
         $this->assertSame(2, $cursor->getPosition());
     }
 }

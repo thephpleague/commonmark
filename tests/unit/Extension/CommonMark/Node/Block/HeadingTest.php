@@ -25,6 +25,6 @@ final class HeadingTest extends TestCase
     {
         $heading = new Heading(3);
 
-        $this->assertEquals(3, $heading->getLevel());
+        $this->assertSame(3, $heading->getLevel());
     }
 }

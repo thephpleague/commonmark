@@ -28,7 +28,7 @@ final class XmlTest extends TestCase
     #[DataProvider('dataProviderForTestEscape')]
     public function testEscape(string $input, string $expectedOutput): void
     {
-        $this->assertEquals($expectedOutput, Xml::escape($input));
+        $this->assertSame($expectedOutput, Xml::escape($input));
     }
 
     /**

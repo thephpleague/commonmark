@@ -40,7 +40,7 @@ final class HeadingPermalinkExtensionTest extends TestCase
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public static function dataProviderForTestHeadingPermalinksWithDefaultOptions(): \Generator
@@ -49,6 +49,7 @@ final class HeadingPermalinkExtensionTest extends TestCase
         yield ['# Hello *World*', \sprintf('<h1><a id="content-hello-world" href="#content-hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Hello <em>World</em></h1>', HeadingPermalinkRenderer::DEFAULT_SYMBOL)];
         yield ['# Hello `World`', \sprintf('<h1><a id="content-hello-world" href="#content-hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Hello <code>World</code></h1>', HeadingPermalinkRenderer::DEFAULT_SYMBOL)];
         yield ["Test\n----", \sprintf('<h2><a id="content-test" href="#content-test" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Test</h2>', HeadingPermalinkRenderer::DEFAULT_SYMBOL)];
+        yield 'lines are joined without a dash, as on GitHub' => ["Hello\nWorld!\n----", \sprintf("<h2><a id=\"content-helloworld\" href=\"#content-helloworld\" class=\"heading-permalink\" aria-hidden=\"true\" tabindex=\"-1\" title=\"Permalink\">%s</a>Hello\nWorld!</h2>", HeadingPermalinkRenderer::DEFAULT_SYMBOL)];
         yield ["# Hello World!\n\n# Hello World!", \sprintf("<h1><a id=\"content-hello-world\" href=\"#content-hello-world\" class=\"heading-permalink\" aria-hidden=\"true\" tabindex=\"-1\" title=\"Permalink\">%s</a>Hello World!</h1>\n<h1><a id=\"content-hello-world-1\" href=\"#content-hello-world-1\" class=\"heading-permalink\" aria-hidden=\"true\" tabindex=\"-1\" title=\"Permalink\">%s</a>Hello World!</h1>", HeadingPermalinkRenderer::DEFAULT_SYMBOL, HeadingPermalinkRenderer::DEFAULT_SYMBOL)];
     }
 
@@ -78,7 +79,7 @@ final class HeadingPermalinkExtensionTest extends TestCase
 <h2><a id="something-else" href="#something-else" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink"></a>Something Else</h2>
 HTML;
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testHeadingPermalinksWithReservedSlugsAndDefaultIdPrefix(): void
@@ -97,7 +98,7 @@ HTML;
         // suffix appears even though the prefixed ID never collided with 'comments' itself.
         $expected = \sprintf('<h2><a id="content-comments-1" href="#content-comments-1" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Comments</h2>', HeadingPermalinkRenderer::DEFAULT_SYMBOL);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert('## Comments')));
+        $this->assertSame($expected, \trim((string) $converter->convert('## Comments')));
     }
 
     /**
@@ -123,7 +124,7 @@ HTML;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public static function dataProviderForTestHeadingPermalinksWithCustomOptions(): \Generator
@@ -149,7 +150,7 @@ HTML;
         $input    = '# Hello World!';
         $expected = \sprintf('<h1><a id="hello-world" href="#hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Hello World!</h1>', HeadingPermalinkRenderer::DEFAULT_SYMBOL);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     /**
@@ -172,7 +173,7 @@ HTML;
 
         $expected = \sprintf('<h1><a id="hello-world" href="#hello-world" class="heading-permalink" %stitle="Permalink">%s</a>Hello World!</h1>', $expectedAttributes, HeadingPermalinkRenderer::DEFAULT_SYMBOL);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert('# Hello World!')));
+        $this->assertSame($expected, \trim((string) $converter->convert('# Hello World!')));
     }
 
     /**
@@ -201,7 +202,7 @@ HTML;
         $input    = '# Hello World!';
         $expected = '<h1><a id="hello-world" href="#hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink"></a>Hello World!</h1>';
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testHeadingPermalinksWithInvalidInsertConfigurationValue(): void
@@ -246,7 +247,7 @@ EOT;
 <h4>4</h4>
 EOT;
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testHeadingPermalinksWithApplyIdToHeading(): void
@@ -264,7 +265,7 @@ EOT;
         $input    = '# Hello World!';
         $expected = \sprintf('<h1 id="content-hello-world"><a href="#content-hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Hello World!</h1>', HeadingPermalinkRenderer::DEFAULT_SYMBOL);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testHeadingPermalinksWithApplyIdToHeadingAndClass(): void
@@ -283,7 +284,7 @@ EOT;
         $input    = '# Hello World!';
         $expected = \sprintf('<h1 id="content-hello-world" class="heading-anchor"><a href="#content-hello-world" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">%s</a>Hello World!</h1>', HeadingPermalinkRenderer::DEFAULT_SYMBOL);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testHeadingPermalinksWithApplyIdToHeadingWithoutLink(): void
@@ -303,7 +304,7 @@ EOT;
         $input    = '# Hello World!';
         $expected = '<h1 id="content-hello-world" class="heading-anchor">Hello World!</h1>';
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public function testXml(): void
@@ -359,7 +360,7 @@ XML;
 
         $converter = new MarkdownConverter($environment);
 
-        $this->assertEquals($expected, \trim((string) $converter->convert($input)));
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
     public static function dataProviderFortestHeadingPermalinksWithAttributesExtension(): \Generator

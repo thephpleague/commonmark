@@ -45,7 +45,7 @@ final class LinkRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('a', $result->getTagName());
         $this->assertStringContainsString('http://example.com/foo.html', $result->getAttribute('href'));
         $this->assertStringContainsString('::title::', $result->getAttribute('title'));
@@ -60,7 +60,7 @@ final class LinkRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('a', $result->getTagName());
         $this->assertStringContainsString('http://example.com/foo.html', $result->getAttribute('href'));
         $this->assertNull($result->getAttribute('title'));
@@ -78,7 +78,7 @@ final class LinkRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertStringContainsString('javascript:void(0)', $result->getAttribute('href'));
     }
 
@@ -93,7 +93,7 @@ final class LinkRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertNull($result->getAttribute('href'));
         $this->assertSame('<a></a>', (string) $result);
     }
@@ -116,7 +116,7 @@ final class LinkRendererTest extends TestCase
 
         $result = $this->renderer->render($inline, $fakeRenderer);
 
-        $this->assertTrue($result instanceof HtmlElement);
+        $this->assertInstanceOf(HtmlElement::class, $result);
         $this->assertEquals('a', $result->getTagName());
         $this->assertStringContainsString('http://example.com/foo.html', $result->getAttribute('href'));
         $this->assertStringContainsString('noopener', $result->getAttribute('rel'));

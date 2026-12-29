@@ -34,7 +34,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['^']]]));
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
         $block = $start->getBlockParsers()[0]->getBlock();
@@ -47,7 +47,7 @@ final class ListBlockStartParserTest extends TestCase
     public function testEmptyMultibyteBulletCannotInterruptParagraph(): void
     {
         $cursor = new Cursor('•');
-        $state  = $this->createMock(MarkdownParserStateInterface::class);
+        $state  = $this->createStub(MarkdownParserStateInterface::class);
         $state->method('getLastMatchedBlockParser')->willReturn(new ParagraphParser());
 
         $parser = new ListBlockStartParser();
@@ -64,7 +64,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['-', '•']]]));
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
         $block = $start->getBlockParsers()[0]->getBlock();
@@ -82,7 +82,7 @@ final class ListBlockStartParserTest extends TestCase
 
         foreach (['– item', '€ item'] as $line) {
             $cursor = new Cursor($line);
-            $this->assertNull($parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class)), $line);
+            $this->assertNull($parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class)), $line);
             $this->assertSame(0, $cursor->getPosition());
         }
     }
@@ -91,7 +91,7 @@ final class ListBlockStartParserTest extends TestCase
     {
         $cursor = new Cursor("é 1) \t");
         $cursor->advance();
-        $state = $this->createMock(MarkdownParserStateInterface::class);
+        $state = $this->createStub(MarkdownParserStateInterface::class);
         $state->method('getLastMatchedBlockParser')->willReturn(new ParagraphParser());
 
         $this->assertNull((new ListBlockStartParser())->tryStart($cursor, $state));
@@ -104,7 +104,7 @@ final class ListBlockStartParserTest extends TestCase
         $cursor->advanceBy(2);
 
         $parser = new ListBlockStartParser();
-        $this->assertNull($parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class)));
+        $this->assertNull($parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class)));
         $this->assertSame(2, $cursor->getPosition());
     }
 
@@ -114,7 +114,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration());
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -142,7 +142,7 @@ final class ListBlockStartParserTest extends TestCase
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration());
 
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -170,7 +170,7 @@ final class ListBlockStartParserTest extends TestCase
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration());
 
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -197,7 +197,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration());
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -224,7 +224,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration());
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -251,7 +251,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['^']]]));
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNotNull($start);
 
@@ -278,7 +278,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => ['-', '*']]]));
-        $start = $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $start = $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
 
         $this->assertNull($start);
     }
@@ -292,7 +292,7 @@ final class ListBlockStartParserTest extends TestCase
 
         $parser = new ListBlockStartParser();
         $parser->setConfiguration($this->createConfiguration(['commonmark' => ['unordered_list_markers' => '-']]));
-        $parser->tryStart($cursor, $this->createMock(MarkdownParserStateInterface::class));
+        $parser->tryStart($cursor, $this->createStub(MarkdownParserStateInterface::class));
     }
 
     /**
