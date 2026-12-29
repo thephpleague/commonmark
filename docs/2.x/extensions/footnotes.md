@@ -50,7 +50,7 @@ Result:
 <div class="footnotes" role="doc-endnotes">
     <hr />
     <ol>
-        <li class="footnote" id="fn:note1" role="doc-endnote">
+        <li class="footnote" id="fn:note1">
             <p>
                 Elit Malesuada Ridiculus&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:note1" role="doc-backlink">↩</a>
             </p>
@@ -104,7 +104,7 @@ Result:
 <div class="footnotes" role="doc-endnotes">
     <hr />
     <ol>
-        <li class="footnote" id="fn:elit-malesuada-ridic" role="doc-endnote">
+        <li class="footnote" id="fn:elit-malesuada-ridic">
             <p>
                 Elit Malesuada Ridiculus&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:elit-malesuada-ridic" role="doc-backlink">↩</a>
             </p>
