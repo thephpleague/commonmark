@@ -7,6 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed autolinked URLs being cut off at the first combining mark or zero-width (non-)joiner in the path, query, or fragment, such as the vowel signs in `https://hi.wikipedia.org/wiki/हिन्दी` (#1275)
 - Fixed the Table of Contents extension joining the words around a line break when a heading spans several lines, as in `Gettingstarted` for `Getting⏎started⏎===` (#1273)
 - Fixed SmartPunct using a closing quote right after `(` or `[` when formatting or punctuation follows, such as in `("*Foo*")` or `("...")`; now it can open a quotation, as in cmark (#1272)
 - Fixed invalid XML element names when rendering custom nodes defined as anonymous classes (#1276)
