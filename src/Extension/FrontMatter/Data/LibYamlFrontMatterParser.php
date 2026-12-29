@@ -18,7 +18,7 @@ use League\CommonMark\Extension\FrontMatter\Exception\InvalidFrontMatterExceptio
 
 final class LibYamlFrontMatterParser implements FrontMatterDataParserInterface
 {
-    public static function capable(): ?LibYamlFrontMatterParser
+    public static function capable(): ?self
     {
         if (! \extension_loaded('yaml')) {
             return null;
