@@ -102,7 +102,7 @@ In `'placeholder'` mode the document contains a single `TableOfContents` node, w
 
 ### `placeholder`
 
-When combined with `'position' => 'placeholder'`, this setting tells the extension which placeholder content should be replaced with the Table of Contents.  For example, if you set this option to `[TOC]`, then any lines in your document consisting of that `[TOC]` placeholder will be replaced by the Table of Contents. Note that this option has no default value - you must provide this string yourself.
+When combined with `'position' => 'placeholder'`, this setting tells the extension which placeholder content should be replaced with the Table of Contents.  For example, if you set this option to `[TOC]`, then any lines in your document consisting of that `[TOC]` placeholder will be replaced by the Table of Contents. Such a line may be indented by up to three spaces, and spaces and tabs after the placeholder are ignored. Note that this option has no default value - you must provide this string yourself.
 
 ### `max_placeholder_entries`
 
