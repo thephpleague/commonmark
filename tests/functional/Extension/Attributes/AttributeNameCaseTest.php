@@ -109,7 +109,7 @@ final class AttributeNameCaseTest extends TestCase
 
         yield 'href cannot override footnote reference' => [
             "x[^1]{HREF=http://evil.com}\n\n[^1]: note",
-            "<p>x<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<div class=\"footnotes\" role=\"doc-endnotes\"><hr /><ol><li class=\"footnote\" id=\"fn:1\" role=\"doc-endnote\"><p>note&nbsp;<a class=\"footnote-backref\" rev=\"footnote\" href=\"#fnref:1\" role=\"doc-backlink\">↩</a></p></li></ol></div>",
+            "<p>x<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<div class=\"footnotes\" role=\"doc-endnotes\"><hr /><ol><li class=\"footnote\" id=\"fn:1\"><p>note&nbsp;<a class=\"footnote-backref\" rev=\"footnote\" href=\"#fnref:1\" role=\"doc-backlink\">↩</a></p></li></ol></div>",
             [],
             [new FootnoteExtension()],
         ];
