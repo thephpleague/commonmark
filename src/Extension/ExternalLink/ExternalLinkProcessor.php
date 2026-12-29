@@ -126,16 +126,29 @@ final class ExternalLinkProcessor
      */
     public static function hostMatches(string $host, $compareTo): bool
     {
+        // A trailing dot denotes the DNS root, so "example.com." is the same host as "example.com"
+        $host = \rtrim($host, '.');
+
+        // Host names are case-insensitive
         foreach ((array) $compareTo as $c) {
             if (\strpos($c, '/') === 0) {
-                if (\preg_match($c, $host)) {
+                // Not decoded, because the bytes of a letter like "é" could pass for a word boundary
+                if (\preg_match($c . 'i', $host)) {
                     return true;
                 }
-            } elseif ($c === $host) {
+            } elseif (self::normalizeHost($c) === self::normalizeHost($host)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * The parser percent-encodes non-ASCII characters, which browsers decode again in host names
+     */
+    private static function normalizeHost(string $host): string
+    {
+        return \mb_strtolower(\rtrim(\rawurldecode($host), '.'), 'UTF-8');
     }
 }

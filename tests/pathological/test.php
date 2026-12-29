@@ -166,6 +166,17 @@ $cases = [
             return \str_repeat(' *a', \intdiv($n - \strlen($closers), 3)) . $closers;
         },
     ],
+    'Emphasis next to unmatched tildes' => [
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('a**~~~b', 2 * $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('a<strong>~~~ba</strong>~~~b', $n) . '</p>',
+    ],
+    'Transparent delimiters next to each other' => [
+        // Each run must stop at its own character instead of looking past all the others
+        'extension' => 'transparent-delimiters',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('@=^', $n),
+    ],
     'Highlight closers with varying run lengths' => [
         // As above, but the pile is made of '*' openers which no '=' closer can ever match.
         // getDelimiterUse() returns 0 for every opener once the closer exceeds 2 characters,
@@ -216,6 +227,12 @@ $cases = [
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => "[x]: y\n\n" . \str_repeat('[', $n) . 'a' . \str_repeat(']', $n),
         'expected' => static fn($n) => '<p>' . \str_repeat('[', $n) . 'a' . \str_repeat(']', $n) . '</p>',
+    ],
+    'Full reference links with long multibyte labels' => [
+        'extension' => 'commonmark',
+        'sizes' => [50, 100, 400],
+        'input' => static fn($n) => '[' . \str_repeat('中', 999) . "]: /u\n\n" . \str_repeat('[a][' . \str_repeat('中', 1000) . ']', $n) . \str_repeat('[a][' . \str_repeat('中', 999) . ']', $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('[a][' . \str_repeat('中', 1000) . ']', $n) . \str_repeat('<a href="/u">a</a>', $n) . '</p>',
     ],
     'Backslash in link' => [
         'ref' => 'https://github.com/commonmark/commonmark.js/issues/157',
@@ -845,6 +862,24 @@ $cases = [
         'input' => static fn($n) => \str_repeat('xmpp:a@b.c2/... ', $n) . "a\n",
         'expected' => static fn($n) => '<p>' . \str_repeat('xmpp:a@b.c2/... ', $n) . 'a</p>',
     ],
+    'Underscores that could start an email address' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('_a', $n),
+        'expected' => static fn($n) => '<p>' . \str_repeat('_a', $n) . '</p>',
+    ],
+    'Email autolinks before underscores that close nothing' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 20_000],
+        'input' => static fn($n) => \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('*a ', $n) . \str_repeat('a@b.c_ ', $n) . 'a</p>',
+    ],
+    'Email autolinks before underscores that close emphasis' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 20_000],
+        'input' => static fn($n) => \str_repeat('_a@b.c_ ', $n) . "a\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('<em><a href="mailto:a@b.c">a@b.c</a></em> ', $n) . 'a</p>',
+    ],
     'Repeated email autolink schemes' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 100_000, 1_000_000],
@@ -855,6 +890,79 @@ $cases = [
         'extension' => 'footnotes',
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => \str_repeat('[^', $n) . " ]\n",
+    ],
+    'Footnote references closing inside code spans' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('[^`x] ', $n) . "\n",
+    ],
+    'Footnote references with escaped backticks' => [
+        // Looking for a code span in each label must not run past the end of that label
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('[^\\`x] ', $n) . "\n",
+    ],
+    'Inline footnotes closing inside a code span' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => \str_repeat('^[a ', $n) . "`]`\n",
+        'expected' => static fn($n) => '<p>' . \str_repeat('^[a ', $n) . '<code>]</code></p>',
+    ],
+    'Inline footnotes with unclosed bracket pairs' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => \str_repeat('^[a [b] ', $n) . "\n",
+    ],
+    'Inline footnotes with unclosed HTML and link destinations' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => \str_repeat('^[a <!-- <a title="` [b](c "', $n) . "\n",
+    ],
+    'Inline footnotes hidden in link destinations' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => '^[a ' . \str_repeat('[b](^[a) ', $n) . "^[a\n",
+    ],
+    'Inline footnotes hidden in code spans that start in link destinations' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => '^[a ' . \str_repeat('[b](`) `^[a` ', $n) . "^[a\n",
+    ],
+    'Inline footnotes hidden in HTML after link destinations' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => 'é^[a ' . \str_repeat('[b](`) <!--` ^[a ', $n) . "\t-->\n",
+    ],
+    'Inline footnotes hidden before unclosed link destinations' => [
+        // With few footnotes for the size, most searches happen before the limit on reading text again is reached
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => '^[a ' . \str_repeat('[b](^[a) ', (int) \sqrt($n)) . \str_repeat('[z](', 31) . '^[' . \str_repeat('x', $n) . "\n",
+    ],
+    'Inline footnotes hidden before an unclosed HTML tag' => [
+        'extension' => 'footnotes',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => 'é^[a ' . \str_repeat('[b](^[a) ', (int) \sqrt($n)) . '<a b="^["' . \str_repeat(' b', $n) . "\n",
+    ],
+    'Inline footnotes after comment openers in attributes' => [
+        'extension' => 'footnotes-attributes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => 'é' . \str_repeat('x{a="<!--"} ^[a ', $n) . "\t-->\n",
+    ],
+    'Footnote references containing comment openers in attributes' => [
+        'extension' => 'footnotes-attributes',
+        'sizes' => [1_000, 5_000, 20_000],
+        'input' => static fn($n) => 'é' . \str_repeat('[^y{a="<!--x"}] ', $n) . "\t-->\n",
+    ],
+    'Inline footnotes jumping to unclosed backtick runs in reverse order' => [
+        // Each footnote skips to a backtick run just before the one that the previous footnote skipped to
+        'extension' => 'footnotes-attributes',
+        'sizes' => [200_000],
+        'input' => static function ($n) {
+            $ticks = \array_map(static fn($i) => \str_repeat('`', $i + 1), \range(1, (int) (1.35 * $n ** (1 / 3))));
+
+            return \implode('', \array_map(static fn($t) => '^[[]{a="' . $t . '"}', $ticks)) . ' ' . \implode(' ', \array_reverse($ticks)) . ' ^[ ' . \str_repeat('` ', $n) . "\n";
+        },
     ],
     'URL autolink ending in a semicolon' => [
         'extension' => 'autolink',
@@ -871,6 +979,16 @@ $cases = [
         'extension' => 'autolink',
         'sizes' => [1_000, 10_000, 100_000],
         'input' => static fn($n) => \str_repeat('(http://a.b/', $n) . "\n",
+    ],
+    'URL autolinks with queries inside open brackets' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 5_000, 25_000],
+        'input' => static fn($n) => \str_repeat('[ ', $n) . \str_repeat('](http://a.b/?c', $n) . "\n",
+    ],
+    'URL autolink with many bracket pairs in the query' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 100_000],
+        'input' => static fn($n) => '[ http://a.b/?' . \str_repeat('[]', $n) . "\n",
     ],
     'Rejected URL autolink hosts followed by long paths' => [
         'extension' => 'autolink',

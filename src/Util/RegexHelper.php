@@ -189,7 +189,7 @@ final class RegexHelper
         // Both must be replaced in a single pass, otherwise the "&" of an escaped entity such as "\&copy;" would start a new entity
         $result = \preg_replace_callback(
             '/\\\\(' . self::PARTIAL_ESCAPABLE . ')|' . self::PARTIAL_ENTITY . '/i',
-            static fn (array $matches) => $matches[1] ?? Html5EntityDecoder::decode($matches[0]),
+            static fn (array $matches): string => $matches[1] ?? Html5EntityDecoder::decode($matches[0]),
             $string
         );
         \assert(\is_string($result));

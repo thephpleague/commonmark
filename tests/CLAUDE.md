@@ -52,7 +52,6 @@ Pathological tests include CVE regression tests and DoS prevention (process isol
 tests/functional/Extension/YourExtension/
 ├── YourExtensionTest.php    # Main tests
 ├── YourExtensionXmlTest.php # AST validation
-├── md/                      # Input files
-├── html/                    # Expected output
-└── xml/                     # Expected AST
+├── md/                      # .md input with matching .html expected output
+└── xml/                     # .md input with matching .xml expected AST
 ```

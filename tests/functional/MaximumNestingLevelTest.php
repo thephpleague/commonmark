@@ -33,7 +33,7 @@ final class MaximumNestingLevelTest extends TestCase
 </blockquote>
 ';
 
-        $this->assertEquals($expected, $converter->convert($markdown)->getContent());
+        $this->assertSame($expected, $converter->convert($markdown)->getContent());
     }
 
     public function testThatWeCannotExceedTheLimit(): void
@@ -48,7 +48,7 @@ final class MaximumNestingLevelTest extends TestCase
 </blockquote>
 ';
 
-        $this->assertEquals($expected, $converter->convert($markdown)->getContent());
+        $this->assertSame($expected, $converter->convert($markdown)->getContent());
     }
 
     public function testLimitAppliesToBlocksStartedOnLaterLines(): void
@@ -72,6 +72,6 @@ final class MaximumNestingLevelTest extends TestCase
 </blockquote>
 ';
 
-        $this->assertEquals($expected, $converter->convert($markdown)->getContent());
+        $this->assertSame($expected, $converter->convert($markdown)->getContent());
     }
 }

@@ -32,7 +32,7 @@ final class ExternalLinkProcessorTest extends TestCase
     {
         $expected = '<p>My favorite sites are <a rel="noopener noreferrer" href="https://www.colinodell.com">https://www.colinodell.com</a> and <a rel="noopener noreferrer" href="https://commonmark.thephpleague.com">https://commonmark.thephpleague.com</a></p>';
 
-        $this->assertEquals($expected, $this->parse(self::INPUT));
+        $this->assertSame($expected, $this->parse(self::INPUT));
     }
 
     public function testCustomConfiguration(): void
@@ -47,7 +47,7 @@ final class ExternalLinkProcessorTest extends TestCase
             ],
         ];
 
-        $this->assertEquals($expected, $this->parse(self::INPUT, $config));
+        $this->assertSame($expected, $this->parse(self::INPUT, $config));
     }
 
     public function testWithBadUrls(): void
@@ -56,7 +56,7 @@ final class ExternalLinkProcessorTest extends TestCase
 
         $expected = '<p>Report <a href="javascript:alert(0);">xss</a> vulnerabilities by emailing <a href="mailto:colinodell@gmail.com">colinodell@gmail.com</a></p>';
 
-        $this->assertEquals($expected, $this->parse($input));
+        $this->assertSame($expected, $this->parse($input));
     }
 
     public function testUrlsWithoutTwoSlashesInMarkdown(): void
@@ -65,7 +65,32 @@ final class ExternalLinkProcessorTest extends TestCase
 
         $expected = '<p><a rel="noopener noreferrer" href="https:///evil.example">a</a> <a rel="noopener noreferrer" href="http:evil.example">b</a> <a rel="noopener noreferrer" href="///evil.example">c</a> <a href="https:///mysite.com">d</a></p>';
 
-        $this->assertEquals($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
+        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
+    }
+
+    public function testInternalHostsIgnoreLetterCase(): void
+    {
+        $input = '[a](https://Example.com) [b](https://WWW.EXAMPLE.ORG) [c](https://Other.example)';
+
+        $expected = '<p><a href="https://Example.com">a</a> <a href="https://WWW.EXAMPLE.ORG">b</a> <a rel="noopener noreferrer" href="https://Other.example">c</a></p>';
+
+        $this->assertEquals($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['example.com', '/(^|\.)example\.org$/']]]));
+    }
+
+    public function testInternalHostsRegexMatchesNonAsciiHost(): void
+    {
+        $expected = '<p><a href="https://m%C3%BCnchen.example">a</a></p>';
+
+        $this->assertEquals($expected, $this->parse('[a](https://münchen.example)', ['external_link' => ['internal_hosts' => '/(^|\.)m%C3%BCnchen\.example$/']]));
+    }
+
+    public function testInternalHostsMatchNonAsciiHostsAsWritten(): void
+    {
+        $input = '[a](https://münchen.example) <https://MÜNCHEN.example> [c](https://www.köln.example) [d](https://munchen.example)';
+
+        $expected = '<p><a href="https://m%C3%BCnchen.example">a</a> <a href="https://M%C3%9CNCHEN.example">https://MÜNCHEN.example</a> <a href="https://www.k%C3%B6ln.example">c</a> <a rel="noopener noreferrer" href="https://munchen.example">d</a></p>';
+
+        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['münchen.example', 'www.köln.example']]]));
     }
 
     /**
@@ -95,6 +120,11 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['https://mysite.com/page', false];
         yield ['//evil.example', true];
 
+        // Host names are case-insensitive
+        yield ['https://MySite.com/page', false];
+        yield ['HTTPS://MYSITE.COM', false];
+        yield ['https://Evil.example', true];
+
         // Browsers skip any number of slashes after a special scheme, or none at all
         yield ['https:evil.example', true];
         yield ['https:/evil.example', true];
@@ -109,6 +139,10 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['https:\\\\evil.example', true];
         yield ['/\\evil.example', true];
         yield ['https://evil.example\\@mysite.com', true];
+
+        // A trailing dot denotes the DNS root and doesn't change the host
+        yield ['https://mysite.com./page', false];
+        yield ['https://evil.example./page', true];
 
         // Userinfo and ports aren't part of the host
         yield ['https://mysite.com@evil.example', true];
@@ -156,7 +190,7 @@ final class ExternalLinkProcessorTest extends TestCase
     #[DataProvider('dataProviderForTestHostMatches')]
     public function testHostMatches(string $host, $compareTo, bool $expected): void
     {
-        $this->assertEquals($expected, ExternalLinkProcessor::hostMatches($host, $compareTo));
+        $this->assertSame($expected, ExternalLinkProcessor::hostMatches($host, $compareTo));
     }
 
     /**
@@ -167,6 +201,34 @@ final class ExternalLinkProcessorTest extends TestCase
         // String-to-string comparison must match exactly
         yield ['colinodell.com', 'commonmark.thephpleague.com', false];
         yield ['colinodell.com', 'colinodell.com', true];
+
+        // Host names are case-insensitive
+        yield ['colinodell.com', 'ColinODell.com', true];
+        yield ['ColinODell.com', 'colinodell.com', true];
+        yield ['WWW.ColinODell.com', '/(^|\.)colinodell\.com$/', true];
+        yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/', true];
+        yield ['www.colinodell.com', '/(^|\.)ColinODell\.com$/i', true];
+        yield ['m%C3%BCnchen.example', '/(^|\.)m%C3%BCnchen\.example$/', true];
+
+        // A trailing dot denotes the DNS root and doesn't change the host
+        yield ['colinodell.com.', 'colinodell.com', true];
+        yield ['colinodell.com', 'colinodell.com.', true];
+        yield ['www.colinodell.com.', '/(^|\.)colinodell\.com$/', true];
+        yield ['colinodell.com%2E', 'colinodell.com', true];
+        yield ['m%C3%BCnchen.example.', 'münchen.example', true];
+        yield ['colinodell.com.evil.example.', 'colinodell.com', false];
+
+        // Non-ASCII hosts match whether or not they're percent-encoded
+        yield ['m%C3%BCnchen.example', 'münchen.example', true];
+        yield ['M%C3%9CNCHEN.example', 'münchen.example', true];
+        yield ['münchen.example', 'm%C3%BCnchen.example', true];
+        yield ['m%C3%BCnchen.example', 'm%C3%BCnchen.example', true];
+        yield ['m%C3%BCnchen.example', 'munchen.example', false];
+        yield ['www.m%C3%BCnchen.example', 'münchen.example', false];
+
+        // Regexes see the host as it is in the link, so "é" can't pass for a word boundary
+        yield ['%C3%A9mysite.com', '/(?<![\w-])mysite\.com$/', false];
+        yield ['%C3%A9mysite.com', '/(^|[^a-z0-9-])mysite\.com$/', false];
 
         // Subdomains won't match unless using regex
         yield ['www.colinodell.com', 'colinodell.com', false];
@@ -195,7 +257,7 @@ final class ExternalLinkProcessorTest extends TestCase
             ],
         ];
 
-        $this->assertEquals($expectedOutput, $this->parse(self::INPUT, $config));
+        $this->assertSame($expectedOutput, $this->parse(self::INPUT, $config));
     }
 
     /**

@@ -49,7 +49,7 @@ $config = [
     ],
 ];
 
-$usage = function (array $config, string $format, ...$args) {
+$usage = function (array $config, string $format, ...$args): void {
     $errmsg = vsprintf("Error: {$format}", $args);
 
     fwrite(
@@ -161,15 +161,15 @@ if ($config['md'] === '-') {
 }
 
 $parsers = [
-    'CommonMark' => function ($markdown) {
+    'CommonMark' => function ($markdown): void {
         $parser = new CommonMarkConverter();
         $parser->convert($markdown);
     },
-    'CommonMark GFM' => function ($markdown) {
+    'CommonMark GFM' => function ($markdown): void {
         $parser = new GithubFlavoredMarkdownConverter();
         $parser->convert($markdown);
     },
-    'CommonMark All Extensions' => function ($markdown) {
+    'CommonMark All Extensions' => function ($markdown): void {
         $environment = new Environment([
             'default_attributes' => [
                 Table::class => [
@@ -214,32 +214,32 @@ $parsers = [
         $parser = new MarkdownConverter($environment);
         $parser->convert($markdown);
     },
-    'PHP Markdown' => function ($markdown) {
+    'PHP Markdown' => function ($markdown): void {
         Markdown::defaultTransform($markdown);
     },
-    'PHP Markdown Extra' => function ($markdown) {
+    'PHP Markdown Extra' => function ($markdown): void {
         MarkdownExtra::defaultTransform($markdown);
     },
-    'Parsedown' => function ($markdown) {
+    'Parsedown' => function ($markdown): void {
         $parser = new Parsedown();
         $parser->text($markdown);
     },
-    'cebe/markdown' => function ($markdown) {
+    'cebe/markdown' => function ($markdown): void {
         $parser = new \cebe\markdown\Markdown();
         $parser->parse($markdown);
     },
-    'cebe/markdown gfm' => function ($markdown) {
+    'cebe/markdown gfm' => function ($markdown): void {
         $parser = new \cebe\markdown\GithubMarkdown();
         $parser->parse($markdown);
     },
-    'cebe/markdown extra' => function ($markdown) {
+    'cebe/markdown extra' => function ($markdown): void {
         $parser = new \cebe\markdown\MarkdownExtra();
         $parser->parse($markdown);
     },
 ];
 
 if (extension_loaded('cmark')) {
-    $parsers['krakjoe/cmark'] = function ($markdown) {
+    $parsers['krakjoe/cmark'] = function ($markdown): void {
         \CommonMark\Render\HTML(
             \CommonMark\Parse($markdown)
         );
@@ -247,7 +247,7 @@ if (extension_loaded('cmark')) {
 }
 
 if (count($config['parser'])) {
-    $parsers = array_filter($parsers, function ($parser) use ($config) {
+    $parsers = array_filter($parsers, function ($parser) use ($config): bool {
         return array_search($parser, $config['parser']) > -1;
     }, ARRAY_FILTER_USE_KEY);
 }

@@ -514,6 +514,43 @@ HTML,
         ];
     }
 
+    /**
+     * @dataProvider provideTabsAfterColon
+     */
+    #[DataProvider('provideTabsAfterColon')]
+    public function testTabAfterColonIsTheSameAsSpaces(string $input, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DescriptionListExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame($expected, $converter->convert($input)->getContent());
+        $this->assertSame($expected, $converter->convert(\str_replace([":\t", "\t"], [':   ', '    '], $input))->getContent());
+    }
+
+    /**
+     * @return iterable<string, array<string>>
+     */
+    public static function provideTabsAfterColon(): iterable
+    {
+        yield 'list' => [
+            "Term\n:\t- a\n\t- b\n",
+            "<dl>\n<dt>Term</dt>\n<dd><ul>\n<li>a</li>\n<li>b</li>\n</ul></dd>\n</dl>\n",
+        ];
+
+        yield 'indented code' => [
+            "Term\n:\ta\n\n\t\tcode\n",
+            "<dl>\n<dt>Term</dt>\n<dd><p>a</p>\n<pre><code>code\n</code></pre></dd>\n</dl>\n",
+        ];
+
+        yield 'fenced code' => [
+            "Term\n:\t```\n\tcode\n\t```\n",
+            "<dl>\n<dt>Term</dt>\n<dd><pre><code>code\n</code></pre></dd>\n</dl>\n",
+        ];
+    }
+
     public function testDefaultAttributesAreRendered(): void
     {
         $environment = new Environment([

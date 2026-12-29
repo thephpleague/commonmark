@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Extension\SmartPunct;
 
 use League\CommonMark\Delimiter\DelimiterInterface;
+use League\CommonMark\Extension\SmartPunct\Quote;
 use League\CommonMark\Extension\SmartPunct\QuoteProcessor;
 use League\CommonMark\Node\Inline\Text;
 use PHPUnit\Framework\TestCase;
@@ -28,14 +29,14 @@ final class QuoteProcessorTest extends TestCase
 {
     public function testSingleQuoteProcessor(): void
     {
-        $mockDelimiter = $this->createMock(DelimiterInterface::class);
+        $mockDelimiter = $this->createStub(DelimiterInterface::class);
 
         $processor = QuoteProcessor::createSingleQuoteProcessor();
 
-        $this->assertEquals("'", $processor->getOpeningCharacter());
-        $this->assertEquals("'", $processor->getClosingCharacter());
-        $this->assertEquals(1, $processor->getMinLength());
-        $this->assertEquals(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
+        $this->assertSame("'", $processor->getOpeningCharacter());
+        $this->assertSame("'", $processor->getClosingCharacter());
+        $this->assertSame(1, $processor->getMinLength());
+        $this->assertSame(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
 
         $opener = new Text();
         $closer = new Text();
@@ -48,20 +49,22 @@ final class QuoteProcessorTest extends TestCase
 
     public function testDoubleQuoteProcessor(): void
     {
-        $mockDelimiter = $this->createMock(DelimiterInterface::class);
+        $mockDelimiter = $this->createStub(DelimiterInterface::class);
 
         $processor = QuoteProcessor::createDoubleQuoteProcessor();
 
-        $this->assertEquals('"', $processor->getOpeningCharacter());
-        $this->assertEquals('"', $processor->getClosingCharacter());
-        $this->assertEquals(1, $processor->getMinLength());
-        $this->assertEquals(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
+        $this->assertSame('"', $processor->getOpeningCharacter());
+        $this->assertSame('"', $processor->getClosingCharacter());
+        $this->assertSame(1, $processor->getMinLength());
+        $this->assertSame(1, $processor->getDelimiterUse($mockDelimiter, $mockDelimiter));
 
         $opener = new Text();
         $closer = new Text();
 
         $processor->process($opener, $closer, 1);
 
+        $this->assertInstanceOf(Quote::class, $opener->next());
+        $this->assertInstanceOf(Quote::class, $closer->previous());
         $this->assertEquals('“', $opener->next()->getLiteral());
         $this->assertEquals('”', $closer->previous()->getLiteral());
     }
