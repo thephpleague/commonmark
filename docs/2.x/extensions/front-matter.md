@@ -40,7 +40,7 @@ If both are installed, the PHP YAML extension will be used by default.
 
 ## Front Matter Syntax
 
-This extension follows the [Jekyll Front Matter syntax](https://jekyllrb.com/docs/front-matter/). The front matter must be the first thing in the file and must take the form of valid YAML set between triple-dashed lines. Here is a basic example:
+This extension follows the [Jekyll Front Matter syntax](https://jekyllrb.com/docs/front-matter/). The front matter must be the first thing in the file and must take the form of valid YAML set between triple-dashed lines. Spaces and tabs after the dashes are ignored. Here is a basic example:
 
 ```markdown
 ---
@@ -72,6 +72,8 @@ And the HTML output will only contain the one heading:
 ```html
 <h1>Hello World!</h1>
 ```
+
+If your document starts with a thematic break instead, write it as `***` so that it isn't mistaken for front matter.
 
 ## Usage
 

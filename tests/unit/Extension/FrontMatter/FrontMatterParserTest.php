@@ -114,7 +114,38 @@ EOT;
     }
 
     /**
-     * The scanner must find the delimiters exactly where /\A---\R.*?\R---(?:\R|\z)/s would if \R excluded \x85
+     * @dataProvider provideDelimitersFollowedByWhitespace
+     */
+    #[DataProvider('provideDelimitersFollowedByWhitespace')]
+    public function testWhitespaceMayFollowTheDelimiters(string $markdown): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse($markdown);
+
+        $this->assertSame(['title' => 'Hello'], $parsedData->getFrontMatter());
+        $this->assertSame([5 => '# H'], \iterator_to_array($parsedData->getLines()));
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function provideDelimitersFollowedByWhitespace(): iterable
+    {
+        yield 'spaces after the opening delimiter' => ["---  \ntitle: Hello\n---\n\n# H"];
+        yield 'spaces after the closing delimiter' => ["---\ntitle: Hello\n---  \n\n# H"];
+        yield 'tabs after both delimiters' => ["---\t\ntitle: Hello\n---\t\n\n# H"];
+        yield 'Windows line endings' => ["--- \r\ntitle: Hello\r\n--- \r\n\r\n# H"];
+    }
+
+    public function testWhitespaceMayFollowTheClosingDelimiterAtTheEndOfTheDocument(): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse("---\ntitle: Hello\n--- \t");
+
+        $this->assertSame(['title' => 'Hello'], $parsedData->getFrontMatter());
+        $this->assertSame('', $parsedData->getContent());
+    }
+
+    /**
+     * The scanner must find the delimiters exactly where /\A---[ \t]*\R.*?\R---[ \t]*(?:\R|\z)/s would if \R excluded \x85
      *
      * @dataProvider provideDelimiterEdgeCases
      */
@@ -123,8 +154,8 @@ EOT;
     {
         $expectedFrontMatter = null;
         $expectedContent     = $markdown;
-        if (\preg_match('/\A---(?!\x85)\R.*?(?!\x85)\R---(?:(?!\x85)\R|\z)/s', $markdown, $matches) === 1) {
-            $expectedFrontMatter = \preg_replace('/---\R?$/', '', $matches[0]);
+        if (\preg_match('/\A---[ \t]*(?!\x85)\R.*?(?!\x85)\R---[ \t]*(?:(?!\x85)\R|\z)/s', $markdown, $matches) === 1) {
+            $expectedFrontMatter = \preg_replace('/---[ \t]*\R?$/', '', $matches[0]);
             $expectedContent     = \preg_replace('/\A\R+/', '', \substr($markdown, \strlen($matches[0])));
         }
 
@@ -173,6 +204,16 @@ EOT;
         yield ["---\nÅ---\nb\n---\nbody"];
         yield ["---\nÅ\n---\n\nÅ"];
         yield ["---\na\u{85}---\nbody"];
+        yield ["--- \na\n---\t\nbody"];
+        yield ["--- \t\r\na\r\n--- \t\r\nbody"];
+        yield ["---\na\n--- "];
+        yield ["--- \n---\nbody"];
+        yield ["---\n--- \nbody"];
+        yield ["---\na\n--- b\n---\nbody"];
+        yield ["--- a\nb\n---\nbody"];
+        yield ["--- ---\na\n---\nbody"];
+        yield ["---\u{A0}\na\n---\nbody"];
+        yield ['--- '];
     }
 
     /**
