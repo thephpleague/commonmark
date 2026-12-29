@@ -9,6 +9,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown; a document that starts with `--- ` as a thematic break and has another `---` line is now read as front matter too, as it already was without the space (#1287)
 - Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
+- Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
 
 ## [2.12.1] - 2026-12-29
 
