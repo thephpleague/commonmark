@@ -78,6 +78,8 @@ This can be a single host name, like `'example.com'`, which must match **exactly
 
 Wildcard matching is also supported using regular expression like `'/(^|\.)example\.com$/'`.  Note that you must use `/` characters to delimit your regex.  Letter case is ignored here too, as if the regex had the `i` flag.
 
+A single host name with non-ASCII characters can be written as it is, like `'münchen.example'`.  In a regex, those characters must be percent-encoded, as they are in the link: `'/(^|\.)m%C3%BCnchen\.example$/'`.  Bare URLs linked by the Autolink extension are the exception: their hosts are not encoded.
+
 This configuration option also accepts an array of multiple strings and/or regexes:
 
 ```php
