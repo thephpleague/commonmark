@@ -60,7 +60,7 @@ final class XmlRenderer implements DocumentRendererInterface
                 $xml .= self::tag($tagName, $attrs, $selfClosing);
 
                 if ($node instanceof StringContainerInterface) {
-                    $xml .= Xml::escape($node->getLiteral());
+                    $xml .= self::escape($node->getLiteral());
                 }
 
                 if ($closeImmediately && ! $selfClosing) {
@@ -110,7 +110,7 @@ final class XmlRenderer implements DocumentRendererInterface
     private static function convertAndEscape($value): string
     {
         if (\is_string($value)) {
-            return Xml::escape($value);
+            return self::escape($value);
         }
 
         if (\is_int($value) || \is_float($value)) {
@@ -122,6 +122,15 @@ final class XmlRenderer implements DocumentRendererInterface
         }
 
         throw new InvalidArgumentException('$value must be a string, int, float, or bool');
+    }
+
+    /**
+     * Like cmark, replaces the characters that XML 1.0 doesn't allow, not even as references, with U+FFFD
+     */
+    private static function escape(string $string): string
+    {
+        // Matching U+FFFE and U+FFFF by their bytes avoids the "u" modifier, which would fail on invalid UTF-8
+        return Xml::escape((string) \preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', "\u{FFFD}", $string));
     }
 
     private function findXmlRenderer(Node $node): XmlNodeRendererInterface
