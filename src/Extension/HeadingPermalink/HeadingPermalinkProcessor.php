@@ -21,6 +21,7 @@ use League\CommonMark\Node\NodeIterator;
 use League\CommonMark\Node\RawMarkupContainerInterface;
 use League\CommonMark\Node\StringContainerHelper;
 use League\CommonMark\Normalizer\TextNormalizerInterface;
+use League\CommonMark\Normalizer\UniqueSlugNormalizerInterface;
 use League\Config\ConfigurationInterface;
 use League\Config\Exception\InvalidConfigurationException;
 
@@ -58,28 +59,66 @@ final class HeadingPermalinkProcessor implements EnvironmentAwareInterface
             $idPrefix .= '-';
         }
 
+        $headings = [];
         foreach ($e->getDocument()->iterator(NodeIterator::FLAG_BLOCKS_ONLY) as $node) {
             if ($node instanceof Heading && $node->getLevel() >= $min && $node->getLevel() <= $max) {
-                $this->addHeadingLink($node, $slugLength, $idPrefix, $applyToHeading, $headingClass);
+                $headings[] = $node;
             }
+        }
+
+        // Ids set explicitly (e.g. via the Attributes extension) are kept as-is, so
+        // collect them up front: a generated slug must not reuse one, no matter
+        // whether the heading carrying it comes before or after the generated one.
+        $customIds = [];
+        if ($applyToHeading) {
+            foreach ($headings as $heading) {
+                $existingId = self::existingId($heading);
+                if ($existingId !== null) {
+                    $customIds[$existingId] = true;
+                }
+            }
+        }
+
+        foreach ($headings as $heading) {
+            $this->addHeadingLink($heading, $slugLength, $idPrefix, $applyToHeading, $headingClass, $customIds);
         }
     }
 
-    private function addHeadingLink(Heading $heading, int $slugLength, string $idPrefix, bool $applyToHeading, string $headingClass): void
+    private static function existingId(Heading $heading): ?string
     {
-        $text = StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]);
-        $slug = $this->slugNormalizer->normalize($text, [
-            'node' => $heading,
-            'length' => $slugLength,
-        ]);
+        // The id may have been set by other code, so it isn't guaranteed to be a usable string
+        $existingId = $heading->data->has('attributes/id') ? $heading->data->get('attributes/id') : null;
+
+        return \is_string($existingId) && $existingId !== '' ? $existingId : null;
+    }
+
+    /**
+     * @param array<string, true> $customIds
+     */
+    private function addHeadingLink(Heading $heading, int $slugLength, string $idPrefix, bool $applyToHeading, string $headingClass, array $customIds): void
+    {
+        $existingId = $applyToHeading ? self::existingId($heading) : null;
+
+        if ($existingId !== null) {
+            $slug = $existingId;
+        } else {
+            $text = StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]);
+            $slug = $this->slugNormalizer->normalize($text, [
+                'node' => $heading,
+                'length' => $slugLength,
+            ]);
+
+            // Asking the unique normalizer again hands out the next suffix
+            // ("installation-1", "installation-2", ...) until the slug is free.
+            while ($this->slugNormalizer instanceof UniqueSlugNormalizerInterface && isset($customIds[$slug])) {
+                $slug = $this->slugNormalizer->normalize($text, [
+                    'node' => $heading,
+                    'length' => $slugLength,
+                ]);
+            }
+        }
 
         if ($applyToHeading) {
-            // The id may have been set by other code, so it isn't guaranteed to be a usable string
-            $existingId = $heading->data->has('attributes/id') ? $heading->data->get('attributes/id') : null;
-            if (\is_string($existingId) && $existingId !== '') {
-                $slug = $existingId;
-            }
-
             $heading->data->set('attributes/id', $idPrefix . $slug);
         }
 

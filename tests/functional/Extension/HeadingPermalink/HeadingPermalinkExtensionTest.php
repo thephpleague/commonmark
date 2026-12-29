@@ -363,6 +363,34 @@ XML;
         $this->assertSame($expected, \trim((string) $converter->convert($input)));
     }
 
+    public function testGeneratedSlugDoesNotReuseCustomId(): void
+    {
+        $environment = new Environment([
+            'heading_permalink' => [
+                'apply_id_to_heading' => true,
+                'id_prefix' => '',
+                'fragment_prefix' => '',
+                'insert' => HeadingPermalinkProcessor::INSERT_NONE,
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AttributesExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $input    = "## Installing with Composer {#installation}\n\n## Installation\n\n## Installation";
+        $expected = "<h2 id=\"installation\">Installing with Composer</h2>\n<h2 id=\"installation-1\">Installation</h2>\n<h2 id=\"installation-2\">Installation</h2>";
+
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
+
+        // The explicit id wins even when it appears after the generated slug.
+        $input    = "## Installation\n\n## Installing with Composer {#installation}";
+        $expected = "<h2 id=\"installation-1\">Installation</h2>\n<h2 id=\"installation\">Installing with Composer</h2>";
+
+        $this->assertSame($expected, \trim((string) $converter->convert($input)));
+    }
+
     public static function dataProviderFortestHeadingPermalinksWithAttributesExtension(): \Generator
     {
         yield ['', '## Test {#custom-id}', '<h2 id="custom-id"><a href="#custom-id" class="heading-permalink" aria-hidden="true" tabindex="-1" title="Permalink">¶</a>Test</h2>'];
