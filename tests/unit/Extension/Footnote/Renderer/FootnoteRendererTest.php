@@ -36,7 +36,7 @@ final class FootnoteRendererTest extends TestCase
 
         $this->assertSame('footnote', $output->getAttribute('class'));
         $this->assertSame('fn:label', $output->getAttribute('id'));
-        $this->assertSame('doc-endnote', $output->getAttribute('role'));
+        $this->assertNull($output->getAttribute('role'));
     }
 
     public function testCustomClassAddedViaAST(): void

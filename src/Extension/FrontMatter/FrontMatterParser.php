@@ -44,7 +44,7 @@ final class FrontMatterParser implements FrontMatterParserInterface
         $cursor->advanceBy(\mb_strlen($frontMatter, 'UTF-8'));
 
         // Trim the last line (ending ---s and newline, if any)
-        $frontMatter = \preg_replace('/---\R?$/', '', $frontMatter);
+        $frontMatter = \preg_replace('/---[ \t]*+\R?$/', '', $frontMatter);
         if ($frontMatter === null) {
             return new MarkdownInputWithFrontMatter($markdownContent);
         }
@@ -65,18 +65,19 @@ final class FrontMatterParser implements FrontMatterParserInterface
     /**
      * Returns the leading `---` block, including its closing `---` line, or null if there isn't one
      *
-     * Matches exactly what /\A---\R.*?\R---(?:\R|\z)/s would if \R excluded \x85 (see newlineLengthAt()), without the
-     * backtrack limit that regex hits at about 1MB
+     * Matches exactly what /\A---[ \t]*\R.*?\R---[ \t]*(?:\R|\z)/s would if \R excluded \x85 (see newlineLengthAt()), without
+     * the backtrack limit that regex hits at about 1MB. As in Jekyll, spaces and tabs may follow either `---`.
      */
     private static function findFrontMatter(string $content): ?string
     {
-        $bodyStart = self::newlineLengthAt($content, 3);
-        if ($bodyStart === 0 || \strncmp($content, '---', 3) !== 0) {
+        if (\strncmp($content, '---', 3) !== 0) {
             return null;
         }
 
-        $bodyStart += 3;
-        if ($bodyStart >= \strlen($content)) {
+        $openingEnd    = 3 + \strspn($content, " \t", 3);
+        $openingLength = self::newlineLengthAt($content, $openingEnd);
+        $bodyStart     = $openingEnd + $openingLength;
+        if ($openingLength === 0 || $bodyStart >= \strlen($content)) {
             return null;
         }
 
@@ -86,9 +87,10 @@ final class FrontMatterParser implements FrontMatterParserInterface
                 continue;
             }
 
-            $closingNewline = self::newlineLengthAt($content, $pos + 3);
-            if ($closingNewline > 0 || $pos + 3 === \strlen($content)) {
-                return \substr($content, 0, $pos + 3 + $closingNewline);
+            $closingEnd     = $pos + 3 + \strspn($content, " \t", $pos + 3);
+            $closingNewline = self::newlineLengthAt($content, $closingEnd);
+            if ($closingNewline > 0 || $closingEnd === \strlen($content)) {
+                return \substr($content, 0, $closingEnd + $closingNewline);
             }
         }
 

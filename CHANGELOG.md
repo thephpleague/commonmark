@@ -9,6 +9,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed the External Link extension not recognizing some links to other hosts: those with a port of more than five digits because of leading zeros, such as `https://example.com:000443/`, and some with a colon and a five-digit number over 65535 in the path, such as `https://example.com/foo:70000` (#1290)
 - Fixed a link blocked by `allow_unsafe_links` pointing to the `href` set with the Attributes or Default Attributes extension, such as in `[foo](javascript:bar){href="https://example.com"}`; now it has no `href` (#1290)
+- Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown; a document that starts with `--- ` as a thematic break and has another `---` line is now read as front matter too, as it already was without the space (#1287)
+- Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
+- Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
+- Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
 
 ## [2.12.1] - 2026-12-29
 

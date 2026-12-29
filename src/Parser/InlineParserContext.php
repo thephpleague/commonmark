@@ -109,7 +109,7 @@ final class InlineParserContext
      *
      * @psalm-param non-empty-array<string> $matches
      */
-    public function withMatches(array $matches): InlineParserContext
+    public function withMatches(array $matches): self
     {
         $ctx = clone $this;
 

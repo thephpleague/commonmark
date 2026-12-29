@@ -50,7 +50,7 @@ Result:
 <div class="footnotes" role="doc-endnotes">
     <hr />
     <ol>
-        <li class="footnote" id="fn:note1" role="doc-endnote">
+        <li class="footnote" id="fn:note1">
             <p>
                 Elit Malesuada Ridiculus&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:note1" role="doc-backlink">↩</a>
             </p>
@@ -104,7 +104,7 @@ Result:
 <div class="footnotes" role="doc-endnotes">
     <hr />
     <ol>
-        <li class="footnote" id="fn:elit-malesuada-ridic" role="doc-endnote">
+        <li class="footnote" id="fn:elit-malesuada-ridic">
             <p>
                 Elit Malesuada Ridiculus&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:elit-malesuada-ridic" role="doc-backlink">↩</a>
             </p>
@@ -213,7 +213,11 @@ Then target the `backref_class` given in the configuration in your CSS:
  */
 .footnote-backref::after {
   display: inline-block;
+  width: 1em;
+  height: 1em;
   content: "";
+  /* Gives screen readers a name for the link; older browsers ignore this line */
+  content: "" / "Back to reference";
   /**
    * Octicon Link (https://iconify.design/icon-sets/octicon/link.html)
    * [Pro Tip] Use an SVG URL encoder (https://yoksel.github.io/url-encoder).
