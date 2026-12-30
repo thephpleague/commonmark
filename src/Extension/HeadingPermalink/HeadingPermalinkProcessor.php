@@ -142,6 +142,11 @@ final class HeadingPermalinkProcessor implements EnvironmentAwareInterface
 
                 return;
             case self::INSERT_NONE:
+                // Without an anchor node, this is how the Table of Contents knows that the heading has an ID
+                if ($applyToHeading) {
+                    $heading->data->set('heading_permalink/slug', $slug);
+                }
+
                 return;
             default:
                 throw new InvalidConfigurationException("Invalid configuration value for heading_permalink/insert; expected 'before', 'after', or 'none'");
