@@ -48,7 +48,7 @@ final class UrlEncoder
         // be percent-encoded, or the resulting URL no longer has a valid host.
         $keepBracketsAt = [];
         if (\preg_match('~^(?:[a-z][a-z0-9+.-]*:)?//(?:[^/?#@]*@)?(\\[(?:(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*(?:%25[0-9a-z._\~-]+)?|v[0-9a-f]+\\.[0-9a-z!$&\'()*+,;=._\~-]+)\\])~i', $uri, $matches, \PREG_OFFSET_CAPTURE) === 1) {
-            $keepBracketsAt[$matches[1][1]]                                   = true;
+            $keepBracketsAt[$matches[1][1]]                               = true;
             $keepBracketsAt[$matches[1][1] + \strlen($matches[1][0]) - 1] = true;
         }
 
@@ -57,9 +57,9 @@ final class UrlEncoder
         $l      = \count($chars);
         $offset = 0;
         for ($i = 0; $i < $l; $i++) {
-            $code        = $chars[$i];
-            $charOffset  = $offset;
-            $offset     += \strlen($code);
+            $code       = $chars[$i];
+            $charOffset = $offset;
+            $offset    += \strlen($code);
             if ($code === '%' && $i + 2 < $l) {
                 if (\preg_match('/^[0-9a-f]{2}$/i', $chars[$i + 1] . $chars[$i + 2]) === 1) {
                     $result .= '%' . $chars[$i + 1] . $chars[$i + 2];
