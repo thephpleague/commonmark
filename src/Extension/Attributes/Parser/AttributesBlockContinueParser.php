@@ -18,6 +18,7 @@ use League\CommonMark\Extension\Attributes\Node\Attributes;
 use League\CommonMark\Extension\Attributes\Util\AttributesHelper;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
@@ -72,19 +73,22 @@ final class AttributesBlockContinueParser extends AbstractBlockContinueParser
 
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
     {
-        $cursor->advanceToNextNonSpaceOrTab();
+        // An indented line is code, unless these attributes started right after a paragraph line and may be indented too
+        if (! $cursor->isIndented() || $this->container instanceof Paragraph) {
+            $cursor->advanceToNextNonSpaceOrTab();
 
-        // Does this next line also have attributes?
-        $attributes = AttributesHelper::parseAttributes($cursor);
-        $cursor->advanceToNextNonSpaceOrTab();
-        if ($cursor->isAtEnd() && $attributes !== []) {
-            // It does! Merge them into what we parsed previously
-            $this->classFirst = $this->classFirst || $this->hasClass;
+            // Does this next line also have attributes?
+            $attributes = AttributesHelper::parseAttributes($cursor);
+            $cursor->advanceToNextNonSpaceOrTab();
+            if ($cursor->isAtEnd() && $attributes !== []) {
+                // It does! Merge them into what we parsed previously
+                $this->classFirst = $this->classFirst || $this->hasClass;
 
-            $this->absorb($attributes);
+                $this->absorb($attributes);
 
-            // Tell the core parser we've consumed everything
-            return BlockContinue::at($cursor);
+                // Tell the core parser we've consumed everything
+                return BlockContinue::at($cursor);
+            }
         }
 
         // Okay, so there are no attributes on the next line

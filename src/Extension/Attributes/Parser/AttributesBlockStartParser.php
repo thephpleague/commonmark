@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Extension\Attributes\Parser;
 
 use League\CommonMark\Extension\Attributes\Util\AttributesHelper;
+use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
 use League\CommonMark\Parser\Cursor;
@@ -24,6 +25,11 @@ final class AttributesBlockStartParser implements BlockStartParserInterface
 {
     public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
     {
+        // This is indented code, unless it follows a paragraph line, which indented code cannot interrupt
+        if ($cursor->isIndented() && ! ($parserState->getActiveBlockParser()->getBlock() instanceof Paragraph)) {
+            return BlockStart::none();
+        }
+
         $originalPosition = $cursor->getPosition();
         $attributes       = AttributesHelper::parseAttributes($cursor);
 

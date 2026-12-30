@@ -8,6 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed front matter not being recognized after a UTF-8 byte order mark when `FrontMatterParser` is called directly, which left the YAML in `getContent()`; such a document is now read as it would be without the mark, as the Front Matter extension already did (#1300)
+- Fixed the Attributes extension removing lines that look like attributes, such as `    {.foo}`, from indented code blocks and adding them to the block instead (#1303)
 
 ## [2.13.0] - 2026-12-30
 
