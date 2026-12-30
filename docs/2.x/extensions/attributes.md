@@ -40,6 +40,8 @@ This results in the following output:
 </blockquote>
 ```
 
+A line of attributes can be indented by up to three spaces. With four or more it is an indented code block, unless it directly follows a paragraph line.
+
 CSS-selector-style declarations can be used to set the `id` and `class` attributes:
 
 ```markdown
