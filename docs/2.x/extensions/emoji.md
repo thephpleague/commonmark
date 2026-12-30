@@ -63,16 +63,17 @@ Shortcodes are not converted:
 - Within [inline footnotes](/2.x/extensions/footnotes/#inline-footnotes), whose text isn't parsed
 - When escaped, like `\:heart:`
 - Directly beside letters, digits, or combining marks that are part of a word. For example, `:heart:text` stays as text. Chinese and Japanese writing can touch a shortcode, as in `你好:heart:世界`. A shortcode can also follow an existing emoji, as in `❤️:heart:`
-- Directly after `_`, `:`, `/`, `)`, or `]` in plain text, which preserves file positions like `foo.php(12):100:5` and route patterns like `/users/:id:/posts`
+- Directly after `:`, `/`, `)`, `]`, or an escaped `\_` in plain text, which preserves file positions like `foo.php(12):100:5` and route patterns like `/users/:id:/posts`
 - Directly after a `[` preceded by a cased letter, number, or underscore, as in `a[:-1:]` and `a[:100:, 0]`. This also applies to a link label in `See[:heart:](/docs)`. Add a space before the bracket to convert it, as in `See [:heart:](/docs)`
 
-A preceding code span, link, or emphasis delimiter still lets an emoji start there, as in `**hello**:heart:`. An underscore that acts as an emphasis delimiter is allowed before a shortcode, as in `_:heart:_`.
+A preceding code span, link, or emphasis delimiter still lets an emoji start there, as in `**hello**:heart:`. An unescaped underscore is also allowed before a shortcode, as in `_:heart:_`, even if it doesn't end up creating emphasis.
 
 ### Differences from GitHub
 
 Some things work differently than they do on GitHub:
 
-- The extension converts `(:heart:)` to `(❤️)`. GitHub leaves `(:heart:)` literal when it is rendered on its own
+- The extension converts `(:heart:)` to `(❤️)`. GitHub leaves `(:heart:)` literal
+- The extension leaves `:heart:text` literal. GitHub converts it, even though a word directly follows the shortcode
 - The extension leaves the attached shortcode literal in `:unknown:heart:` and `:heart: main.c:100:5`. GitHub converts it in both examples
 - Escaping the first colon prevents the conversion
 - Image descriptions, like `![:heart:](heart.png)`, are converted
