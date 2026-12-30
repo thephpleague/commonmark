@@ -21,6 +21,8 @@ Check out this video!
 https://www.youtube.com/watch?v=dQw4w9WgXcQ
 ```
 
+The URL must not be inside another block, such as a list item or block quote, and it needs a blank line before it if it comes after the text of a paragraph. The embed takes precedence over other syntax, so a `===` line below the URL doesn't turn it into a heading, and a `: description` line doesn't turn it into the term of a [description list](/2.x/extensions/description-lists/).
+
 If the link points to embeddable content, it will be replaced with the rich HTML needed to embed it:
 
 ```html

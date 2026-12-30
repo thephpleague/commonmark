@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed the Embed extension not embedding a URL directly below a heading, thematic break or another embed (#1308)
+
 ## [2.13.1] - 2026-12-30
 
 ### Fixed
