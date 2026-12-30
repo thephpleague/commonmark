@@ -46,6 +46,8 @@ namespace PHPSTORM_META
         'commonmark/unordered_list_markers',
         'disallowed_raw_html',
         'disallowed_raw_html/disallowed_tags',
+        'emoji',
+        'emoji/provider',
         'external_link',
         'external_link/html_class',
         'external_link/internal_hosts',

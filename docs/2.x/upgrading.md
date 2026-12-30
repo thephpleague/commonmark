@@ -16,6 +16,13 @@ redirect_from:
 
 # Upgrading to Newer Versions
 
+## Upgrading from 2.12 to 2.13
+
+### New: Emoji Extension
+
+There's a new `EmojiExtension` which converts shortcodes like `:heart:` to emoji.  It isn't enabled by default, not even
+with the `GithubFlavoredMarkdownExtension`; see the [Emoji extension](/2.x/extensions/emoji/) for details.
+
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some

@@ -24,14 +24,14 @@ To create an extension, simply create a new class implementing `ExtensionInterfa
 use League\CommonMark\Extension\ExtensionInterface;
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 
-final class EmojiExtension implements ExtensionInterface
+final class HashtagExtension implements ExtensionInterface
 {
     public function register(EnvironmentBuilderInterface $environment): void
     {
         $environment
-            // TODO: Create the EmojiParser, Emoji, and EmojiRenderer classes
-            ->addInlineParser(new EmojiParser(), 20)
-            ->addRenderer(Emoji::class, new EmojiRenderer(), 0)
+            // TODO: Create the HashtagParser, Hashtag, and HashtagRenderer classes
+            ->addInlineParser(new HashtagParser(), 20)
+            ->addRenderer(Hashtag::class, new HashtagRenderer(), 0)
         ;
     }
 }
@@ -46,8 +46,8 @@ use League\CommonMark\MarkdownConverter;
 
 $environment = new Environment();
 $environment->addExtension(new CommonMarkCoreExtension());
-$environment->addExtension(new EmojiExtension());
+$environment->addExtension(new HashtagExtension());
 
 $converter = new MarkdownConverter($environment);
-echo $converter->convert('Hello! :wave:');
+echo $converter->convert('Hello! #markdown');
 ```

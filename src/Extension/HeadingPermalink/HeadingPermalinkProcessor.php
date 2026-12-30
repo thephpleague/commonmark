@@ -19,7 +19,7 @@ use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Node\NodeIterator;
 use League\CommonMark\Node\RawMarkupContainerInterface;
-use League\CommonMark\Node\StringContainerHelper;
+use League\CommonMark\Node\StringContainerInterface;
 use League\CommonMark\Normalizer\TextNormalizerInterface;
 use League\CommonMark\Normalizer\UniqueSlugNormalizerInterface;
 use League\Config\ConfigurationInterface;
@@ -79,7 +79,7 @@ final class HeadingPermalinkProcessor implements EnvironmentAwareInterface
 
         // Each heading is finished before the next one is normalized, as custom normalizers may look at the IDs of earlier headings
         foreach ($headings as [$heading, $customId]) {
-            $slug = $this->generateSlug($heading, StringContainerHelper::getChildText($heading, [RawMarkupContainerInterface::class]), $slugLength);
+            $slug = $this->generateSlug($heading, self::getSlugText($heading), $slugLength);
 
             if ($customId === null && isset($customIds[$slug])) {
                 $colliding[] = [$heading, $slug];
@@ -146,5 +146,26 @@ final class HeadingPermalinkProcessor implements EnvironmentAwareInterface
             default:
                 throw new InvalidConfigurationException("Invalid configuration value for heading_permalink/insert; expected 'before', 'after', or 'none'");
         }
+    }
+
+    /**
+     * Returns the heading's text, except that nodes can provide different text to be used for the slug
+     *
+     * The "heading_permalink/slug_text" data is only meant to be used by this library's own extensions.
+     */
+    private static function getSlugText(Heading $heading): string
+    {
+        $text = '';
+
+        foreach ($heading->iterator() as $child) {
+            if (! $child instanceof StringContainerInterface || $child instanceof RawMarkupContainerInterface) {
+                continue;
+            }
+
+            $slugText = $child->data->get('heading_permalink/slug_text', null);
+            $text    .= \is_string($slugText) ? $slugText : $child->getLiteral();
+        }
+
+        return $text;
     }
 }
