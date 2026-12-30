@@ -68,6 +68,15 @@ final class ExternalLinkProcessorTest extends TestCase
         $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => 'mysite.com']]));
     }
 
+    public function testInternalHostsMatchIpLiteralsWithOrWithoutBrackets(): void
+    {
+        $input = '[a](http://[::1]/x) [b](http://[2001:db8::1]/x) [c](http://[::2]/x)';
+
+        $expected = '<p><a href="http://[::1]/x">a</a> <a href="http://[2001:db8::1]/x">b</a> <a rel="noopener noreferrer" href="http://[::2]/x">c</a></p>';
+
+        $this->assertSame($expected, $this->parse($input, ['external_link' => ['internal_hosts' => ['::1', '[2001:db8::1]']]]));
+    }
+
     public function testInternalHostsIgnoreLetterCase(): void
     {
         $input = '[a](https://Example.com) [b](https://WWW.EXAMPLE.ORG) [c](https://Other.example)';

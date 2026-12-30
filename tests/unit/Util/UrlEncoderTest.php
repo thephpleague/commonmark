@@ -60,6 +60,14 @@ final class UrlEncoderTest extends TestCase
             ['}', '%7D'],
             ['[', '%5B'],
             [']', '%5D'],
+            // Brackets delimiting an IP literal in the authority are URL syntax, not data
+            ['http://[::1]/x', 'http://[::1]/x'],
+            ['http://[2001:db8::1]:8080/x', 'http://[2001:db8::1]:8080/x'],
+            ['//user@[fe80::1%25eth0]/x', '//user@[fe80::1%25eth0]/x'],
+            ['http://[v1.fe80]/x', 'http://[v1.fe80]/x'],
+            // Brackets elsewhere are still encoded
+            ['http://example.com/path[1]', 'http://example.com/path%5B1%5D'],
+            ['http://[not-an-ip]/x', 'http://%5Bnot-an-ip%5D/x'],
             ['\\', '%5C'],
             ['|', '%7C'],
             [';', ';'],

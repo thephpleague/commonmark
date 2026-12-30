@@ -156,6 +156,14 @@ final class ExternalLinkProcessor
      */
     private static function normalizeHost(string $host): string
     {
-        return \mb_strtolower(\rtrim(\rawurldecode($host), '.'), 'UTF-8');
+        $host = \rtrim(\rawurldecode($host), '.');
+
+        // IP literals are written with square brackets in URLs ("[::1]"),
+        // but users may configure the bare address ("::1") as an internal host
+        if (\strlen($host) > 2 && $host[0] === '[' && \substr($host, -1) === ']') {
+            $host = \substr($host, 1, -1);
+        }
+
+        return \mb_strtolower($host, 'UTF-8');
     }
 }
