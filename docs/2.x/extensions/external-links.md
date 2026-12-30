@@ -74,7 +74,7 @@ This extension supports three configuration options under the `external_link` co
 
 This option defines a list of hosts which are considered non-external and should not receive the external link treatment.
 
-This can be a single host name, like `'example.com'`, which must match **exactly**, except that letter case and a trailing dot are ignored.
+This can be a single host name, like `'example.com'`, which must match **exactly**, except that letter case and a trailing dot are ignored.  Write an IPv6 address with its brackets, like `'[::1]'`.
 
 Wildcard matching is also supported using regular expression like `'/(^|\.)example\.com$/'`.  Note that you must use `/` characters to delimit your regex.  Letter case is ignored here too, as if the regex had the `i` flag.
 
