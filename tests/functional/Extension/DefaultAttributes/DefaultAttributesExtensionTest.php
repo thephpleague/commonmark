@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\DefaultAttributes;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
@@ -59,52 +60,90 @@ final class DefaultAttributesExtensionTest extends TestCase
      * @param list<ExtensionInterface> $extensions
      */
     #[DataProvider('provideExtensionOrders')]
-    public function testAttributesFromMarkdownWinOverDefaults(array $extensions, string $expectedHtml): void
+    public function testAttributesFromMarkdownWinOverDefaults(array $extensions): void
     {
-        $environment = new Environment([
-            'default_attributes' => [
-                'attributes' => [
-                    Heading::class => ['id' => 'default'],
-                    Image::class => ['class' => 'img', 'decoding' => 'async', 'loading' => 'lazy'],
-                    Link::class => ['target' => '_blank'],
-                ],
-            ],
-        ]);
-        $environment->addExtension(new CommonMarkCoreExtension());
-        foreach ($extensions as $extension) {
-            $environment->addExtension($extension);
-        }
+        $markdown = "# Title {#mine}\n\n{#above .mine}\n## Subtitle\n\n![](hero.jpg){.hero loading=eager}\n\n[link](/url){target=_self}";
 
-        $markdown = "# Title {#mine}\n\n{#above}\n## Subtitle\n\n![](hero.jpg){.hero loading=eager}\n\n[link](/url){target=_self}";
+        $expectedHtml = <<<HTML
+<h1 id="mine" class="heading">Title</h1>
+<h2 class="mine heading" id="above">Subtitle</h2>
+<p><img class="hero img" loading="eager" decoding="async" src="hero.jpg" alt="" /></p>
+<p><a target="_self" href="/url">link</a></p>
+HTML;
 
-        $this->assertSame($expectedHtml, \rtrim((new MarkdownConverter($environment))->convert($markdown)->getContent()));
+        $this->assertSame($expectedHtml, $this->convertWithExtensions($extensions, $markdown, [
+            Heading::class => ['class' => 'heading', 'id' => 'default'],
+            Image::class => ['class' => 'img', 'decoding' => 'async', 'loading' => 'lazy'],
+            Link::class => ['target' => static fn (): string => '_blank'],
+        ]));
     }
 
     /**
-     * @return iterable<string, array{list<ExtensionInterface>, string}>
+     * @dataProvider provideExtensionOrders
+     *
+     * @param list<ExtensionInterface> $extensions
+     */
+    #[DataProvider('provideExtensionOrders')]
+    public function testAllowListAppliesToMarkdownButNotToDefaults(array $extensions): void
+    {
+        $this->assertSame(
+            '<p><a class="mine" rel="nofollow" href="/url">link</a></p>',
+            $this->convertWithExtensions($extensions, '[link](/url){.mine rel=author}', [
+                Link::class => ['rel' => 'nofollow'],
+            ], ['class'])
+        );
+    }
+
+    /**
+     * Attribute lists are nodes of their own until the Attributes extension has processed them
+     *
+     * @dataProvider provideExtensionOrders
+     *
+     * @param list<ExtensionInterface> $extensions
+     */
+    #[DataProvider('provideExtensionOrders')]
+    public function testCallbacksSeeAttributesFromMarkdownButNoAttributeNodes(array $extensions): void
+    {
+        $this->assertSame(
+            "<h1>Title</h1>\n<p class=\"intro lead\" title=\"has intro\">Text</p>",
+            $this->convertWithExtensions($extensions, "# Title\n\n{.intro}\nText", [
+                Paragraph::class => [
+                    'class' => static fn (Paragraph $node): ?string => $node->previous() instanceof Heading ? 'lead' : null,
+                    'title' => static fn (Paragraph $node): string => 'has ' . $node->data->get('attributes/class'),
+                ],
+            ])
+        );
+    }
+
+    /**
+     * @dataProvider provideExtensionOrders
+     *
+     * @param list<ExtensionInterface> $extensions
+     */
+    #[DataProvider('provideExtensionOrders')]
+    public function testListenerWithLowerPriorityCanEnforceAttributes(array $extensions): void
+    {
+        $listener = static function (DocumentParsedEvent $event): void {
+            foreach ($event->getDocument()->iterator() as $node) {
+                if ($node instanceof Link) {
+                    $node->data->set('attributes/rel', 'nofollow');
+                }
+            }
+        };
+
+        $this->assertSame(
+            '<p><a rel="nofollow" href="/url">link</a></p>',
+            $this->convertWithExtensions($extensions, '[link](/url){rel=author}', [Link::class => ['rel' => 'help']], [], $listener)
+        );
+    }
+
+    /**
+     * @return iterable<string, array{list<ExtensionInterface>}>
      */
     public static function provideExtensionOrders(): iterable
     {
-        yield 'attributes first' => [
-            [new AttributesExtension(), new DefaultAttributesExtension()],
-            <<<HTML
-<h1 id="mine">Title</h1>
-<h2 id="above">Subtitle</h2>
-<p><img class="hero img" loading="eager" decoding="async" src="hero.jpg" alt="" /></p>
-<p><a target="_self" href="/url">link</a></p>
-HTML,
-        ];
-
-        // Attributes placed before a block don't replace values it already has, so the default ID stays
-        yield 'default attributes first' => [
-            [new DefaultAttributesExtension(), new AttributesExtension()],
-            <<<HTML
-<h1 id="mine">Title</h1>
-<h2 id="default">Subtitle</h2>
-<p><img class="img hero" decoding="async" loading="eager" src="hero.jpg" alt="" /></p>
-<p><a target="_self" href="/url">link</a></p>
-HTML,
-        ];
+        yield 'attributes first'         => [[new AttributesExtension(), new DefaultAttributesExtension()]];
+        yield 'default attributes first' => [[new DefaultAttributesExtension(), new AttributesExtension()]];
     }
 
     /**
@@ -298,6 +337,29 @@ HTML,
             "<pre><code class=\"from-interface-typed\">hi\n</code></pre>",
             \rtrim((new MarkdownConverter($environment))->convert("```\nhi\n```")->getContent())
         );
+    }
+
+    /**
+     * @param list<ExtensionInterface>            $extensions
+     * @param array<string, array<string, mixed>> $defaultAttributes
+     * @param list<string>                        $allow
+     */
+    private function convertWithExtensions(array $extensions, string $markdown, array $defaultAttributes, array $allow = [], ?callable $listener = null): string
+    {
+        $environment = new Environment([
+            'attributes' => ['allow' => $allow],
+            'default_attributes' => ['attributes' => $defaultAttributes],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        foreach ($extensions as $extension) {
+            $environment->addExtension($extension);
+        }
+
+        if ($listener !== null) {
+            $environment->addEventListener(DocumentParsedEvent::class, $listener, -10);
+        }
+
+        return \rtrim((new MarkdownConverter($environment))->convert($markdown)->getContent());
     }
 
     /**

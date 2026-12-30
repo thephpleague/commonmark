@@ -114,7 +114,7 @@ In an unquoted value, a `}` ends the attribute list unless another `}` follows i
 
 Attribute names are case-insensitive in HTML, so they are converted to lowercase: `{TITLE="A" Rel=nofollow}` produces `title="A" rel="nofollow"`. A name repeated in a different case is treated like any other repeated name, with the last value winning (or, for `class`, being added to the list).
 
-Attributes added by your own code or configuration (such as `default_attributes`) are not converted, so give them lowercase names if they need to merge with, replace, or be replaced by attributes from the document.
+Attributes added by your own code or configuration (such as `default_attributes`) are not converted, so give them lowercase names if they need to merge with or be replaced by attributes from the document.
 
 ## Installation
 

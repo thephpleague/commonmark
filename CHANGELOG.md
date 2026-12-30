@@ -10,7 +10,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
 
 ### Changed
-- When the Attributes extension is added before the Default Attributes extension, default attributes no longer overwrite the ones written in the Markdown, such as `loading` in `![](hero.jpg){loading=eager}`; an attribute the node already has is now kept, and classes are still combined (#1297)
+- Attributes written in the Markdown now always win over the default ones, such as `loading` in `![](hero.jpg){loading=eager}`; before, that depended on the order the Attributes and Default Attributes extensions were added in, and attributes placed before a block always lost. Classes are still combined. If you use default attributes to enforce something like `rel="nofollow"`, see the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1297)
+- The Default Attributes extension now keeps any attribute a node already has, even if a callback returns another value for it, and runs its `DocumentParsedEvent` listener at priority `-1` instead of `0` (#1297)
 
 ## [2.12.2] - 2026-12-29
 

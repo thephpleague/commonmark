@@ -21,8 +21,6 @@ The `DefaultAttributesExtension` allows you to apply default HTML classes and ot
 It works by applying the attributes to the nodes during the [`DocumentParsedEvent` event](/2.x/customization/abstract-syntax-tree/#documentparsedevent) - right after the nodes are parsed but before they are rendered.
 (As a result, it's possible that renderers may add other attributes - the goal of this extension is only to provide custom defaults.)
 
-Starting in 2.12.3, if a node already has an attribute, such as one written in the Markdown with the [Attributes extension](/2.x/extensions/attributes/), that value is kept instead of the default. For `class`, the default classes and the node's own classes are combined. Add the Attributes extension before this one if this should also apply to attributes placed before a block, such as `{#id}` above a heading.
-
 ## Installation
 
 This extension is bundled with `league/commonmark`. This library can be installed via Composer:
@@ -112,6 +110,31 @@ Attribute values may be any of the following types:
 - `string[]`
 - `bool`
 - `Closure` or invokable object (parameter is the `Node`, return value may be `string|string[]|bool`, or `null` to make no changes)
+
+### Attributes the node already has
+
+Since 2.13, a default is only used if the node doesn't have that attribute yet.  Attributes written in the Markdown with the [Attributes extension](/2.x/extensions/attributes/) are therefore kept, no matter which of the two extensions you add first.  With a default of `'loading' => 'lazy'` for images, `![](hero.jpg){loading=eager}` keeps `loading="eager"`.
+
+Classes are combined instead: the node gets its own classes and the default ones.
+
+This also applies to callbacks: they can read the attributes the node already has, but a value returned for one of those (other than `class`) is ignored.
+
+### Enforcing attributes
+
+Defaults can be replaced by whoever writes the Markdown, so don't rely on them to enforce something like `rel="nofollow"`.  Either configure the Attributes extension's [`allow` list](/2.x/extensions/attributes/#allow) without that attribute, or set the attribute with your own [event listener](/2.x/customization/event-dispatcher/) that runs after both extensions.  Defaults are applied at priority `-1`, so use a lower one:
+
+```php
+use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+
+$environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event): void {
+    foreach ($event->getDocument()->iterator() as $node) {
+        if ($node instanceof Link) {
+            $node->data->set('attributes/rel', 'nofollow');
+        }
+    }
+}, -10);
+```
 
 ### Strings that are also PHP function names
 
