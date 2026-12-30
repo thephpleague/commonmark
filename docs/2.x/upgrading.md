@@ -47,6 +47,23 @@ A few related details changed as well:
 - If you added the `DefaultAttributesExtension` first, the order of attributes and class names in the HTML can change:
   those from the Markdown now come before the default ones.
 
+### Extra Spaces After a Footnote's Colon Are Ignored
+
+With the [Footnote extension](/2.x/extensions/footnotes/), all spaces and tabs after the colon of a definition like
+`[^1]:     text` are now ignored, like on GitHub.  Previously, five or more spaces turned the text into a code block.  To
+start a note with indented code, put the code on the next line, indented by eight spaces.
+
+This can also change lists and fenced code blocks that start on the same line as the definition, if two or more spaces
+follow the colon.  For example, `two` is now nested below `one`, instead of being the next item:
+
+```markdown
+[^1]:   - one
+      - two
+```
+
+To get two items on the same level, indent the second one by four spaces.  Likewise, the code in a fenced block that starts
+on that line now keeps any indentation beyond four spaces.
+
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some

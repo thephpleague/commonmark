@@ -12,9 +12,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 - Attributes written in the Markdown now always win over the default ones, such as `loading` in `![](hero.jpg){loading=eager}`; before, that depended on the order the Attributes and Default Attributes extensions were added in, and attributes placed before a block always lost. Classes are still combined. If you use default attributes to enforce something like `rel="nofollow"`, see the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1297)
 - The Default Attributes extension now keeps any attribute a node already has, even if a callback returns another value for it, and runs its `DocumentParsedEvent` listener at priority `-1` instead of `0` (#1297)
+- Extra spaces and tabs after the colon of a footnote definition are now ignored, as on GitHub, instead of indenting what follows. This can change a list or fenced code block that starts on that line: below `[^1]:   - one`, a `- two` indented by six spaces is now nested instead of being the next item. To get the next item, indent it by four spaces (#1298)
 
 ### Fixed
 - Fixed links and images to an IPv6 host, such as `[foo](http://[::1]/)` or `<http://[::1]/>`, being broken because the brackets around the address were percent-encoded; such a host can now also be listed in `external_link/internal_hosts`, with its brackets (#1296)
+- Fixed the text of a footnote becoming a code block when five or more spaces, or two or more tabs, follow the colon, as in `[^1]:     text`; to start a note with indented code, put the code on the next line, indented by eight spaces (#1298)
 - Fixed `allow_unsafe_links` not blocking `data:` URLs whose type only starts with the name of a permitted image format, such as `data:image/png+xml,...`; the format must now be followed by `;` or `,` (#1299)
 
 ## [2.12.2] - 2026-12-29

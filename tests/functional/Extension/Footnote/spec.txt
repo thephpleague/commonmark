@@ -54,6 +54,24 @@ Foo[^foo] bar[^bar] baz[^baz]
 <p>Another paragraph&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:baz" role="doc-backlink">↩</a></p></li></ol></div>
 ````````````````````````````````
 
+More spaces, for example to align the text of several definitions, don't start an indented code block. Code can start on
+the next line instead:
+
+```````````````````````````````` example
+Foo[^foo] bar[^long-label] baz[^baz]
+
+[^foo]:        This text is aligned
+[^long-label]: with this text
+[^baz]:
+        code
+.
+<p>Foo<sup id="fnref:foo"><a class="footnote-ref" href="#fn:foo" role="doc-noteref">1</a></sup> bar<sup id="fnref:long-label"><a class="footnote-ref" href="#fn:long-label" role="doc-noteref">2</a></sup> baz<sup id="fnref:baz"><a class="footnote-ref" href="#fn:baz" role="doc-noteref">3</a></sup></p>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:foo"><p>This text is aligned&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:foo" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:long-label"><p>with this text&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:long-label" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:baz"><pre><code>code
+</code></pre>&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:baz" role="doc-backlink">↩</a></li></ol></div>
+````````````````````````````````
+
 A definition whose text is a URL is still a [footnote], not the target of a reference link or image:
 
 ```````````````````````````````` example
