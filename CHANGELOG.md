@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed footnote definitions not being recognized directly below a link reference definition, as in `[foo]: /url` with `[^1]: text` on the next line; a one-word note was dropped from the output (#NNNN)
+
 ## [2.13.1] - 2026-12-30
 
 ### Fixed
