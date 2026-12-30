@@ -116,6 +116,9 @@ final class ExternalLinkProcessor
             // parse_url() also rejects some ports that browsers accept (like "000443"), and can mistake a colon in the
             // path for one, so we only give it the part before the path, without the port
             $url = '//' . \preg_replace('/:\d*$/', '', \substr($url, 0, \strcspn($url, '/?#')));
+        } elseif (\preg_match('~^[a-z][a-z0-9+.-]*://~i', $url) !== 1) {
+            // Other schemes only have a host after "//", but parse_url() takes "tel:112" for a host with a port
+            return null;
         }
 
         $host = \parse_url($url, PHP_URL_HOST);
