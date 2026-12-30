@@ -7,7 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Changed
-- When the Attributes extension is added before the Default Attributes extension, default attributes no longer overwrite the ones written in the Markdown, such as `loading` in `![](hero.jpg){loading=eager}`; an attribute the node already has is now kept, and classes are still combined (#NNNN)
+- When the Attributes extension is added before the Default Attributes extension, default attributes no longer overwrite the ones written in the Markdown, such as `loading` in `![](hero.jpg){loading=eager}`; an attribute the node already has is now kept, and classes are still combined (#1297)
 
 ## [2.12.2] - 2026-12-29
 
