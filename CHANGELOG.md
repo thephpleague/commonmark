@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.12.2] - 2026-12-29
+
 ### Fixed
 - Fixed the External Link extension not recognizing some links to other hosts: those with a port of more than five digits because of leading zeros, such as `https://example.com:000443/`, and some with a colon and a five-digit number over 65535 in the path, such as `https://example.com/foo:70000` (#1290)
 - Fixed a link blocked by `allow_unsafe_links` pointing to the `href` set with the Attributes or Default Attributes extension, such as in `[foo](javascript:bar){href="https://example.com"}`; now it has no `href` (#1290)
@@ -1130,7 +1132,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.1...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.2...HEAD
+[2.12.2]: https://github.com/thephpleague/commonmark/compare/2.12.1...2.12.2
 [2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1
 [2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
 [2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
