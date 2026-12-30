@@ -39,9 +39,13 @@ A few related details changed as well:
 - A callback in `default_attributes` can no longer change or remove an attribute the node already has, other than adding
   classes.  Use an event listener for that instead.
 - Defaults are now applied at priority `-1` instead of `0`.  This matters if your own extension registers a
-  `DocumentParsedEvent` listener that relies on the defaults being there; give it a lower priority, such as `-10`.
-- The `attributes/allow` list no longer removes default attributes.  It used to if you added the
-  `DefaultAttributesExtension` first.
+  `DocumentParsedEvent` listener that relies on the defaults being there; give it a lower priority, such as `-10`.  Nodes
+  that such a listener adds at priority `0` now always get the defaults too.
+- The Attributes extension's filters (the `allow` list and the removal of attributes starting with `on`) no longer apply
+  to default attributes.  They used to if you added the `DefaultAttributesExtension` first and the element also had
+  attributes in the Markdown.
+- If you added the `DefaultAttributesExtension` first, the order of attributes and class names in the HTML can change:
+  those from the Markdown now come before the default ones.
 
 ## Upgrading from 2.11 to 2.12
 
