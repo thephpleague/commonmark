@@ -21,6 +21,8 @@ The `DefaultAttributesExtension` allows you to apply default HTML classes and ot
 It works by applying the attributes to the nodes during the [`DocumentParsedEvent` event](/2.x/customization/abstract-syntax-tree/#documentparsedevent) - right after the nodes are parsed but before they are rendered.
 (As a result, it's possible that renderers may add other attributes - the goal of this extension is only to provide custom defaults.)
 
+Starting in 2.12.3, if a node already has an attribute, such as one written in the Markdown with the [Attributes extension](/2.x/extensions/attributes/), that value is kept instead of the default. For `class`, the default classes and the node's own classes are combined. Add the Attributes extension before this one if this should also apply to attributes placed before a block, such as `{#id}` above a heading.
+
 ## Installation
 
 This extension is bundled with `league/commonmark`. This library can be installed via Composer:

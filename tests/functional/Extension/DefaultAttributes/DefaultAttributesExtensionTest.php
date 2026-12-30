@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\DefaultAttributes;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension;
+use League\CommonMark\Extension\ExtensionInterface;
 use League\CommonMark\Extension\Table\Table;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
@@ -48,6 +51,60 @@ final class DefaultAttributesExtensionTest extends TestCase
         $converter = new MarkdownConverter($environment);
 
         $this->assertSame($expectedHtml, \rtrim($converter->convert($markdown)->getContent()));
+    }
+
+    /**
+     * @dataProvider provideExtensionOrders
+     *
+     * @param list<ExtensionInterface> $extensions
+     */
+    #[DataProvider('provideExtensionOrders')]
+    public function testAttributesFromMarkdownWinOverDefaults(array $extensions, string $expectedHtml): void
+    {
+        $environment = new Environment([
+            'default_attributes' => [
+                'attributes' => [
+                    Heading::class => ['id' => 'default'],
+                    Image::class => ['class' => 'img', 'decoding' => 'async', 'loading' => 'lazy'],
+                    Link::class => ['target' => '_blank'],
+                ],
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        foreach ($extensions as $extension) {
+            $environment->addExtension($extension);
+        }
+
+        $markdown = "# Title {#mine}\n\n{#above}\n## Subtitle\n\n![](hero.jpg){.hero loading=eager}\n\n[link](/url){target=_self}";
+
+        $this->assertSame($expectedHtml, \rtrim((new MarkdownConverter($environment))->convert($markdown)->getContent()));
+    }
+
+    /**
+     * @return iterable<string, array{list<ExtensionInterface>, string}>
+     */
+    public static function provideExtensionOrders(): iterable
+    {
+        yield 'attributes first' => [
+            [new AttributesExtension(), new DefaultAttributesExtension()],
+            <<<HTML
+<h1 id="mine">Title</h1>
+<h2 id="above">Subtitle</h2>
+<p><img class="hero img" loading="eager" decoding="async" src="hero.jpg" alt="" /></p>
+<p><a target="_self" href="/url">link</a></p>
+HTML,
+        ];
+
+        // Attributes placed before a block don't replace values it already has, so the default ID stays
+        yield 'default attributes first' => [
+            [new DefaultAttributesExtension(), new AttributesExtension()],
+            <<<HTML
+<h1 id="mine">Title</h1>
+<h2 id="default">Subtitle</h2>
+<p><img class="img hero" decoding="async" loading="eager" src="hero.jpg" alt="" /></p>
+<p><a target="_self" href="/url">link</a></p>
+HTML,
+        ];
     }
 
     /**
