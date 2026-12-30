@@ -61,10 +61,16 @@ final class ApplyDefaultAttributesProcessor implements ConfigurationAwareInterfa
                 }
             }
 
-            // Merge these attributes into the node
-            if (\count($newAttributes) > 0) {
-                $node->data->set('attributes', AttributesHelper::mergeAttributes($node, $newAttributes));
+            if ($newAttributes === []) {
+                continue;
             }
+
+            /** @var array<string, mixed> $existing */
+            $existing = (array) $node->data->get('attributes');
+            unset($existing['class']); // Classes are combined, not replaced
+
+            // Merge these attributes into the node, keeping any values it already has
+            $node->data->set('attributes', AttributesHelper::mergeAttributes($node, \array_diff_key($newAttributes, $existing)));
         }
     }
 

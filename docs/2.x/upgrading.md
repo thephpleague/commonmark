@@ -23,6 +23,30 @@ redirect_from:
 There's a new `EmojiExtension` which converts shortcodes like `:heart:` to emoji.  It isn't enabled by default, not even
 with the `GithubFlavoredMarkdownExtension`; see the [Emoji extension](/2.x/extensions/emoji/) for details.
 
+### Attributes in the Markdown Win Over Default Attributes
+
+If you use both the `AttributesExtension` and the `DefaultAttributesExtension`, an attribute written in the Markdown now
+always replaces the default one.  Before, the default won if you added the `AttributesExtension` first, or if the
+attributes were placed before a block.  Classes are still combined.
+
+**If you use `default_attributes` to enforce something on untrusted input**, such as `rel="nofollow"` or `target`, authors
+can now replace it.  See [Enforcing attributes](/2.x/extensions/default-attributes/#enforcing-attributes) for two ways to
+prevent that.
+
+A few related details changed as well:
+
+- Attributes that your own code sets before the defaults are applied are now kept too.
+- A callback in `default_attributes` can no longer change or remove an attribute the node already has, other than adding
+  classes.  Use an event listener for that instead.
+- Defaults are now applied at priority `-1` instead of `0`.  This matters if your own extension registers a
+  `DocumentParsedEvent` listener that relies on the defaults being there; give it a lower priority, such as `-10`.  Nodes
+  that such a listener adds at priority `0` now always get the defaults too.
+- The Attributes extension's filters (the `allow` list and the removal of attributes starting with `on`) no longer apply
+  to default attributes.  They used to if you added the `DefaultAttributesExtension` first and the element also had
+  attributes in the Markdown.
+- If you added the `DefaultAttributesExtension` first, the order of attributes and class names in the HTML can change:
+  those from the Markdown now come before the default ones.
+
 ### Extra Spaces After a Footnote's Colon Are Ignored
 
 With the [Footnote extension](/2.x/extensions/footnotes/), all spaces and tabs after the colon of a definition like
@@ -37,7 +61,8 @@ follow the colon.  For example, `two` is now nested below `one`, instead of bein
       - two
 ```
 
-To get two items on the same level, indent the second one by four spaces.
+To get two items on the same level, indent the second one by four spaces.  Likewise, the code in a fenced block that starts
+on that line now keeps any indentation beyond four spaces.
 
 ## Upgrading from 2.11 to 2.12
 

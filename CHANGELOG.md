@@ -10,6 +10,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
 
 ### Changed
+- Attributes written in the Markdown now always win over the default ones, such as `loading` in `![](hero.jpg){loading=eager}`; before, that depended on the order the Attributes and Default Attributes extensions were added in, and attributes placed before a block always lost. Classes are still combined. If you use default attributes to enforce something like `rel="nofollow"`, see the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1297)
+- The Default Attributes extension now keeps any attribute a node already has, even if a callback returns another value for it, and runs its `DocumentParsedEvent` listener at priority `-1` instead of `0` (#1297)
 - Extra spaces and tabs after the colon of a footnote definition are now ignored, as on GitHub, instead of indenting what follows. This can change a list or fenced code block that starts on that line: below `[^1]:   - one`, a `- two` indented by six spaces is now nested instead of being the next item. To get the next item, indent it by four spaces (#1298)
 
 ### Fixed
@@ -560,6 +562,7 @@ malicious input from untrusted sources (like user input).
 
 - Fixed the Attributes extension not supporting CSS level 3 selectors (#1013)
 - Fixed `UrlAutolinkParser` incorrectly parsing text containing `www` anywhere before an autolink (#1025)
+
 
 ## [2.4.2] - 2024-02-02
 
