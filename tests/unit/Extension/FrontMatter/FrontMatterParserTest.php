@@ -114,6 +114,31 @@ EOT;
     }
 
     /**
+     * @dataProvider provideDocumentsStartingWithByteOrderMark
+     *
+     * @param array<string, string>|null $expectedFrontMatter
+     */
+    #[DataProvider('provideDocumentsStartingWithByteOrderMark')]
+    public function testLeadingByteOrderMarkIsIgnored(string $markdown, ?array $expectedFrontMatter, string $expectedContent): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse("\xEF\xBB\xBF" . $markdown);
+
+        $this->assertSame($expectedFrontMatter, $parsedData->getFrontMatter());
+        $this->assertSame($expectedContent, $parsedData->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, string>|null, string}>
+     */
+    public static function provideDocumentsStartingWithByteOrderMark(): iterable
+    {
+        yield 'front matter' => ["---\ntitle: Hello\n---\n\n# H", ['title' => 'Hello'], '# H'];
+        yield 'front matter with Windows line endings' => ["---\r\ntitle: Hello\r\n---\r\n\r\n# H", ['title' => 'Hello'], '# H'];
+        yield 'no front matter' => ['# H', null, '# H'];
+        yield 'nothing else' => ['', null, ''];
+    }
+
+    /**
      * @dataProvider provideDelimitersFollowedByWhitespace
      */
     #[DataProvider('provideDelimitersFollowedByWhitespace')]
