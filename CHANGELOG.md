@@ -15,6 +15,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed links and images to an IPv6 host, such as `[foo](http://[::1]/)` or `<http://[::1]/>`, being broken because the brackets around the address were percent-encoded; such a host can now also be listed in `external_link/internal_hosts`, with its brackets (#1296)
+- Fixed `allow_unsafe_links` not blocking `data:` URLs whose type only starts with the name of a permitted image format, such as `data:image/png+xml,...`; the format must now be followed by `;` or `,` (#1299)
 
 ## [2.12.2] - 2026-12-29
 
