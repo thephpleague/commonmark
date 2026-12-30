@@ -23,6 +23,7 @@ use League\CommonMark\Extension\TableOfContents\Node\TableOfContents;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Tests\Functional\AbstractLocalDataTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
 {
@@ -53,6 +54,57 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
     private static function placeholderConfig(): array
     {
         return ['table_of_contents' => ['position' => 'placeholder', 'placeholder' => '[TOC]']];
+    }
+
+    /**
+     * @dataProvider providePlaceholdersWithSurroundingWhitespace
+     */
+    #[DataProvider('providePlaceholdersWithSurroundingWhitespace')]
+    public function testWhitespaceAroundThePlaceholderIsIgnored(string $markdown, string $equivalent): void
+    {
+        $converter = $this->createConverter(self::placeholderConfig());
+
+        $expected = $converter->convert($equivalent . "\n\n# Alpha\n")->getContent();
+
+        $this->assertStringContainsString('class="table-of-contents"', $expected);
+        $this->assertSame($expected, $converter->convert($markdown . "\n\n# Alpha\n")->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function providePlaceholdersWithSurroundingWhitespace(): iterable
+    {
+        yield 'trailing space' => ['[TOC] ', '[TOC]'];
+        yield 'trailing spaces and tab' => ["[TOC]  \t", '[TOC]'];
+        yield 'indented by one space' => [' [TOC]', '[TOC]'];
+        yield 'indented by three spaces, with trailing space' => ['   [TOC] ', '[TOC]'];
+        yield 'in a block quote' => ['>  [TOC] ', '> [TOC]'];
+        yield 'in a list item' => ['- [TOC] ', '- [TOC]'];
+        yield 'after a paragraph' => ["Intro.\n [TOC] ", "Intro.\n[TOC]"];
+    }
+
+    /**
+     * @dataProvider provideLinesWhichAreNotPlaceholders
+     */
+    #[DataProvider('provideLinesWhichAreNotPlaceholders')]
+    public function testOtherContentOnTheLineIsNotAPlaceholder(string $markdown): void
+    {
+        $html = $this->createConverter(self::placeholderConfig())->convert($markdown . "\n\n# Alpha\n")->getContent();
+
+        $this->assertStringNotContainsString('class="table-of-contents"', $html);
+        $this->assertStringContainsString('[TOC]', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideLinesWhichAreNotPlaceholders(): iterable
+    {
+        yield 'indented code block' => ['    [TOC]'];
+        yield 'indented code block using a tab' => ["\t[TOC]"];
+        yield 'text before' => ['See [TOC] '];
+        yield 'text after' => [' [TOC] below'];
     }
 
     public function testDocumentContainsOneTableOfContentsRegardlessOfPlaceholderCount(): void

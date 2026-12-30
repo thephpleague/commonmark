@@ -151,6 +151,20 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['https://user:pass@mysite.com:8080/page', false];
         yield ['https://[::1]:8080/', true];
 
+        // Leading zeros in the port are ignored
+        yield ['https://evil.example:000443/', true];
+        yield ['https://evil.example:000443', true];
+        yield ['//evil.example:000443?q', true];
+        yield ['https://[::1]:000443/', true];
+        yield ['https://mysite.com:000443/', false];
+        yield ['https://mysite.com:000443@evil.example/', true];
+        yield ['https://evil.example:000443#@mysite.com', true];
+
+        // A colon after the host doesn't start a port
+        yield ['https://evil.example/foo:70000/bar', true];
+        yield ['//evil.example/foo:70000', true];
+        yield ['https://mysite.com/foo:70000', false];
+
         // Browsers strip surrounding whitespace and control characters, along with any tabs or newlines
         yield [" https://evil.example\n", true];
         yield ["https:/\t/evil.example", true];
@@ -159,6 +173,19 @@ final class ExternalLinkProcessorTest extends TestCase
         yield ['foo://evil.example', true];
         yield ['mailto:someone@evil.example', null];
         yield ['javascript:alert(1)', null];
+
+        // A number after such a scheme isn't a port
+        yield ['tel:112', null];
+        yield ['TEL:112', null];
+        yield ['sms:12345', null];
+        yield ['tel:+15551234567', null];
+        yield ['foo://evil.example:80/', true];
+        yield ['foo://mysite.com:80/', false];
+
+        // Browsers read a host and port without "//" as a scheme and a path
+        yield ['evil.example:8080', null];
+        yield ['mysite.com:8080/page', null];
+        yield ['localhost:8080', null];
 
         // Relative links have no host
         yield ['/evil.example', null];

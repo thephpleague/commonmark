@@ -8,6 +8,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Output\RenderedContentInterface;
 use League\CommonMark\Xml\MarkdownToXmlConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MarkdownToXmlConverterTest extends TestCase
@@ -73,6 +74,38 @@ XML;
         $this->assertStringContainsString("\n<text>x</text>", $this->convertWithMaxIndentationLevel($markdown, 0));
         $this->assertStringContainsString("\n    <text>x</text>", $this->convertWithMaxIndentationLevel($markdown, 1));
         $this->assertStringContainsString("\n                        <text>x</text>", $this->convertWithMaxIndentationLevel($markdown, 100));
+    }
+
+    /**
+     * @dataProvider dataProviderForTestCharactersNotAllowedInXmlAreReplaced
+     */
+    #[DataProvider('dataProviderForTestCharactersNotAllowedInXmlAreReplaced')]
+    public function testCharactersNotAllowedInXmlAreReplaced(string $markdown, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $xml = (new MarkdownToXmlConverter($environment))->convert($markdown)->getContent();
+
+        $this->assertStringContainsString($expected, $xml);
+        $this->assertTrue((new \DOMDocument())->loadXML($xml));
+    }
+
+    /**
+     * @return iterable<string, array<string>>
+     */
+    public static function dataProviderForTestCharactersNotAllowedInXmlAreReplaced(): iterable
+    {
+        foreach (\array_diff(\range(0x01, 0x1F), [0x09, 0x0A, 0x0D]) as $byte) {
+            yield \sprintf('U+%04X', $byte) => ['a' . \chr($byte) . 'b', "<text>a\u{FFFD}b</text>"];
+        }
+
+        yield 'U+FFFE' => ["a\u{FFFE}b", "<text>a\u{FFFD}b</text>"];
+        yield 'U+FFFF' => ["a\u{FFFF}b", "<text>a\u{FFFD}b</text>"];
+        yield 'numeric character reference' => ['a&#x1B;b', "<text>a\u{FFFD}b</text>"];
+        yield 'several in a row' => ["a\x01\x02\u{FFFF}b", "<text>a\u{FFFD}\u{FFFD}\u{FFFD}b</text>"];
+        yield 'code block and its info string' => ["```a\x01\nb\x02\n```", "<code_block info=\"a\u{FFFD}\">b\u{FFFD}\n</code_block>"];
+        yield 'link title' => ["[a](/url \"b\x01\")", "title=\"b\u{FFFD}\""];
+        yield 'allowed characters' => ["a\tb\x7F\u{85}\u{E000}\u{FFFD}\u{1F600}\u{1FFFE}", "<text>a\tb\x7F\u{85}\u{E000}\u{FFFD}\u{1F600}\u{1FFFE}</text>"];
     }
 
     private function convertWithMaxIndentationLevel(string $markdown, int $maxIndentationLevel): string

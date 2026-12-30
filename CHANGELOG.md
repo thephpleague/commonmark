@@ -9,6 +9,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Added
 - Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
 
+## [2.12.2] - 2026-12-29
+
+### Fixed
+- Fixed the External Link extension not recognizing some links to other hosts: those with a port of more than five digits because of leading zeros, such as `https://example.com:000443/`, and some with a colon and a five-digit number over 65535 in the path, such as `https://example.com/foo:70000` (#1290)
+- Fixed a link blocked by `allow_unsafe_links` pointing to the `href` set with the Attributes or Default Attributes extension, such as in `[foo](javascript:bar){href="https://example.com"}`; now it has no `href` (#1290)
+- Fixed front matter not being recognized when spaces or tabs follow the opening or closing `---`, which left the YAML in the output as ordinary Markdown; a document that starts with `--- ` as a thematic break and has another `---` line is now read as front matter too, as it already was without the space (#1287)
+- Fixed the footnote backlink being rendered as an unclosed `<a ... />` when `footnote/backref_symbol` is empty, which made browsers extend the link over the content after it (#1288)
+- Fixed lowercase and mixed-case spellings of `<![CDATA[`, such as `<![cdata[`, starting an HTML block; they're now treated as text, as the spec requires (#1286)
+- Fixed footnotes being given `role="doc-endnote"`, which DPUB-ARIA 1.1 deprecated because it isn't valid inside a list; the container around the list still has `role="doc-endnotes"`, and a `role` you set on a footnote yourself is no longer overwritten (#1289)
+- Fixed `XmlRenderer` producing XML that parsers reject when the document contains characters XML doesn't allow, such as most ASCII control characters (also when written like `&#x1B;`); they're now replaced with U+FFFD, as in cmark (#1293)
+- Fixed the Table of Contents placeholder being left in the output as text when spaces or tabs follow it, or up to three spaces come before it; like the bare placeholder, such a line now becomes a table of contents even right after a paragraph or above a `---` line, where it used to be part of that paragraph or of a heading (#1292)
+- Fixed the External Link extension treating links with a short number after the scheme, such as `tel:112` or `sms:12345`, as external; a `host:port` link without `//`, such as `example.com:8080`, no longer counts as external either, as browsers read it as a scheme (#1294)
+
 ## [2.12.1] - 2026-12-29
 
 ### Fixed
@@ -1122,7 +1135,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.1...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.2...HEAD
+[2.12.2]: https://github.com/thephpleague/commonmark/compare/2.12.1...2.12.2
 [2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1
 [2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
 [2.11.5]: https://github.com/thephpleague/commonmark/compare/2.11.4...2.11.5
