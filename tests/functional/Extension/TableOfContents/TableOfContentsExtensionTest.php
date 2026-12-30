@@ -155,4 +155,39 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
             'The listener should have moved the table of contents above the intro paragraph',
         );
     }
+
+    /**
+     * @dataProvider providePositionsWithoutPermalinkAnchors
+     */
+    #[DataProvider('providePositionsWithoutPermalinkAnchors')]
+    public function testHeadingsWithAnIdButNoPermalinkAnchorAreListed(string $position, string $markdown, string $expected): void
+    {
+        $converter = $this->createConverter([
+            'heading_permalink' => ['insert' => 'none', 'apply_id_to_heading' => true],
+            'table_of_contents' => ['position' => $position, 'placeholder' => '[TOC]'],
+        ]);
+
+        $this->assertSame($expected, $converter->convert($markdown)->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function providePositionsWithoutPermalinkAnchors(): iterable
+    {
+        $toc      = "<ul class=\"table-of-contents\">\n<li><a href=\"#content-alpha\">Alpha</a>\n<ul>\n<li><a href=\"#content-bravo\">Bravo</a></li>\n</ul>\n</li>\n</ul>\n";
+        $intro    = "<p>Intro.</p>\n";
+        $headings = "<h1 id=\"content-alpha\">Alpha</h1>\n<h2 id=\"content-bravo\">Bravo</h2>\n";
+
+        yield 'top' => ['top', "Intro.\n\n# Alpha\n\n## Bravo\n", $toc . $intro . $headings];
+        yield 'before headings' => ['before-headings', "Intro.\n\n# Alpha\n\n## Bravo\n", $intro . $toc . $headings];
+        yield 'placeholder' => ['placeholder', "Intro.\n\n[TOC]\n\n# Alpha\n\n## Bravo\n", $intro . $toc . $headings];
+    }
+
+    public function testHeadingsWithNothingToLinkToAreNotListed(): void
+    {
+        $converter = $this->createConverter(['heading_permalink' => ['insert' => 'none']]);
+
+        $this->assertSame("<h1>Alpha</h1>\n", $converter->convert('# Alpha')->getContent());
+    }
 }

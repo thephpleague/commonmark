@@ -121,6 +121,8 @@ if (window.location.hash) {
 
 This controls whether the anchor is added to the beginning of the heading tag (`before`), the end of the tag (`after`), or not added at all (`none`).
 
+With `none`, the [Table of Contents extension](/2.x/extensions/table-of-contents/) only lists the headings if `apply_id_to_heading` is `true`, as they have nothing to link to otherwise.
+
 ### `min_heading_level` and `max_heading_level`
 
 These two settings control which headings should have permalinks added.  By default, all 6 levels (`1`, `2`, `3`, `4`, `5`, and `6`) will have them.  You can override this by setting the `min_heading_level` and/or `max_heading_level` to a different number (`int` value).
