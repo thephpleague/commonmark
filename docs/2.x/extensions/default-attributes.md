@@ -111,6 +111,31 @@ Attribute values may be any of the following types:
 - `bool`
 - `Closure` or invokable object (parameter is the `Node`, return value may be `string|string[]|bool`, or `null` to make no changes)
 
+### Attributes the node already has
+
+Since 2.13, a default is only used if the node doesn't have that attribute yet.  Attributes written in the Markdown with the [Attributes extension](/2.x/extensions/attributes/) are therefore kept, no matter which of the two extensions you add first.  With a default of `'loading' => 'lazy'` for images, `![](hero.jpg){loading=eager}` keeps `loading="eager"`.
+
+Classes are combined instead: the node gets its own classes and the default ones.
+
+This also applies to callbacks: they can read the attributes the node already has, but a value returned for one of those (other than `class`) is ignored.
+
+### Enforcing attributes
+
+Defaults can be replaced by whoever writes the Markdown, so don't rely on them to enforce something like `rel="nofollow"`.  Either configure the Attributes extension's [`allow` list](/2.x/extensions/attributes/#allow) without that attribute, or set the attribute with your own [event listener](/2.x/customization/event-dispatcher/) that runs after both extensions.  Defaults are applied at priority `-1`, so use a lower one:
+
+```php
+use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+
+$environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event): void {
+    foreach ($event->getDocument()->iterator() as $node) {
+        if ($node instanceof Link) {
+            $node->data->set('attributes/rel', 'nofollow');
+        }
+    }
+}, -10);
+```
+
 ### Strings that are also PHP function names
 
 PHP considers a string to be `callable` whenever it happens to match the name of a defined function, and there are quite a few short function names which also make perfectly reasonable CSS classes - `link`, `header`, `key`, `range`, and `current` among them.

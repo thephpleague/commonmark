@@ -9,6 +9,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Added
 - Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
 
+### Changed
+- Attributes written in the Markdown now always win over the default ones, such as `loading` in `![](hero.jpg){loading=eager}`; before, that depended on the order the Attributes and Default Attributes extensions were added in, and attributes placed before a block always lost. Classes are still combined. If you use default attributes to enforce something like `rel="nofollow"`, see the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1297)
+- The Default Attributes extension now keeps any attribute a node already has, even if a callback returns another value for it, and runs its `DocumentParsedEvent` listener at priority `-1` instead of `0` (#1297)
+
 ### Fixed
 - Fixed links and images to an IPv6 host, such as `[foo](http://[::1]/)` or `<http://[::1]/>`, being broken because the brackets around the address were percent-encoded; such a host can now also be listed in `external_link/internal_hosts`, with its brackets (#1296)
 

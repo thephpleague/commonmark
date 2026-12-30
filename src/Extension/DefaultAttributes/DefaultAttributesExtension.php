@@ -71,6 +71,7 @@ final class DefaultAttributesExtension implements ConfigurableExtensionInterface
 
     public function register(EnvironmentBuilderInterface $environment): void
     {
-        $environment->addEventListener(DocumentParsedEvent::class, [new ApplyDefaultAttributesProcessor(), 'onDocumentParsed']);
+        // Runs after the Attributes extension, whichever was added first, so we can see what the author wrote
+        $environment->addEventListener(DocumentParsedEvent::class, [new ApplyDefaultAttributesProcessor(), 'onDocumentParsed'], -1);
     }
 }
