@@ -6,6 +6,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.13.0] - 2026-12-30
+
 ### Added
 - Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
 
@@ -1145,7 +1147,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.12.2...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.13.0...HEAD
+[2.13.0]: https://github.com/thephpleague/commonmark/compare/2.12.2...2.13.0
 [2.12.2]: https://github.com/thephpleague/commonmark/compare/2.12.1...2.12.2
 [2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1
 [2.12.0]: https://github.com/thephpleague/commonmark/compare/2.11.5...2.12.0
