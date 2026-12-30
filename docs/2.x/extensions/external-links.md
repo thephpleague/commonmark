@@ -113,7 +113,7 @@ Unless you override these options, `nofollow` defaults to `''` and the others de
 
 ## Advanced Rendering
 
-When an external link is detected, the `ExternalLinkProcessor` will set the `external` data option on the `Link` node to either `true` or `false`.  You can therefore create a [custom link renderer](/2.x/customization/rendering/) which checks this value and behaves accordingly:
+For links with a host, the `ExternalLinkProcessor` sets the `external` data option on the `Link` node to either `true` or `false`.  Links without one, such as `/about` or `mailto:me@example.com`, don't get this option, so provide a default value when reading it.  You can therefore create a [custom link renderer](/2.x/customization/rendering/) which checks this value and behaves accordingly:
 
 ```php
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
@@ -134,10 +134,10 @@ class MyCustomLinkRenderer implements NodeRendererInterface
     {
         Link::assertInstanceOf($node);
 
-        if ($node->data->get('external')) {
+        if ($node->data->get('external', false)) {
             // This is an external link - render it accordingly
         } else {
-            // This is an internal link
+            // This is an internal link, or one without a host
         }
 
         // ...
