@@ -6,10 +6,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Added
+- Added a new `EmojiExtension` that converts shortcodes like `:heart:` to emoji (#421)
+
 ### Changed
 - Two to four spaces after the colon of a footnote definition no longer count as indentation of a list or fenced code block that starts there, as on GitHub; lines below that are aligned with it by more than four spaces can now give a different result, such as a nested list, so indent them by exactly four spaces (#NNNN)
 
 ### Fixed
+- Fixed links and images to an IPv6 host, such as `[foo](http://[::1]/)` or `<http://[::1]/>`, being broken because the brackets around the address were percent-encoded; such a host can now also be listed in `external_link/internal_hosts`, with its brackets (#1296)
 - Fixed the text of a footnote becoming a code block when five or more spaces, or two or more tabs, follow the colon, as in `[^1]:     text`; the spaces and tabs are now ignored, as on GitHub, and code can still start on the next line (#NNNN)
 
 ## [2.12.2] - 2026-12-29
@@ -556,7 +560,6 @@ malicious input from untrusted sources (like user input).
 
 - Fixed the Attributes extension not supporting CSS level 3 selectors (#1013)
 - Fixed `UrlAutolinkParser` incorrectly parsing text containing `www` anywhere before an autolink (#1025)
-
 
 ## [2.4.2] - 2024-02-02
 

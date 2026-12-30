@@ -16,6 +16,7 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\Emoji\EmojiExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
@@ -72,6 +73,9 @@ switch ($argv[2] ?? null) {
         break;
     case 'highlight':
         $environment->addExtension(new HighlightExtension());
+        break;
+    case 'emoji':
+        $environment->addExtension(new EmojiExtension());
         break;
     case 'smartpunct':
         $environment->addExtension(new SmartPunctExtension());
