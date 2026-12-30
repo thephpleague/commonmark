@@ -73,6 +73,7 @@ final class UrlEncoderTest extends TestCase
             ['/x//[::1]/', '/x//%5B::1%5D/'],
             ['http://[not-an-ip]/x', 'http://%5Bnot-an-ip%5D/x'],
             ['http://[::1]@example.com/', 'http://%5B::1%5D@example.com/'],
+            ['http://[::1]:80@example.com/', 'http://%5B::1%5D:80@example.com/'],
             ['http://[::1]example.com/', 'http://%5B::1%5Dexample.com/'],
             ['\\', '%5C'],
             ['|', '%7C'],
