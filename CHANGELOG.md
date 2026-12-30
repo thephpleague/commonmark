@@ -6,6 +6,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- Two to four spaces after the colon of a footnote definition no longer count as indentation of a list or fenced code block that starts there, as on GitHub; lines below that are aligned with it by more than four spaces can now give a different result, such as a nested list, so indent them by exactly four spaces (#NNNN)
+
+### Fixed
+- Fixed the text of a footnote becoming a code block when five or more spaces, or two or more tabs, follow the colon, as in `[^1]:     text`; the spaces and tabs are now ignored, as on GitHub, and code can still start on the next line (#NNNN)
+
 ## [2.12.2] - 2026-12-29
 
 ### Fixed

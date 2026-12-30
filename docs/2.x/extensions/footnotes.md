@@ -61,7 +61,7 @@ Result:
 
 ### Footnote definitions
 
-A definition starts with the label in brackets, followed by a colon and the text of the note. The space after the colon is optional. A definition doesn't have to be near its reference, but it needs a blank line before it if it follows a paragraph.
+A definition starts with the label in brackets, followed by a colon and the text of the note. The space after the colon is optional, and extra spaces or tabs are ignored. A definition doesn't have to be near its reference, but it needs a blank line before it if it follows a paragraph.
 
 Labels are matched regardless of letter case, so `[^Note]` refers to `[^note]:`. If a label is defined more than once, only the first definition is used.
 
