@@ -22,6 +22,10 @@ use League\CommonMark\Parser\InlineParserContext;
 
 final class MentionParser implements InlineParserInterface
 {
+    // Letters of scripts that don't put spaces between words are left out, as a mention can directly follow them.
+    // The two long vowel marks belong to Katakana, but not all PCRE versions see them that way.
+    private const REGEX_WORD_CHARACTER = '/(?![\p{Han}\p{Hiragana}\p{Katakana}\x{30FC}\x{FF70}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}])[\w\p{M}]/u';
+
     /** @psalm-readonly */
     private string $name;
 
@@ -54,9 +58,9 @@ final class MentionParser implements InlineParserInterface
     {
         $cursor = $inlineContext->getCursor();
 
-        // The prefix must not have any other characters immediately prior
+        // The prefix must not be in the middle of a word
         $previousChar = $cursor->peek(-1);
-        if ($previousChar !== null && \preg_match('/\w/', $previousChar)) {
+        if ($previousChar !== null && \preg_match(self::REGEX_WORD_CHARACTER, $previousChar)) {
             // peek() doesn't modify the cursor, so no need to restore state first
             return false;
         }

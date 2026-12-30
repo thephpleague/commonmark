@@ -9,6 +9,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed front matter not being recognized after a UTF-8 byte order mark when `FrontMatterParser` is called directly, which left the YAML in `getContent()`; such a document is now read as it would be without the mark, as the Front Matter extension already did (#1300)
 - Fixed the Table of Contents extension adding no table of contents when `heading_permalink/insert` is `none` and `heading_permalink/apply_id_to_heading` is enabled; the headings have IDs to link to, so they're now listed. If you have these settings and this extension but don't want a table of contents, remove the extension (#1301)
+- Fixed the Mention extension linking a prefix that directly follows a non-ASCII letter or digit, such as the `@example` in `josé@example.com`; it's now left as text, as it already was in `jose@example.com`. Mentions can still directly follow letters of scripts that don't put spaces between words, such as Chinese, Japanese and Thai (#1304)
 
 ## [2.13.0] - 2026-12-30
 

@@ -22,6 +22,7 @@ use League\CommonMark\Extension\Mention\Mention;
 use League\CommonMark\Extension\Mention\MentionParser;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Inline\Text;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MentionParserTest extends TestCase
@@ -209,5 +210,48 @@ final class MentionParserTest extends TestCase
         $converter = new MarkdownConverter($environment);
 
         $this->assertSame($expected, \rtrim((string) $converter->convert($input)));
+    }
+
+    /**
+     * @dataProvider provideTextBeforePrefix
+     */
+    #[DataProvider('provideTextBeforePrefix')]
+    public function testMentionParserWithNonAsciiCharacterBefore(string $textBefore, bool $isMention): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addInlineParser(new MentionParser('test', '@', '\w+', new StringTemplateLinkGenerator('https://www.example.com/%s')));
+
+        $converter = new MarkdownConverter($environment);
+
+        $mention = $isMention ? '<a href="https://www.example.com/example">@example</a>' : '@example';
+
+        $this->assertSame(\sprintf('<p>%s%s.com</p>', $textBefore, $mention), \rtrim((string) $converter->convert($textBefore . '@example.com')));
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function provideTextBeforePrefix(): iterable
+    {
+        yield 'accented Latin letter' => ['josé', false];
+        yield 'combining mark'        => ["jose\u{301}", false];
+        yield 'Cyrillic letter'       => ['почта', false];
+        yield 'Arabic letter'         => ['بريد', false];
+        yield 'non-ASCII digit'       => ['٣', false];
+
+        // These scripts don't put spaces between words
+        yield 'Han'                            => ['谢谢', true];
+        yield 'Hiragana'                       => ['ありがとう', true];
+        yield 'Katakana'                       => ['ユーザ', true];
+        yield 'Katakana long vowel mark'       => ['ユーザー', true];
+        yield 'half-width Katakana vowel mark' => ['ﾕｰｻﾞｰ', true];
+        yield 'Thai vowel mark'                => ['สวัสดี', true];
+        yield 'Lao'                            => ['ສະບາຍດີ', true];
+        yield 'Khmer'                          => ['សួស្តី', true];
+        yield 'Myanmar'                        => ['မင်္ဂလာပါ', true];
+
+        yield 'emoji'                 => ['👋', true];
+        yield 'non-ASCII punctuation' => ['«', true];
     }
 }

@@ -96,6 +96,8 @@ Examples of using string-based URL templates can be seen in the usage example ab
 
 Note that the URL template must be a string, and that the `%s` placeholder will be replaced by whatever the user enters after the prefix (in this case, `@`).  You can use any prefix, regular expression pattern (without opening/closing delimiter or modifiers), or URL template you want!
 
+A prefix that directly follows a letter, digit or underscore is left as text, so the `@example` in `foo@example.com` is not a mention. Letters of scripts that don't put spaces between words, such as Chinese, Japanese and Thai, are an exception.
+
 ## Custom Callback-Based Parsers
 
 Need more power than simply adding the mention inside a string based URL template? The `MentionExtension` automatically
