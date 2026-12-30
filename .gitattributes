@@ -23,3 +23,4 @@
 /RELEASE_CHECKLIST.md export-ignore
 /roave-bc-check.yaml  export-ignore
 /tests                export-ignore
+/tools                export-ignore

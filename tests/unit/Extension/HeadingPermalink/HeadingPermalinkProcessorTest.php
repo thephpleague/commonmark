@@ -47,6 +47,27 @@ final class HeadingPermalinkProcessorTest extends TestCase
         $this->assertSame('test-heading', $headingLink->getSlug());
     }
 
+    public function testUsesSlugTextFromNodes(): void
+    {
+        $processor = new HeadingPermalinkProcessor();
+        $processor->setEnvironment($this->createEnvironment());
+
+        $document = new Document();
+        $document->appendChild($heading = new Heading(1));
+        $heading->appendChild(new Text('Hello '));
+        $heading->appendChild($text = new Text('🌍'));
+        $text->data->set('heading_permalink/slug_text', 'World');
+
+        $event = new DocumentParsedEvent($document);
+        $processor($event);
+
+        $headingLink = $document->firstChild()->firstChild();
+        \assert($headingLink instanceof HeadingPermalink);
+
+        $this->assertSame('hello-world', $headingLink->getSlug());
+        $this->assertSame('🌍', $text->getLiteral());
+    }
+
     public function testCustomSlugNormalizerOption(): void
     {
         $processor = new HeadingPermalinkProcessor();

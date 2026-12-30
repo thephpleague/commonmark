@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document xmlns="http://commonmark.org/xml/1.0">
+    <paragraph>
+        <text>I </text>
+        <emoji shortcode="heart">❤️</emoji>
+        <text> Markdown! </text>
+        <emoji shortcode="partyparrot">:partyparrot:</emoji>
+        <text> :unknown:</text>
+    </paragraph>
+</document>
