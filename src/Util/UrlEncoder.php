@@ -43,35 +43,17 @@ final class UrlEncoder
 
         $result = '';
 
-        // Square brackets delimiting an IP literal in the authority (like the
-        // "[::1]" in "http://[::1]/") are part of the URL syntax and must not
-        // be percent-encoded, or the resulting URL no longer has a valid host.
-        $keepBracketsAt = [];
-        if (\preg_match('~^(?:[a-z][a-z0-9+.-]*:)?//(?:[^/?#@]*@)?(\\[(?:(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.]*(?:%25[0-9a-z._\~-]+)?|v[0-9a-f]+\\.[0-9a-z!$&\'()*+,;=._\~-]+)\\])~i', $uri, $matches, \PREG_OFFSET_CAPTURE) === 1) {
-            $keepBracketsAt[$matches[1][1]]                               = true;
-            $keepBracketsAt[$matches[1][1] + \strlen($matches[1][0]) - 1] = true;
-        }
-
         $chars = \mb_str_split($uri, 1, 'UTF-8');
 
-        $l      = \count($chars);
-        $offset = 0;
+        $l = \count($chars);
         for ($i = 0; $i < $l; $i++) {
-            $code       = $chars[$i];
-            $charOffset = $offset;
-            $offset    += \strlen($code);
+            $code = $chars[$i];
             if ($code === '%' && $i + 2 < $l) {
                 if (\preg_match('/^[0-9a-f]{2}$/i', $chars[$i + 1] . $chars[$i + 2]) === 1) {
                     $result .= '%' . $chars[$i + 1] . $chars[$i + 2];
-                    $offset += \strlen($chars[$i + 1]) + \strlen($chars[$i + 2]);
                     $i      += 2;
                     continue;
                 }
-            }
-
-            if (($code === '[' || $code === ']') && isset($keepBracketsAt[$charOffset])) {
-                $result .= $code;
-                continue;
             }
 
             if (\strlen($code) === 1 && \ord($code) < 128) {
@@ -82,6 +64,7 @@ final class UrlEncoder
             $result .= \rawurlencode($code);
         }
 
-        return $result;
+        // Browsers reject a URL if the brackets around an IPv6 host are encoded, as in "http://%5B::1%5D/"
+        return \preg_replace('~^(?:[a-z][a-z0-9+.-]*+:)?//(?:[^/?#@]*+@)?\K%5B([0-9a-f]*+:[0-9a-f:.]++)%5D(?=[:/?#]|$)~iD', '[$1]', $result) ?? $result;
     }
 }
