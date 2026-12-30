@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed front matter not being recognized after a UTF-8 byte order mark when `FrontMatterParser` is called directly, which left the YAML in `getContent()`; such a document is now read as it would be without the mark, as the Front Matter extension already did (#1300)
+
 ## [2.13.0] - 2026-12-30
 
 ### Added

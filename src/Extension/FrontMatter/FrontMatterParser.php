@@ -33,6 +33,11 @@ final class FrontMatterParser implements FrontMatterParserInterface
      */
     public function parse(string $markdownContent): MarkdownInputWithFrontMatter
     {
+        // Strip any leading UTF-8 BOM, as MarkdownInput does, so that it doesn't hide the front matter
+        if (\strncmp($markdownContent, "\xEF\xBB\xBF", 3) === 0) {
+            $markdownContent = \substr($markdownContent, 3);
+        }
+
         $cursor = new Cursor($markdownContent);
 
         // Locate the front matter
