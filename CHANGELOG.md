@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed empty front matter (two `---` lines with nothing between them) not being recognized: without a later `---` line both were rendered as thematic breaks; with one, that was taken as the closing delimiter, which threw `InvalidFrontMatterException` or, with ext-yaml, silently removed everything above it (#1306)
+
 ## [2.13.1] - 2026-12-30
 
 ### Fixed

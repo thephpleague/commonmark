@@ -170,7 +170,34 @@ EOT;
     }
 
     /**
-     * The scanner must find the delimiters exactly where /\A---[ \t]*\R.*?\R---[ \t]*(?:\R|\z)/s would if \R excluded \x85
+     * @dataProvider provideDocumentsWithEmptyFrontMatter
+     *
+     * @param array<int, string> $expectedLines
+     */
+    #[DataProvider('provideDocumentsWithEmptyFrontMatter')]
+    public function testFrontMatterMayBeEmpty(string $markdown, array $expectedLines): void
+    {
+        $parsedData = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse($markdown);
+
+        $this->assertNull($parsedData->getFrontMatter());
+        $this->assertSame($expectedLines, \iterator_to_array($parsedData->getLines()));
+    }
+
+    /**
+     * @return iterable<string, array{string, array<int, string>}>
+     */
+    public static function provideDocumentsWithEmptyFrontMatter(): iterable
+    {
+        yield 'followed by content' => ["---\n---\n\n# H", [4 => '# H']];
+        yield 'followed by a thematic break' => ["---\n---\n\n# H\n\n---\n\nbody", [4 => '# H', 5 => '', 6 => '---', 7 => '', 8 => 'body']];
+        yield 'Windows line endings' => ["---\r\n---\r\n\r\n# H", [4 => '# H']];
+        yield 'spaces and tabs after the delimiters' => ["--- \n---\t\n\n# H", [4 => '# H']];
+        yield 'nothing else' => ["---\n---\n", []];
+        yield 'no newline at the end' => ["---\n---", []];
+    }
+
+    /**
+     * The scanner must find the delimiters exactly where /\A---[ \t]*\R(?:.*?\R)??---[ \t]*(?:\R|\z)/s would if \R excluded \x85
      *
      * @dataProvider provideDelimiterEdgeCases
      */
@@ -179,7 +206,7 @@ EOT;
     {
         $expectedFrontMatter = null;
         $expectedContent     = $markdown;
-        if (\preg_match('/\A---[ \t]*(?!\x85)\R.*?(?!\x85)\R---[ \t]*(?:(?!\x85)\R|\z)/s', $markdown, $matches) === 1) {
+        if (\preg_match('/\A---[ \t]*(?!\x85)\R(?:.*?(?!\x85)\R)??---[ \t]*(?:(?!\x85)\R|\z)/s', $markdown, $matches) === 1) {
             $expectedFrontMatter = \preg_replace('/---[ \t]*\R?$/', '', $matches[0]);
             $expectedContent     = \preg_replace('/\A\R+/', '', \substr($markdown, \strlen($matches[0])));
         }
@@ -216,6 +243,9 @@ EOT;
         yield ["---\n---\nbody"];
         yield ["---\n\n---\nbody"];
         yield ["---\r\n---\r\nbody"];
+        yield ["---\n---"];
+        yield ["---\n---\nb\n---\nbody"];
+        yield ["---\n----\nbody"];
         yield ["---\na\n----\nb\n---\n\n\nbody"];
         yield ["---\na---\nb\n---\nbody"];
         yield ["---\na\n---b\n---\nbody"];
