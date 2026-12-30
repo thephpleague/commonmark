@@ -72,13 +72,7 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
 
         $firstHeading = null;
 
-        foreach ($this->getHeadingLinks($document) as $headingLink) {
-            $heading = $headingLink->parent();
-            // Make sure this is actually tied to a heading
-            if (! $heading instanceof Heading) {
-                continue;
-            }
-
+        foreach ($this->getHeadingLinks($document) as [$heading, $slug]) {
             // Skip any headings outside the configured min/max levels
             if ($heading->getLevel() < $this->minHeadingLevel || $heading->getLevel() > $this->maxHeadingLevel) {
                 continue;
@@ -92,7 +86,7 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
             $toc->setEndLine($heading->getEndLine());
 
             // Create the new link
-            $link = new Link('#' . $this->fragmentPrefix . $headingLink->getSlug(), $this->getHeadingText($heading));
+            $link = new Link('#' . $this->fragmentPrefix . $slug, $this->getHeadingText($heading));
 
             $listItem = new ListItem($toc->getListData());
             $listItem->setStartLine($heading->getStartLine());
@@ -132,7 +126,7 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
     }
 
     /**
-     * @return iterable<HeadingPermalink>
+     * @return iterable<array{Heading, string}> The headings which can be linked to, each with its slug
      */
     private function getHeadingLinks(Document $document): iterable
     {
@@ -141,10 +135,21 @@ final class TableOfContentsGenerator implements TableOfContentsGeneratorInterfac
                 continue;
             }
 
+            // Only set when the heading has an ID but no anchor node
+            $slug = $node->data->get('heading_permalink/slug', null);
+
             foreach ($node->children() as $child) {
-                if ($child instanceof HeadingPermalink) {
-                    yield $child;
+                if (! $child instanceof HeadingPermalink) {
+                    continue;
                 }
+
+                yield [$node, $child->getSlug()];
+
+                $slug = null;
+            }
+
+            if (\is_string($slug)) {
+                yield [$node, $slug];
             }
         }
     }

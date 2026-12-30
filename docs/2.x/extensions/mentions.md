@@ -40,7 +40,7 @@ $config = [
         // Sample Output: `<a href="https://www.github.com/colinodell">@colinodell</a>`
         'github_handle' => [
             'prefix'    => '@',
-            'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w)',
+            'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w|[\w-]*\.\w)',
             'generator' => 'https://github.com/%s',
         ],
         // GitHub issue mention configuration.
@@ -61,7 +61,7 @@ $config = [
         // CMS applications, you could check whether its a local user first, then check Twitter and then GitHub, etc.
         'twitter_handle' => [
             'prefix'    => '@',
-            'pattern'   => '[A-Za-z0-9_]{1,15}(?!\w)',
+            'pattern'   => '[A-Za-z0-9_]{1,15}(?!\w|[\w-]*\.\w)',
             'generator' => 'https://twitter.com/%s',
         ],
     ],
@@ -96,6 +96,10 @@ Examples of using string-based URL templates can be seen in the usage example ab
 
 Note that the URL template must be a string, and that the `%s` placeholder will be replaced by whatever the user enters after the prefix (in this case, `@`).  You can use any prefix, regular expression pattern (without opening/closing delimiter or modifiers), or URL template you want!
 
+A prefix that directly follows an ASCII letter, digit or underscore is left as text, so the `@example` in `foo@example.com`
+is not a mention. Mentions can directly follow any other character, as in `谢谢@colinodell`. The `(?!\w|[\w-]*\.\w)` at the
+end of the patterns above skips anything that continues like a domain name, such as the `@example` in `josé@example.com`.
+
 ## Custom Callback-Based Parsers
 
 Need more power than simply adding the mention inside a string based URL template? The `MentionExtension` automatically
@@ -117,7 +121,7 @@ $config = [
     'mentions' => [
         'github_handle' => [
             'prefix'    => '@',
-            'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w)',
+            'pattern'   => '[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}(?!\w|[\w-]*\.\w)',
             // The recommended approach is to provide a class that implements MentionGeneratorInterface.
             'generator' => new GithubUserMentionGenerator(), // TODO: Implement such a class yourself
         ],

@@ -6,6 +6,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.13.1] - 2026-12-30
+
+### Fixed
+- Fixed front matter not being recognized after a UTF-8 byte order mark when `FrontMatterParser` is called directly, which left the YAML in `getContent()`; such a document is now read as it would be without the mark, as the Front Matter extension already did (#1300)
+- Fixed the Table of Contents extension adding no table of contents when `heading_permalink/insert` is `none` and `heading_permalink/apply_id_to_heading` is enabled; the headings have IDs to link to, so they're now listed. If you have these settings and this extension but don't want a table of contents, remove the extension (#1301)
+- Fixed the Attributes extension removing lines that look like attributes, such as `    {.foo}`, from indented code blocks and adding them to the block instead. Attributes indented by four or more spaces are now only recognized directly after a paragraph line (#1303)
+
 ## [2.13.0] - 2026-12-30
 
 ### Added
@@ -1147,7 +1154,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.13.0...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.13.1...HEAD
+[2.13.1]: https://github.com/thephpleague/commonmark/compare/2.13.0...2.13.1
 [2.13.0]: https://github.com/thephpleague/commonmark/compare/2.12.2...2.13.0
 [2.12.2]: https://github.com/thephpleague/commonmark/compare/2.12.1...2.12.2
 [2.12.1]: https://github.com/thephpleague/commonmark/compare/2.12.0...2.12.1

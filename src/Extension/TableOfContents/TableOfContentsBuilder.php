@@ -87,6 +87,12 @@ final class TableOfContentsBuilder implements ConfigurationAwareInterface
                 continue;
             }
 
+            if ($node->data->has('heading_permalink/slug')) {
+                $node->insertBefore($toc);
+
+                return;
+            }
+
             foreach ($node->children() as $child) {
                 if ($child instanceof HeadingPermalink) {
                     $node->insertBefore($toc);
