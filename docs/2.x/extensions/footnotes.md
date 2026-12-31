@@ -63,6 +63,8 @@ Result:
 
 A definition starts with the label in brackets, followed by a colon and the text of the note. The space after the colon is optional, and extra spaces or tabs are ignored. A definition doesn't have to be near its reference, but it needs a blank line before it if it follows a paragraph. It can directly follow a link reference definition.
 
+A reference can directly follow an exclamation mark, as in `Wow![^1]`, unless that makes it an image: `![^1](/img.png)` is still an image whose alt text is `^1`.
+
 Labels are matched regardless of letter case, so `[^Note]` refers to `[^note]:`. If a label is defined more than once, only the first definition is used.
 
 A note can have several paragraphs, or contain other blocks such as lists. Put a blank line before each one and indent it by four spaces more than the definition:

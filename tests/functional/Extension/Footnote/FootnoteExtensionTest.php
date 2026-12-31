@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\Footnote;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\Footnote\Node\Footnote;
@@ -23,6 +25,9 @@ use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Query;
+use League\CommonMark\Parser\Inline\InlineParserInterface;
+use League\CommonMark\Parser\Inline\InlineParserMatch;
+use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Parser\MarkdownParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -357,5 +362,45 @@ final class FootnoteExtensionTest extends TestCase
         yield 'several paragraphs' => ["[^1]: a\n\n    b\n    c\n\n", 6];
         yield 'nested blocks' => ["[^1]: a\n\n    > - b\n    > - c\n\nd\n", 6];
         yield 'empty' => ["[^1]:\n\nb\n", 3];
+    }
+
+    public function testImageWithBracketInAttributesIsNotTakenForFootnote(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AttributesExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame('<p><img src="/img.png" alt="^" /></p>', \trim((string) $converter->convert('![^{title="]"}](/img.png)')));
+    }
+
+    public function testOtherParsersCanHandleImagesFirst(): void
+    {
+        $parser = new class implements InlineParserInterface {
+            public function getMatchDefinition(): InlineParserMatch
+            {
+                return InlineParserMatch::regex('!\[([^\]]*)\]\((\S+) =\d+x\d+\)');
+            }
+
+            public function parse(InlineParserContext $inlineContext): bool
+            {
+                [$alt, $url] = $inlineContext->getSubMatches();
+                $inlineContext->getCursor()->advanceBy($inlineContext->getFullMatchLength());
+                $inlineContext->getContainer()->appendChild(new Image($url, $alt));
+
+                return true;
+            }
+        };
+
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addInlineParser($parser, 20);
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame('<p><img src="/img.png" alt="^_^" /></p>', \trim((string) $converter->convert('![^_^](/img.png =10x20)')));
     }
 }
