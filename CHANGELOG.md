@@ -12,7 +12,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Fixed
 - Fixed empty front matter (two `---` lines with nothing between them) not being recognized, so that a later `---` line was taken as the closing one, which threw `InvalidFrontMatterException` or, with ext-yaml, silently removed everything above it. A document that starts with two `---` lines as thematic breaks no longer renders them, and YAML below a doubled opening `---` is now rendered as Markdown (#1306)
 - Fixed footnote definitions not being recognized directly below a link reference definition, as in `[foo]: /url` with `[^1]: text` on the next line; a one-word note was dropped from the output (#1309)
-- Fixed the Embed extension not embedding a URL directly below a heading, thematic break or another embed (#1308)
+- Fixed the Embed extension not embedding a URL directly below a heading, thematic break, another embed or an HTML comment, or after an indented code block, as it did before 2.3.4. If such a URL can't be embedded, the `fallback` now applies to it, so `remove` removes it (#1308)
+- Fixed the Embed extension changing how URLs inside lists, block quotes and other blocks are parsed. They're still not embedded, but the Autolink extension can now link them, and a line below one can continue its paragraph. Event listeners no longer see `Embed` nodes for them (#1308)
 
 ## [2.13.1] - 2026-12-30
 

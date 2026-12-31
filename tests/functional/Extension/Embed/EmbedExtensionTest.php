@@ -20,6 +20,15 @@ use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Embed\EmbedExtension;
 use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Node\Block\Paragraph;
+use League\CommonMark\Node\Inline\Text;
+use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
+use League\CommonMark\Parser\Block\BlockContinue;
+use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\BlockStart;
+use League\CommonMark\Parser\Block\BlockStartParserInterface;
+use League\CommonMark\Parser\Cursor;
+use League\CommonMark\Parser\MarkdownParserStateInterface;
 use League\CommonMark\Tests\Functional\AbstractLocalDataTestCase;
 use League\CommonMark\Tests\Unit\Extension\Embed\FakeAdapter;
 
@@ -77,6 +86,54 @@ final class EmbedExtensionTest extends AbstractLocalDataTestCase
         $this->assertSame(
             "<h1>Heading</h1>\n" . $embed . "<p>: Not a description</p>\n",
             $converter->convert("# Heading\nhttps://example.com/video\n: Not a description")->getContent()
+        );
+        $this->assertSame(
+            "<dl>\n<dt>Term</dt>\n<dd>https://example.com/1</dd>\n<dd><h1>Heading</h1></dd>\n</dl>\n<iframe class=\"embed\" src=\"https://example.com/2\"></iframe>\n",
+            $converter->convert("Term\n: https://example.com/1\n: # Heading\nhttps://example.com/2")->getContent()
+        );
+    }
+
+    public function testDoesNotInterruptParagraphsFromCustomParsers(): void
+    {
+        $environment = new Environment(['embed' => ['adapter' => new FakeAdapter()]]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new EmbedExtension());
+        $environment->addBlockStartParser(new class implements BlockStartParserInterface {
+            public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
+            {
+                if ($cursor->match('/^!!/') === null) {
+                    return BlockStart::none();
+                }
+
+                return BlockStart::of(new class extends AbstractBlockContinueParser {
+                    private Paragraph $block;
+
+                    public function __construct()
+                    {
+                        $this->block = new Paragraph();
+                    }
+
+                    public function getBlock(): Paragraph
+                    {
+                        return $this->block;
+                    }
+
+                    public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
+                    {
+                        return $cursor->isBlank() ? BlockContinue::none() : BlockContinue::at($cursor);
+                    }
+
+                    public function addLine(string $line): void
+                    {
+                        $this->block->appendChild(new Text($line . '|'));
+                    }
+                })->at($cursor);
+            }
+        }, 500);
+
+        $this->assertSame(
+            "<p>one|https://example.com/video|two|</p>\n",
+            (string) (new MarkdownConverter($environment))->convert("!!one\nhttps://example.com/video\ntwo")
         );
     }
 }

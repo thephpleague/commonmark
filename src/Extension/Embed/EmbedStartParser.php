@@ -13,9 +13,8 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Extension\Embed;
 
-use League\CommonMark\Extension\CommonMark\Node\Block\ListBlock;
-use League\CommonMark\Extension\DescriptionList\Node\DescriptionList;
 use League\CommonMark\Node\Block\Document;
+use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
 use League\CommonMark\Parser\Cursor;
@@ -26,33 +25,21 @@ class EmbedStartParser implements BlockStartParserInterface
 {
     public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
     {
-        if ($cursor->isIndented() || $parserState->getParagraphContent() !== null) {
+        if ($cursor->isIndented()) {
             return BlockStart::none();
         }
 
-        $activeBlockParser = $parserState->getActiveBlockParser();
-        if (! $activeBlockParser->isContainer()) {
-            if ($activeBlockParser->canHaveLazyContinuationLines()) {
-                return BlockStart::none();
-            }
-
-            // The previous leaf is still active. Only start an embed if this line is at the document level.
-            // A top-level list also matches until a block that it can't contain is added.
-            $lastMatchedBlock = $parserState->getLastMatchedBlockParser()->getBlock();
-            if ($lastMatchedBlock instanceof ListBlock || $lastMatchedBlock instanceof DescriptionList) {
-                $lastMatchedBlock = $lastMatchedBlock->parent();
-            }
-
-            if (! $lastMatchedBlock instanceof Document) {
-                return BlockStart::none();
-            }
+        // Embeds can't interrupt a paragraph
+        $container = $parserState->getLastMatchedBlockParser();
+        if (! $container->isContainer() || $parserState->getActiveBlockParser()->canHaveLazyContinuationLines()) {
+            return BlockStart::none();
         }
 
         // 0-3 leading spaces are okay
         $cursor->advanceToNextNonSpaceOrTab();
 
         // The line must begin with "https://"
-        if (! \str_starts_with($cursor->getRemainder(), 'https://')) {
+        if (! str_starts_with($cursor->getRemainder(), 'https://')) {
             return BlockStart::none();
         }
 
@@ -66,6 +53,13 @@ class EmbedStartParser implements BlockStartParserInterface
 
         // We must be at the end of the line; otherwise, this link was not by itself
         if (! $cursor->isAtEnd()) {
+            return BlockStart::none();
+        }
+
+        // Only a URL directly in the document is embedded; any other is left to be parsed as a normal paragraph.
+        // Lists match every line but can't contain paragraphs, in which case the line belongs to the list's parent.
+        $parent = $container->canContain(new Paragraph()) ? $container->getBlock() : $container->getBlock()->parent();
+        if (! $parent instanceof Document) {
             return BlockStart::none();
         }
 
