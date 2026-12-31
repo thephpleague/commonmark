@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- Text that starts with `[^label]:` directly below a link reference definition is now a footnote definition, as on GitHub, which changes the output of some documents: `[text][^1]` with `[^1]: https://example.com` there is now a footnote instead of a link, a definition that nothing references is left out, and lines that follow can become part of the note. See the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1309)
+
 ### Fixed
 - Fixed footnote definitions not being recognized directly below a link reference definition, as in `[foo]: /url` with `[^1]: text` on the next line; a one-word note was dropped from the output (#1309)
 
