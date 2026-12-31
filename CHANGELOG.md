@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed empty front matter (two `---` lines with nothing between them) not being recognized, so that a later `---` line was taken as the closing one, which threw `InvalidFrontMatterException` or, with ext-yaml, silently removed everything above it. A document that starts with two `---` lines as thematic breaks no longer renders them, and YAML below a doubled opening `---` is now rendered as Markdown (#1306)
+
 ## [2.13.1] - 2026-12-30
 
 ### Fixed

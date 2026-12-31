@@ -70,8 +70,9 @@ final class FrontMatterParser implements FrontMatterParserInterface
     /**
      * Returns the leading `---` block, including its closing `---` line, or null if there isn't one
      *
-     * Matches exactly what /\A---[ \t]*\R.*?\R---[ \t]*(?:\R|\z)/s would if \R excluded \x85 (see newlineLengthAt()), without
-     * the backtrack limit that regex hits at about 1MB. As in Jekyll, spaces and tabs may follow either `---`.
+     * Matches exactly what /\A---[ \t]*\R(?:.*?\R)??---[ \t]*(?:\R|\z)/s would if \R excluded \x85 (see newlineLengthAt()),
+     * without the backtrack limit that regex hits at about 1MB. As in Jekyll, spaces and tabs may follow either `---`, and
+     * there may be nothing between the two.
      */
     private static function findFrontMatter(string $content): ?string
     {
@@ -86,8 +87,8 @@ final class FrontMatterParser implements FrontMatterParserInterface
             return null;
         }
 
-        for ($pos = \strpos($content, '---', $bodyStart + 1); $pos !== false; $pos = \strpos($content, '---', $pos + 1)) {
-            // The closing `---` must start a line, and that line break can't be the one ending the opening `---`
+        for ($pos = \strpos($content, '---', $bodyStart); $pos !== false; $pos = \strpos($content, '---', $pos + 1)) {
+            // The closing `---` must start a line
             if (self::newlineLengthAt($content, $pos - 1) === 0) {
                 continue;
             }
