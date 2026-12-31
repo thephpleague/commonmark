@@ -67,6 +67,9 @@ final class UrlEncoderTest extends TestCase
             ['http://[::ffff:192.0.2.1]?a[]=1#[b]', 'http://[::ffff:192.0.2.1]?a%5B%5D=1#%5Bb%5D'],
             ['//üser:pw@[::1]/é[1]', '//%C3%BCser:pw@[::1]/%C3%A9%5B1%5D'],
             ['http://%5B::1%5D/x', 'http://[::1]/x'],
+            // IPv6 zone IDs (RFC 6874) are part of the host, so their brackets stay too
+            ['http://[fe80::1%25eth0]/x', 'http://[fe80::1%25eth0]/x'],
+            ['http://[fe80::1%25en0]:8080/x', 'http://[fe80::1%25en0]:8080/x'],
             // Brackets elsewhere are still encoded
             ['http://example.com/path[1]', 'http://example.com/path%5B1%5D'],
             ['http://example.com//[::1]/', 'http://example.com//%5B::1%5D/'],

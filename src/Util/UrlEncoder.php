@@ -64,7 +64,8 @@ final class UrlEncoder
             $result .= \rawurlencode($code);
         }
 
-        // Browsers reject a URL if the brackets around an IPv6 host are encoded, as in "http://%5B::1%5D/"
-        return \preg_replace('~^(?:[a-z][a-z0-9+.-]*+:)?//(?:[^/?#@]*+@)?\K%5B([0-9a-f]*+:[0-9a-f:.]++)%5D(?=(?::\d*)?(?:[/?#]|$))~iD', '[$1]', $result) ?? $result;
+        // Browsers reject a URL if the brackets around an IPv6 host are encoded, as in "http://%5B::1%5D/";
+        // a zone ID (RFC 6874) may follow the address, written as "%25" plus the zone name
+        return \preg_replace('~^(?:[a-z][a-z0-9+.-]*+:)?//(?:[^/?#@]*+@)?\K%5B([0-9a-f]*+:[0-9a-f:.]++(?:%25[0-9a-z._\~-]++)?)%5D(?=(?::\d*)?(?:[/?#]|$))~iD', '[$1]', $result) ?? $result;
     }
 }

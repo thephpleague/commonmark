@@ -6,6 +6,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Fixed
+- Fixed links to an IPv6 host with a zone ID, such as `[foo](http://[fe80::1%25eth0]/)`, being broken because the brackets around the address were percent-encoded
+
 ## [2.13.2] - 2026-12-31
 
 ### Changed
