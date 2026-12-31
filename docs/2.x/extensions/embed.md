@@ -21,6 +21,11 @@ Check out this video!
 https://www.youtube.com/watch?v=dQw4w9WgXcQ
 ```
 
+The URL can't be inside another block, such as a list item or block quote. It also needs a blank line before it if it
+comes right after the text of a paragraph, a table, a link reference definition, or an HTML block such as `<div>`. A URL
+that isn't embedded for these reasons is parsed as if this extension wasn't there, so in normal text it's only turned
+into a link if you also use the [Autolink extension](/2.x/extensions/autolinks/).
+
 If the link points to embeddable content, it will be replaced with the rich HTML needed to embed it:
 
 ```html

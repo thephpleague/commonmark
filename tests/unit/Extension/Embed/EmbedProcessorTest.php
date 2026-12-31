@@ -14,12 +14,14 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Unit\Extension\Embed;
 
 use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\Node\Block\BlockQuote;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\Embed\Embed;
 use League\CommonMark\Extension\Embed\EmbedAdapterInterface;
 use League\CommonMark\Extension\Embed\EmbedProcessor;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Block\Paragraph;
+use League\CommonMark\Node\Inline\Text;
 use PHPUnit\Framework\TestCase;
 
 final class EmbedProcessorTest extends TestCase
@@ -88,5 +90,23 @@ final class EmbedProcessorTest extends TestCase
         $this->assertInstanceOf(Paragraph::class, $document->lastChild());
         $this->assertInstanceOf(Link::class, $document->lastChild()->firstChild());
         $this->assertSame('https://www.youtube.com/watch?v=jsYAYXeVtoM', $document->lastChild()->firstChild()->getUrl());
+    }
+
+    public function testReplacesNestedEmbedsWithText(): void
+    {
+        $adapter   = new FakeAdapter();
+        $processor = new EmbedProcessor($adapter);
+
+        // The start parser doesn't create these, but custom parsers and event listeners can
+        $document = new Document();
+        $document->appendChild($quote = new BlockQuote());
+        $quote->appendChild(new Embed('https://example.com/video'));
+
+        $processor(new DocumentParsedEvent($document));
+
+        $this->assertSame([], $adapter->getUpdatedEmbeds());
+        $this->assertInstanceOf(Paragraph::class, $paragraph = $quote->firstChild());
+        $this->assertInstanceOf(Text::class, $text = $paragraph->firstChild());
+        $this->assertSame('https://example.com/video', $text->getLiteral());
     }
 }
