@@ -26,6 +26,7 @@ use League\CommonMark\Extension\Footnote\Node\FootnoteBackref;
 use League\CommonMark\Extension\Footnote\Node\FootnoteContainer;
 use League\CommonMark\Extension\Footnote\Node\FootnoteRef;
 use League\CommonMark\Extension\Footnote\Parser\AnonymousFootnoteRefParser;
+use League\CommonMark\Extension\Footnote\Parser\FootnoteBangParser;
 use League\CommonMark\Extension\Footnote\Parser\FootnoteRefParser;
 use League\CommonMark\Extension\Footnote\Parser\FootnoteStartParser;
 use League\CommonMark\Extension\Footnote\Renderer\FootnoteBackrefRenderer;
@@ -61,6 +62,8 @@ final class FootnoteExtension implements ConfigurableExtensionInterface
 
         $environment->addBlockStartParser(new FootnoteStartParser(), 51);
         $environment->addInlineParser(new FootnoteRefParser(), 51);
+        // Only needs to run before the core BangParser, so other parsers can still handle "![" first
+        $environment->addInlineParser(new FootnoteBangParser(), 11);
 
         $environment->addRenderer(FootnoteContainer::class, new FootnoteContainerRenderer());
         $environment->addRenderer(Footnote::class, new FootnoteRenderer());

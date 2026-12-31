@@ -149,31 +149,76 @@ Invalid[^spaces are not allowed]
 <p>[^spaces are not allowed]: Sorry, this won't work</p>
 ````````````````````````````````
 
-A [footnote identifier] can come immediately after a word, or have a space between the word and identifier, but cannot come immediately after an exclamation mark (`!`):
+A [footnote identifier] can come immediately after a word or punctuation, or have a space before it:
 
 ```````````````````````````````` example
  - No spaces[^1]
  - One space [^2]
  - Exclamation mark with space! [^3]
  - Exclamation mark with no space![^4]
- - Another exclamation mark![^5](not allowed)
+ - Another exclamation mark![^5](not a link)
+ - Two in a row![^6][^1]
 
-[^1]: Allowed
-[^2]: Allowed
-[^3]: Allowed
-[^4]: Not allowed
-[^5]: Not allowed
+[^1]: One
+[^2]: Two
+[^3]: Three
+[^4]: Four
+[^5]: Five
+[^6]: Six
 .
 <ul>
 <li>No spaces<sup id="fnref:1"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup></li>
 <li>One space <sup id="fnref:2"><a class="footnote-ref" href="#fn:2" role="doc-noteref">2</a></sup></li>
 <li>Exclamation mark with space! <sup id="fnref:3"><a class="footnote-ref" href="#fn:3" role="doc-noteref">3</a></sup></li>
-<li>Exclamation mark with no space![^4]</li>
-<li>Another exclamation mark![^5](not allowed)</li>
+<li>Exclamation mark with no space!<sup id="fnref:4"><a class="footnote-ref" href="#fn:4" role="doc-noteref">4</a></sup></li>
+<li>Another exclamation mark!<sup id="fnref:5"><a class="footnote-ref" href="#fn:5" role="doc-noteref">5</a></sup>(not a link)</li>
+<li>Two in a row!<sup id="fnref:6"><a class="footnote-ref" href="#fn:6" role="doc-noteref">6</a></sup><sup id="fnref:1__2"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup></li>
 </ul>
-<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>Allowed&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li>
-<li class="footnote" id="fn:2"><p>Allowed&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:2" role="doc-backlink">↩</a></p></li>
-<li class="footnote" id="fn:3"><p>Allowed&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:3" role="doc-backlink">↩</a></p></li></ol></div>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>One&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a>&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1__2" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:2"><p>Two&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:2" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:3"><p>Three&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:3" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:4"><p>Four&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:4" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:5"><p>Five&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:5" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:6"><p>Six&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:6" role="doc-backlink">↩</a></p></li></ol></div>
+````````````````````````````````
+
+Images take precedence, even if there is a footnote with that identifier:
+
+```````````````````````````````` example
+![^1](/img.png) ![^1][img] ![^_^](/img.png) ![^img]
+![^a\]b](/img.png) ![^`]`](/img.png) ![^a[b]](/img.png)
+![^<http://a/]b>](/img.png) ![^img][]
+
+[img]: /img.png
+[ ^img]: /img2.png
+
+[^1]: Not used
+[^img]: Not used
+.
+<p><img src="/img.png" alt="^1" /> <img src="/img.png" alt="^1" /> <img src="/img.png" alt="^_^" /> <img src="/img2.png" alt="^img" />
+<img src="/img.png" alt="^a]b" /> <img src="/img.png" alt="^]" /> <img src="/img.png" alt="^a[b]" />
+<img src="/img.png" alt="^http://a/]b" /> <img src="/img2.png" alt="^img" /></p>
+````````````````````````````````
+
+If a second label follows, it's the one that has to be defined for an image:
+
+```````````````````````````````` example
+![^1][undefined]
+
+[ ^1]: /img.png
+
+[^1]: Used
+.
+<p>!<sup id="fnref:1"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup>[undefined]</p>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>Used&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li></ol></div>
+````````````````````````````````
+
+Without a matching footnote, the text is left as is:
+
+```````````````````````````````` example
+Wow![^1]
+.
+<p>Wow![^1]</p>
 ````````````````````````````````
 
 These identifiers are used only to correlate the footnote reference with the note itself; in the output, footnotes will be numbered sequentially.
