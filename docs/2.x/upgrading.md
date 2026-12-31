@@ -64,6 +64,24 @@ follow the colon.  For example, `two` is now nested below `one`, instead of bein
 To get two items on the same level, indent the second one by four spaces.  Likewise, the code in a fenced block that starts
 on that line now keeps any indentation beyond four spaces.
 
+### Footnote Definitions Directly Below Link Definitions
+
+Starting in 2.13.2, the [Footnote extension](/2.x/extensions/footnotes/) also recognizes a definition directly below a
+link reference definition, without a blank line in between, like on GitHub:
+
+```markdown
+[foo]: https://example.com
+[^1]: This is now a footnote
+```
+
+This changes the output of some documents where such a line follows a link definition:
+
+- `[text][^1]` with `[^1]: https://example.com` is now a footnote reference and its definition; previously it was a link.
+- Text like `[^a]: some words` is left out of the output if nothing references it.  To keep it, escape the opening
+  bracket: `\[^a]: some words`.
+- Lines that follow the definition can now be part of the footnote.  In particular, a link reference definition directly
+  below it no longer defines a link.  To avoid that, add a blank line between them.
+
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some

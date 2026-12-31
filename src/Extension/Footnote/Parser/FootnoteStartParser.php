@@ -16,6 +16,7 @@ namespace League\CommonMark\Extension\Footnote\Parser;
 
 use League\CommonMark\Parser\Block\BlockStart;
 use League\CommonMark\Parser\Block\BlockStartParserInterface;
+use League\CommonMark\Parser\Block\ParagraphParser;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Parser\MarkdownParserStateInterface;
 use League\CommonMark\Reference\Reference;
@@ -26,7 +27,14 @@ final class FootnoteStartParser implements BlockStartParserInterface
 
     public function tryStart(Cursor $cursor, MarkdownParserStateInterface $parserState): ?BlockStart
     {
-        if ($cursor->isIndented() || $parserState->getLastMatchedBlockParser()->canHaveLazyContinuationLines()) {
+        if ($cursor->isIndented()) {
+            return BlockStart::none();
+        }
+
+        // Footnotes can't interrupt a paragraph, but one with only link reference definitions so far has no text to interrupt
+        $lastMatched    = $parserState->getLastMatchedBlockParser();
+        $onlyReferences = $lastMatched instanceof ParagraphParser && $parserState->getParagraphContent() === null;
+        if ($lastMatched->canHaveLazyContinuationLines() && ! $onlyReferences) {
             return BlockStart::none();
         }
 
