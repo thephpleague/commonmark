@@ -20,6 +20,9 @@ _(Note: this extension is included by default within [the GFM extension](/2.x/ex
 
 This extension adds support for [GFM-style task lists](https://github.github.com/gfm/#task-list-items-extension-).
 
+A single space, tab, vertical tab, or form feed between the brackets marks an unchecked task.
+Use `[x]` or `[X]` for a checked task. Leave whitespace between the marker and the task description.
+
 ## Installation
 
 This extension is bundled with `league/commonmark`. This library can be installed via Composer:
