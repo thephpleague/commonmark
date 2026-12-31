@@ -19,6 +19,7 @@ use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Embed\EmbedExtension;
+use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Inline\Text;
@@ -90,6 +91,19 @@ final class EmbedExtensionTest extends AbstractLocalDataTestCase
         $this->assertSame(
             "<dl>\n<dt>Term</dt>\n<dd>https://example.com/1</dd>\n<dd><h1>Heading</h1></dd>\n</dl>\n<iframe class=\"embed\" src=\"https://example.com/2\"></iframe>\n",
             $converter->convert("Term\n: https://example.com/1\n: # Heading\nhttps://example.com/2")->getContent()
+        );
+    }
+
+    public function testDoesNotInterruptTables(): void
+    {
+        $environment = new Environment(['embed' => ['adapter' => new FakeAdapter()]]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TableExtension());
+        $environment->addExtension(new EmbedExtension());
+
+        $this->assertStringContainsString(
+            "<tr>\n<td>https://example.com/video</td>\n</tr>\n</tbody>\n</table>",
+            (new MarkdownConverter($environment))->convert("| a |\n|---|\n| b |\nhttps://example.com/video")->getContent()
         );
     }
 
