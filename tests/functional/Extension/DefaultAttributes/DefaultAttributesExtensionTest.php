@@ -176,6 +176,26 @@ HTML;
         $this->assertSame($expectedHtml, \rtrim((string) (new MarkdownConverter($environment))->convert($markdown)));
     }
 
+    public function testNodeAddedBeforeTheDefaultsGetsThemOnlyOnce(): void
+    {
+        $environment = new Environment([
+            'heading_permalink' => ['insert' => 'none'],
+            'default_attributes' => ['attributes' => [HeadingPermalink::class => ['class' => 'nav']]],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DefaultAttributesExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+
+        $permalink = new HeadingPermalink('foo');
+        $environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event) use ($permalink): void {
+            $event->getDocument()->firstChild()->appendChild($permalink);
+        });
+
+        (new MarkdownConverter($environment))->convert('# Foo');
+
+        $this->assertSame('nav', $permalink->data->get('attributes/class'));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
