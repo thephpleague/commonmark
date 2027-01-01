@@ -183,6 +183,20 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['{% embed url="https://x.y/a" %}', '<p>{% embed url=&quot;https://x.y/a&quot; %}</p>'];
         yield ['sftp://x.y/a', '<p>sftp://x.y/a</p>'];
 
+        // The host ends at "<", so a tag after it isn't part of the link
+        yield ['www.a.com<br>www.b.com', '<p><a href="http://www.a.com">www.a.com</a><br>www.b.com</p>'];
+        yield ['http://www.a.com<br>b.com', '<p><a href="http://www.a.com">http://www.a.com</a><br>b.com</p>'];
+        yield ['www.a.com<b>www.b.com</b>', '<p><a href="http://www.a.com">www.a.com</a><b>www.b.com</b></p>'];
+        yield ['http://localhost<br>b.com', '<p><a href="http://localhost">http://localhost</a><br>b.com</p>'];
+        yield ['http://a.com:80<br>b.com', '<p><a href="http://a.com:80">http://a.com:80</a><br>b.com</p>'];
+        yield ['http://☎.a<br>b.com', '<p><a href="http://☎.a">http://☎.a</a><br>b.com</p>'];
+        yield ['http://a<b.com', '<p><a href="http://a">http://a</a>&lt;b.com</p>'];
+        yield ['www.<br>b.com', '<p>www.<br>b.com</p>'];
+
+        // Like on GitHub, other symbols are allowed in the host
+        yield ['http://☎.com www.a💩b.com', '<p><a href="http://☎.com">http://☎.com</a> <a href="http://www.a💩b.com">www.a💩b.com</a></p>'];
+        yield ['www.a$b+c=d>e^f`g|h~i.com', '<p><a href="http://www.a$b+c=d&gt;e^f`g|h~i.com">www.a$b+c=d&gt;e^f`g|h~i.com</a></p>'];
+
         // Tests involving trailing characters
         yield ['Maybe you\'re interested in https://www.google.com/search?q=php+commonmark!', '<p>Maybe you\'re interested in <a href="https://www.google.com/search?q=php+commonmark">https://www.google.com/search?q=php+commonmark</a>!</p>'];
         yield ['Or perhaps you\'re looking for my personal website https://www.colinodell.com...?', '<p>Or perhaps you\'re looking for my personal website <a href="https://www.colinodell.com">https://www.colinodell.com</a>...?</p>'];

@@ -80,6 +80,17 @@ $cases = [
         'sizes' => [100_000, 200_000, 400_000],
         'input' => static fn($n) => 'http://a.b/' . \str_repeat('(www.a/%2f', $n),
     ],
+    'URL autolink host that alternates letters and symbols' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 600_000],
+        'input' => static fn($n) => 'www.' . \str_repeat('a+', $n) . '.com www.x.com',
+        'expected' => static fn($n) => '<p><a href="http://www.' . \str_repeat('a+', $n) . '.com">www.' . \str_repeat('a+', $n) . ".com</a> <a href=\"http://www.x.com\">www.x.com</a></p>\n",
+    ],
+    'Repeated autolink prefixes with no dot or tag after them' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('(http://a+', $n),
+    ],
     'URL autolinks with many opening brackets in the query' => [
         // Without the JIT, matching these one at a time would reach PCRE's backtrack limit
         'extension' => 'autolink',
