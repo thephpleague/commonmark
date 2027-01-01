@@ -53,7 +53,7 @@ $environment->addExtension(new StrikethroughExtension());
 $converter = new MarkdownConverter($environment);
 echo $converter->convertToHtml('**Hello World!**');
 
-// <p><strong>Hello World!</strong></p>
+// <strong>Hello World!</strong>
 ```
 
 <i class="fa fa-exclamation-triangle"></i>
