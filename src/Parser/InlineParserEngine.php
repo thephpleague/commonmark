@@ -126,6 +126,7 @@ final class InlineParserEngine implements InlineParserEngineInterface
 
             // We're now at a potential start - see if this parser can handle it
             $parser = $this->parsers[$key % $this->slotCount >> 1][0];
+            $inlineParserContext->getDelimiterStack()->setMatchPosition($matchPosition);
             foreach (self::matchSets($matches) as $set) {
                 if ($parsed = $parser->parse($inlineParserContext->withMatches($set))) {
                     break;
