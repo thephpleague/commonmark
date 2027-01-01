@@ -216,7 +216,8 @@ As a result, 2.x has delegated the parsing responsibilities to two different int
 | Identifying the start of a block                          | `BlockParserInterface::parse()`            | `BlockStartParserInterface::tryStart()`                        |
 | Instantiating and configuring the new block               | `BlockParserInterface::parse()`            | `BlockContinueParserInterface::__construct()`                  |
 | Determining if the block acts as a container              | `AbstractBlock::isContainer()`             | `BlockContinueParserInterface::isContainer()`                  |
-| Determining if the block can have lazy continuation lines | `AbstractBlock::isCode()`                  | `BlockContinueParserInterface::canHaveLazyContinuationLines()` |
+| Preventing other blocks from starting inside the block    | `AbstractBlock::isCode()`                  | `BlockContinueParserInterface::isContainer()` (return `false`) |
+| Determining if the block can have lazy continuation lines | (only paragraphs could)                    | `BlockContinueParserInterface::canHaveLazyContinuationLines()` |
 | Determining if the block can contain certain child blocks | `AbstractBlock::canContain()`              | `BlockContinueParserInterface::canContain()`                   |
 | Determining if the block continues on the next line       | `AbstractBlock::matchesNextLine()`         | `BlockContinueParserInterface::tryContinue()`                  |
 | Adding the next line to the block                         | `AbstractBlock::handleRemainingContents()` | `BlockContinueParserInterface::addLine()`                      |
