@@ -160,8 +160,8 @@ EOT;
         }
 
         $this->assertSame(
-            "<ul>\n<li>[\t ] todo</li>\n<li>[\t]todo</li>\n</ul>\n",
-            $converter->convert("- [\t ] todo\n- [\t]todo")->getContent()
+            "<ul>\n<li>[\t ] todo</li>\n<li>[\t]todo</li>\n<li>[]  todo</li>\n<li>[\u{a0}] todo</li>\n</ul>\n",
+            $converter->convert("- [\t ] todo\n- [\t]todo\n- []  todo\n- [\u{a0}] todo")->getContent()
         );
     }
 
