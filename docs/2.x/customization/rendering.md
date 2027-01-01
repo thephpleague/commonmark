@@ -142,7 +142,19 @@ $environment->addRenderer(Table::class, new HtmlDecorator(new TableRenderer(), '
 
 If the wrapped renderer returns `null`, no tag is added and the next renderer is tried, as usual. An empty string is still wrapped.
 
-The wrapped renderer uses your environment's configuration. `addRenderer()` replaces any configuration you gave it earlier, so if it needs different settings, such as a stricter `html_input`, call its `setConfiguration()` method after `addRenderer()`.
+The wrapped renderer uses your environment's configuration. `addRenderer()` replaces any configuration you gave it earlier, so if it needs different settings, call its `setConfiguration()` method afterwards. This replaces all of its settings, not only the ones you list:
+
+```php
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
+use League\CommonMark\Extension\CommonMark\Renderer\Block\HtmlBlockRenderer;
+use League\CommonMark\Renderer\HtmlDecorator;
+
+$renderer = new HtmlBlockRenderer();
+$environment->addRenderer(HtmlBlock::class, new HtmlDecorator($renderer, 'pre'), 10);
+
+$renderer->setConfiguration((new Environment(['html_input' => 'escape']))->getConfiguration());
+```
 
 ## XML Rendering
 
