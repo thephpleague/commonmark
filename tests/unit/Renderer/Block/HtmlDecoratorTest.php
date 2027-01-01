@@ -16,6 +16,16 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Tests\Unit\Renderer\Block;
 
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Environment\EnvironmentAwareInterface;
+use League\CommonMark\Environment\EnvironmentInterface;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\CommonMark\Renderer\Inline\ImageRenderer;
+use League\CommonMark\Extension\CommonMark\Renderer\Inline\LinkRenderer;
+use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
 use League\CommonMark\Renderer\HtmlDecorator;
@@ -35,5 +45,42 @@ final class HtmlDecoratorTest extends TestCase
             $this->createStub(Node::class),
             $this->createStub(ChildNodeRendererInterface::class)
         ));
+    }
+
+    public function testConfigurationIsPassedToTheWrappedRenderer(): void
+    {
+        $environment = new Environment(['allow_unsafe_links' => false]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addRenderer(Link::class, new HtmlDecorator(new LinkRenderer(), 'span'), 10);
+        $environment->addRenderer(Image::class, new HtmlDecorator(new HtmlDecorator(new ImageRenderer(), 'span'), 'div'), 10);
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame(
+            "<p><span><a>a</a></span> <div><span><img src=\"/b.png\" alt=\"b\" /></span></div></p>\n",
+            $converter->convert('[a](javascript:void) ![b](/b.png)')->getContent()
+        );
+    }
+
+    public function testEnvironmentIsPassedToTheWrappedRenderer(): void
+    {
+        $inner = new class implements NodeRendererInterface, EnvironmentAwareInterface {
+            public ?EnvironmentInterface $environment = null;
+
+            public function render(Node $node, ChildNodeRendererInterface $childRenderer): string
+            {
+                return '';
+            }
+
+            public function setEnvironment(EnvironmentInterface $environment): void
+            {
+                $this->environment = $environment;
+            }
+        };
+
+        $environment = new Environment();
+        $environment->addRenderer(Text::class, new HtmlDecorator($inner, 'span'));
+
+        $this->assertSame($environment, $inner->environment);
     }
 }
