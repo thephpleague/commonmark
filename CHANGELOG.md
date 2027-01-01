@@ -9,6 +9,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 - Footnote references directly after an exclamation mark, such as `Wow![^1]`, are now recognized, as on GitHub, instead of being left as text and dropping the note. Images are still images, including ones like `![^_^](/img.png)`. Without a matching footnote, `![^label]` is still text, but Markdown inside its label is no longer parsed (#1311)
 
+### Fixed
+- Fixed event listeners being skipped when an earlier listener, such as one for `DocumentParsedEvent`, converts more Markdown with the same converter. This could remove the table of contents, heading permalinks or footnotes from the output (#1314)
+- Fixed the next renderer being skipped when a custom renderer returns `null` after rendering a node that contains another of the same type, such as a block quote in a block quote. This could throw `NoMatchingRendererException` or loop forever (#1314)
+
 ## [2.13.2] - 2026-12-31
 
 ### Changed
