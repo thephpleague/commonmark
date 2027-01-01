@@ -80,7 +80,7 @@ Basic delimiter processors, as covered above, do not require any custom inline p
 
 ### Inline Parsers and the Delimiter Stack
 
-As your identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
+As your parser identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
 
 ```php
 $node = new Text($cursor->getPreviousText(), [

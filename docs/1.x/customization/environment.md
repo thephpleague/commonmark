@@ -86,7 +86,7 @@ public function addDelimiterProcessor(DelimiterProcessorInterface $processor);
 
 Registers the given `DelimiterProcessorInterface` with the environment.
 
-See [Inline Parsing](/1.x/customization/delimiter-processing/) for details.
+See [Delimiter Processing](/1.x/customization/delimiter-processing/) for details.
 
 ## addEventListener()
 

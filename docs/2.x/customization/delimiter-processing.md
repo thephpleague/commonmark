@@ -57,6 +57,8 @@ public function getDelimiterUse(DelimiterInterface $opener, DelimiterInterface $
 
 This method is used to tell the engine how many characters from the matching delimiters should be consumed.  For simple processors you'll likely return `1` (or whatever your minimum length is).  In more advanced cases, you can examine the opening and closing delimiters and perform additional logic to determine whether they should be fully or partially consumed.  You can also return `0` if you'd like.
 
+If this method doesn't always return the same number, implement `CacheableDelimiterProcessorInterface` instead of `DelimiterProcessorInterface` to avoid possible quadratic performance issues.  Its additional `getCacheKey()` method is explained in the [2.6 upgrade notes](/2.x/upgrading/#custom-delimiter-processors).
+
 ### `process()`
 
 ```php
@@ -99,7 +101,7 @@ Basic delimiter processors, as covered above, do not require any custom inline p
 
 ### Inline Parsers and the Delimiter Stack
 
-As your identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
+As your parser identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
 
 ```php
 use League\CommonMark\Delimiter\Delimiter;
@@ -111,7 +113,7 @@ $node = new Text($cursor->getPreviousText(), [
 $inlineContext->getContainer()->appendChild($node);
 
 // Add entry to stack to this opener
-$delimiter = new Delimiter($character, $numDelims, $node, $canOpen, $canClose);
+$delimiter = new Delimiter($character, $numDelims, $node, $canOpen, $canClose, $cursor->getPosition());
 $inlineContext->getDelimiterStack()->push($delimiter);
 ```
 

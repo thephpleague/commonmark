@@ -30,7 +30,7 @@ $config = [
 ];
 ```
 
-If you're using the basic `CommonMarkConverter` or `GithubFlavoredMarkdown` classes, simply pass the configuration array into the constructor:
+If you're using the basic `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` classes, simply pass the configuration array into the constructor:
 
 ```php
 use League\CommonMark\CommonMarkConverter;
