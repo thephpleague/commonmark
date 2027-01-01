@@ -142,6 +142,8 @@ $environment->addRenderer(Table::class, new HtmlDecorator(new TableRenderer(), '
 
 If the wrapped renderer returns `null`, no tag is added and the next renderer is tried, as usual. An empty string is still wrapped.
 
+The wrapped renderer uses your environment's configuration. `addRenderer()` replaces any configuration you gave it earlier, so if it needs different settings, such as a stricter `html_input`, call its `setConfiguration()` method after `addRenderer()`.
+
 ## XML Rendering
 
 The [XML renderer](/2.x/xml/) will automatically attempt to convert any AST nodes to XML by inspecting the name of the block/inline node and its attributes. Nodes defined as anonymous classes are named `custom_block_anonymous` or `custom_inline_anonymous`. Typed properties that have not been initialized are left out. You can instead control the XML element name and attributes by making your renderer implement `XmlNodeRendererInterface`:

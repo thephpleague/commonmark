@@ -20,8 +20,10 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Environment\EnvironmentAwareInterface;
 use League\CommonMark\Environment\EnvironmentInterface;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\HtmlBlock;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\CommonMark\Renderer\Block\HtmlBlockRenderer;
 use League\CommonMark\Extension\CommonMark\Renderer\Inline\ImageRenderer;
 use League\CommonMark\Extension\CommonMark\Renderer\Inline\LinkRenderer;
 use League\CommonMark\MarkdownConverter;
@@ -79,9 +81,27 @@ final class HtmlDecoratorTest extends TestCase
         };
 
         $environment = new Environment();
-        $environment->addRenderer(Text::class, new HtmlDecorator($inner, 'span'));
+        $environment->addRenderer(Text::class, new HtmlDecorator(new HtmlDecorator($inner, 'span'), 'div'));
 
         $this->assertSame($environment, $inner->environment);
+    }
+
+    public function testWrappedRendererUsesTheLastConfigurationItWasGiven(): void
+    {
+        $strict      = (new Environment(['html_input' => 'escape']))->addExtension(new CommonMarkCoreExtension())->getConfiguration();
+        $environment = new Environment(['html_input' => 'allow']);
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        $inner = new HtmlBlockRenderer();
+        $inner->setConfiguration($strict);
+        $environment->addRenderer(HtmlBlock::class, new HtmlDecorator($inner, 'div'), 10);
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame("<div><hr></div>\n", $converter->convert('<hr>')->getContent());
+
+        $inner->setConfiguration($strict);
+
+        $this->assertSame("<div>&lt;hr&gt;</div>\n", $converter->convert('<hr>')->getContent());
     }
 
     public function testRenderDistinguishesNullFromAnEmptyString(): void
