@@ -80,6 +80,18 @@ $cases = [
         'sizes' => [100_000, 200_000, 400_000],
         'input' => static fn($n) => 'http://a.b/' . \str_repeat('(www.a/%2f', $n),
     ],
+    'URL autolinks with many opening brackets in the query' => [
+        // Without the JIT, matching these one at a time would reach PCRE's backtrack limit
+        'extension' => 'autolink',
+        'sizes' => [3_000, 30_000, 300_000],
+        'input' => static fn($n) => 'http://a.b/?' . \str_repeat('a[', $n) . "^ http://c.d\n\n[a http://a.b/?" . \str_repeat('a[', $n) . '^ http://c.d',
+        'expected' => static function ($n) {
+            $url   = 'http://a.b/?' . \str_repeat('a[', $n - 1) . 'a';
+            $links = '<a href="' . $url . '">' . $url . '</a>[^ <a href="http://c.d">http://c.d</a></p>';
+
+            return '<p>' . $links . "\n<p>[a " . $links;
+        },
+    ],
     'Repeated invalid autolink prefixes on an ASCII line' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 40_000, 160_000],

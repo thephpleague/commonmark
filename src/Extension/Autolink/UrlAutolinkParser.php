@@ -203,6 +203,11 @@ final class UrlAutolinkParser implements InlineParserInterface
             return false;
         }
 
+        // Queries can contain "[" but not "^", so don't take half of something like a footnote reference
+        if (\substr($url, -1) === '[' && ($line[$position + \strlen($url)] ?? '') === '^') {
+            $url = \substr($url, 0, -1);
+        }
+
         $url = self::trimTrailingDelimiters($url);
 
         // Trimming can consume the entire host (as in "www.___"), leaving only the prefix; other hosts start with a
