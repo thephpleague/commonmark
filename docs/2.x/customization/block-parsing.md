@@ -91,7 +91,7 @@ This method returns whether the current block being parsed can contain the given
 public function canHaveLazyContinuationLines(): bool;
 ```
 
-This method returns whether or not the block accepts lazy continuation lines: lines which `tryContinue()` doesn't match and which don't start a new block.  Paragraphs do this, for example, while code blocks don't.
+This method returns whether or not the block accepts lazy continuation lines: non-blank lines which don't start a new block, and which are added even though this block or one of its containers didn't continue.  For example, a paragraph inside a block quote accepts a following line without the `>`, while a code block doesn't.
 
 ### `addLine()`
 
@@ -99,7 +99,7 @@ This method returns whether or not the block accepts lazy continuation lines: li
 public function addLine(string $line): void;
 ```
 
-This method is called to add a line of content to a block which isn't a container (`isContainer()` returns `false`).  It receives the rest of the line on which the block starts, then the rest of each following line for which `tryContinue()` returns a `BlockContinue` which doesn't finalize the block.  (Lines handled by `tryContinueWithoutCursor()` are the exception.)
+This method is called to add a line of content to a block which isn't a container (`isContainer()` returns `false`).  It receives the rest of the line on which the block starts, then the rest of each following line for which `tryContinue()` returns a `BlockContinue` which doesn't finalize the block.  There are two exceptions: lines which start a new block instead, such as a heading directly after a paragraph, and lines handled by `tryContinueWithoutCursor()`.
 
 If `canHaveLazyContinuationLines()` returns `true`, it's also called for lazy continuation lines.
 
