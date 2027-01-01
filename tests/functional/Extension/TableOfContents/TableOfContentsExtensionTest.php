@@ -134,6 +134,7 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
         yield 'with surrounding whitespace' => ['TOC', '   TOC '];
         yield 'in a list item' => ['TOC', '- TOC'];
         yield 'after a paragraph' => ['TOC', "Intro.\nTOC"];
+        yield 'above a setext heading underline' => ['TOC', "TOC\n---"];
     }
 
     public function testLineOnlyStartingWithThePlaceholderIsNotReplaced(): void
