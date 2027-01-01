@@ -439,6 +439,28 @@ final class EnvironmentTest extends TestCase
         $this->assertEquals('b', $actualOrder[2]);
     }
 
+    public function testNestedEventDispatchingDoesNotSkipListeners(): void
+    {
+        $environment = new Environment();
+        $outerEvent  = new FakeEvent();
+        $nestedEvent = new FakeEvent();
+        $received    = [];
+
+        $environment->addEventListener(FakeEvent::class, static function (FakeEvent $e) use ($environment, $outerEvent, $nestedEvent): void {
+            if ($e === $outerEvent) {
+                $environment->dispatch($nestedEvent);
+            }
+        }, 10);
+
+        $environment->addEventListener(FakeEvent::class, static function (FakeEvent $e) use (&$received): void {
+            $received[] = $e;
+        }, 0);
+
+        $environment->dispatch($outerEvent);
+
+        $this->assertSame([$nestedEvent, $outerEvent], $received);
+    }
+
     public function testAddEventListenerFailsAfterInitialization(): void
     {
         $this->expectException(AlreadyInitializedException::class);
