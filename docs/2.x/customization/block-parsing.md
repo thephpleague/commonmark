@@ -91,7 +91,7 @@ This method returns whether the current block being parsed can contain the given
 public function canHaveLazyContinuationLines(): bool;
 ```
 
-This method returns whether or not this parser should also receive subsequent lines of Markdown input.  This is primarily used when a block can span multiple lines, like code blocks do.
+This method returns whether or not the block accepts lazy continuation lines: lines which `tryContinue()` doesn't match and which don't start a new block.  Paragraphs do this, for example, while code blocks don't.
 
 ### `addLine()`
 
@@ -99,7 +99,9 @@ This method returns whether or not this parser should also receive subsequent li
 public function addLine(string $line): void;
 ```
 
-If `canHaveLazyContinuationLines()` returned `true`, this method will be called with the additional lines of content.
+This method is called to add a line of content to a block which isn't a container (`isContainer()` returns `false`).  It receives the rest of the line on which the block starts, then the rest of each following line for which `tryContinue()` returns a `BlockContinue` which doesn't finalize the block.  (Lines handled by `tryContinueWithoutCursor()` are the exception.)
+
+If `canHaveLazyContinuationLines()` returns `true`, it's also called for lazy continuation lines.
 
 ### `tryContinue()`
 
