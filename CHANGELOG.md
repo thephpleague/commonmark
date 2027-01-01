@@ -15,7 +15,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed event listeners being skipped when an earlier listener, such as one for `DocumentParsedEvent`, converts more Markdown with the same converter. This could remove the table of contents, heading permalinks or footnotes from the output (#1314)
 - Fixed the next renderer being skipped when a custom renderer returns `null` after rendering a node that contains another of the same type, such as a block quote in a block quote. This could throw `NoMatchingRendererException` or loop forever (#1314)
 - Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`; with `TableOfContents::class => ['id' => 'toc']`, for example, the table of contents now has `id="toc"`. Defaults for lists, list items and links still don't apply inside the table of contents. If you still use the configuration format from before 2.10, a value for these nodes that is also a PHP function name, such as `link`, was ignored and can now throw an exception, as it does for other nodes (#1316)
-- Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub
+- Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub (#1319)
 
 ## [2.13.2] - 2026-12-31
 
