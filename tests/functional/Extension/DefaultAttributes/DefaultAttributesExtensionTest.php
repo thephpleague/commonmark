@@ -182,6 +182,7 @@ HTML;
     public static function provideTableOfContentsPositions(): iterable
     {
         yield 'top' => [[], "# Foo\n\n[link](/url)"];
+        yield 'before-headings' => [['position' => 'before-headings'], "# Foo\n\n[link](/url)"];
         yield 'placeholder' => [['position' => 'placeholder', 'placeholder' => '[TOC]'], "[TOC]\n\n# Foo\n\n[link](/url)"];
     }
 
