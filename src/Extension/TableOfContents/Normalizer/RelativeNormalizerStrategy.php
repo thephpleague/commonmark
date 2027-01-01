@@ -46,12 +46,24 @@ final class RelativeNormalizerStrategy implements NormalizerStrategyInterface
 
         $lastListItem = \end($this->listItemStack);
 
-        // Need to go one level deeper? Add that level
+        // Need to go one level deeper? Add that level, unless a previous
+        // deeper heading already created a list to hold this item - reusing
+        // it keeps siblings in a single list instead of splitting them
+        // across several (which would restart ordered list numbering)
         if ($lastListItem !== false && $level > $previousLevel) {
-            $targetListBlock = new ListBlock($lastListItem->getListData());
-            $targetListBlock->setStartLine($listItemToAdd->getStartLine());
-            $targetListBlock->setEndLine($listItemToAdd->getEndLine());
-            $lastListItem->appendChild($targetListBlock);
+            $targetListBlock = null;
+            foreach ($lastListItem->children() as $child) {
+                if ($child instanceof ListBlock) {
+                    $targetListBlock = $child;
+                }
+            }
+
+            if ($targetListBlock === null) {
+                $targetListBlock = new ListBlock($lastListItem->getListData());
+                $targetListBlock->setStartLine($listItemToAdd->getStartLine());
+                $targetListBlock->setEndLine($listItemToAdd->getEndLine());
+                $lastListItem->appendChild($targetListBlock);
+            }
         // Otherwise we're at the right level
         // If there's no stack we're adding this item directly to the TOC element
         } elseif ($lastListItem === false) {
