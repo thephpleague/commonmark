@@ -153,6 +153,41 @@ final class FootnoteExtensionTest extends TestCase
         $this->assertStringStartsWith("<p><a href=\"/f\">a(ref) http://example.com/?d=e</a></p>\n", $html);
     }
 
+    /**
+     * @dataProvider dataForTestFootnoteAfterAutolinkedUrl
+     */
+    #[DataProvider('dataForTestFootnoteAfterAutolinkedUrl')]
+    public function testFootnoteAfterAutolinkedUrl(string $string, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AutolinkExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert($string . "\n\n[^1]: first\n\n[^2]: second");
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith($expected . "\n<div class=\"footnotes\"", $html);
+        $this->assertStringContainsString('first', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function dataForTestFootnoteAfterAutolinkedUrl(): iterable
+    {
+        yield 'path' => ['See http://a.b/c[^1]', '<p>See <a href="http://a.b/c">http://a.b/c</a>(ref)</p>'];
+        yield 'query' => ['See http://a.b/?c=1[^1].', '<p>See <a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref).</p>'];
+        yield 'query with brackets' => ['See http://a.b/?c[]=1&d[e]=2[^1]', '<p>See <a href="http://a.b/?c[]=1&amp;d[e]=2">http://a.b/?c[]=1&amp;d[e]=2</a>(ref)</p>'];
+        yield 'www' => ['www.a.b/?c=1[^1]', '<p><a href="http://www.a.b/?c=1">www.a.b/?c=1</a>(ref)</p>'];
+        yield 'after non-ASCII text' => ['请看http://a.b/?c=1[^1]', '<p>请看<a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)</p>'];
+        yield 'two footnotes' => ['http://a.b/?c=1[^1][^2]', '<p><a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)(ref)</p>'];
+        yield 'two URLs' => ['http://a.b/?c=1[^1] http://a.b/?c=2[^2]', '<p><a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref) <a href="http://a.b/?c=2">http://a.b/?c=2</a>(ref)</p>'];
+        yield 'link text' => ['[see http://a.b/?c=1[^1]](/u)', '<p><a href="/u">see http://a.b/?c=1(ref)</a></p>'];
+        yield 'link text, query with brackets' => ['[see http://a.b/?c[d]=1[^1]](/u)', '<p><a href="/u">see http://a.b/?c[d]=1(ref)</a></p>'];
+        yield 'unmatched bracket' => ['[see http://a.b/?c=1[^1]', '<p>[see <a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)</p>'];
+    }
+
     public function testApostropheAfterFootnote(): void
     {
         $environment = new Environment();

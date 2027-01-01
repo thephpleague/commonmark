@@ -260,6 +260,15 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['[see http://x.com/?filter[name]=x]', '<p>[see <a href="http://x.com/?filter[name]=x">http://x.com/?filter[name]=x</a>]</p>'];
         yield ['[see http://x.com/?a[b][c]=1', '<p>[see <a href="http://x.com/?a[b][c]=1">http://x.com/?a[b][c]=1</a></p>'];
         yield ['http://x.com/?a=]x', '<p><a href="http://x.com/?a=]x">http://x.com/?a=]x</a></p>'];
+        yield ['http://x.com/?a[]=1&b[x]=2', '<p><a href="http://x.com/?a[]=1&amp;b[x]=2">http://x.com/?a[]=1&amp;b[x]=2</a></p>'];
+        yield ['[http://x.com/?a[x]=1](/u)', '<p><a href="/u">http://x.com/?a[x]=1</a></p>'];
+        yield ['http://x.com/?a[ b', '<p><a href="http://x.com/?a[">http://x.com/?a[</a> b</p>'];
+
+        // A query doesn't include half of "[^1]"
+        yield ['http://x.com/?a=1[^1] b', '<p><a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1] b</p>'];
+        yield ['请看http://x.com/?a=1[^1]', '<p>请看<a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1]</p>'];
+        yield ['http://x.com/?a[x]=1[^1]', '<p><a href="http://x.com/?a[x]=1">http://x.com/?a[x]=1</a>[^1]</p>'];
+        yield ['[see http://x.com/?a[x]=1[^1]](/u)', '<p><a href="/u">see http://x.com/?a[x]=1[^1]</a></p>'];
 
         // Issue 492: underscores in URLs (see https://github.com/thephpleague/commonmark/issues/492)
         yield ['http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)', '<p><a href="http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)">http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)</a></p>'];
