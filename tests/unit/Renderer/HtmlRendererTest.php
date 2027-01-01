@@ -6,9 +6,13 @@ namespace League\CommonMark\Tests\Unit\Renderer;
 
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Environment\EnvironmentInterface;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
+use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Inline\Text;
+use League\CommonMark\Renderer\HtmlDecorator;
 use League\CommonMark\Renderer\HtmlRenderer;
 use League\CommonMark\Renderer\NoMatchingRendererException;
 use League\CommonMark\Renderer\NodeRendererInterface;
@@ -82,6 +86,22 @@ final class HtmlRendererTest extends TestCase
         $output   = $renderer->renderNodes([new Text()]);
 
         $this->assertSame('::result::', $output);
+    }
+
+    public function testDecoratedRendererFallsBackToTheCoreRenderer(): void
+    {
+        $inner = $this->createStub(NodeRendererInterface::class);
+        $inner->method('render')->willReturnCallback(static fn (FencedCode $node) => $node->getInfo() === 'php' ? 'highlighted' : null);
+
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addRenderer(FencedCode::class, new HtmlDecorator($inner, 'div'), 10);
+
+        $converter = new MarkdownConverter($environment);
+        $this->assertSame(
+            "<pre><code class=\"language-text\">hello\n</code></pre>\n<div>highlighted</div>\n",
+            $converter->convert("~~~text\nhello\n~~~\n\n~~~php\nhello\n~~~")->getContent()
+        );
     }
 
     public function testRenderNodesFallsBackAfterRenderingNestedNodesOfTheSameClass(): void

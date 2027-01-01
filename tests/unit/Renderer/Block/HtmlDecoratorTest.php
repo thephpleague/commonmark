@@ -83,4 +83,17 @@ final class HtmlDecoratorTest extends TestCase
 
         $this->assertSame($environment, $inner->environment);
     }
+
+    public function testRenderDistinguishesNullFromAnEmptyString(): void
+    {
+        $inner = $this->createStub(NodeRendererInterface::class);
+        $inner->method('render')->willReturn(null, '');
+
+        $decorator     = new HtmlDecorator($inner, 'div');
+        $node          = $this->createStub(Node::class);
+        $childRenderer = $this->createStub(ChildNodeRendererInterface::class);
+
+        $this->assertNull($decorator->render($node, $childRenderer));
+        $this->assertSame('<div></div>', (string) $decorator->render($node, $childRenderer));
+    }
 }
