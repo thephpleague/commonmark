@@ -20,6 +20,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub (#1319)
 - Fixed `HtmlDecorator` rendering an empty tag when the renderer it wraps returns `null`, which dropped the node's content; the next renderer is now used instead, as without the decorator. If there is no other renderer, `NoMatchingRendererException` is now thrown; return an empty string to keep the empty tag (#1321)
 - Fixed reference links and images being left as text when a `DocumentPreParsedEvent` listener replaces the Markdown with a longer document, such as one with other files included; a single embedded image of about 75 KB in a reference definition was enough. The limit on how much URL and title text references can add to the output (100,000 bytes, or the size of the document if that's larger) now takes the new document's size into account (#1331)
+- Fixed the Table of Contents extension leaving the placeholder in the output as text when `table_of_contents/placeholder` starts with a letter, like `TOC` or `Table of contents`; it's now replaced, as it was in 1.x and as `[TOC]` is. That includes a line inside a paragraph or directly above `---`, which used to be a heading (#1330)
 
 ## [2.13.2] - 2026-12-31
 
