@@ -200,6 +200,12 @@ $cases = [
         'sizes' => [1_000, 10_000, 50_000],
         'input' => static fn($n) => \str_repeat('@=^', $n),
     ],
+    'Delimiters without an index' => [
+        'extension' => 'delimiters-without-index',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('{{a ', $n) . '[{{y}}](/u)',
+        'expected' => static fn($n) => '<p>' . \str_repeat('{{a ', $n) . '<a href="/u">Y</a></p>',
+    ],
     'Highlight closers with varying run lengths' => [
         // As above, but the pile is made of '*' openers which no '=' closer can ever match.
         // getDelimiterUse() returns 0 for every opener once the closer exceeds 2 characters,

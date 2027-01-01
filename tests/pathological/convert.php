@@ -25,7 +25,11 @@ use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use League\CommonMark\MarkdownConverter;
+use League\CommonMark\Tests\Functional\Delimiter\DoubleBraceParser;
 use League\CommonMark\Tests\Functional\Delimiter\TransparentTestDelimiterProcessor;
+use League\CommonMark\Tests\Functional\Delimiter\UppercaseDelimiterProcessor;
+use League\CommonMark\Tests\Functional\Delimiter\UppercaseText;
+use League\CommonMark\Tests\Functional\Delimiter\UppercaseTextRenderer;
 
 require_once __DIR__ . '/../../vendor/autoload.php';
 
@@ -88,6 +92,11 @@ switch ($argv[2] ?? null) {
         foreach (['@', '=', '^'] as $character) {
             $environment->addDelimiterProcessor(new TransparentTestDelimiterProcessor($character, 1));
         }
+        break;
+    case 'delimiters-without-index':
+        $environment->addInlineParser(new DoubleBraceParser(false));
+        $environment->addDelimiterProcessor(new UppercaseDelimiterProcessor());
+        $environment->addRenderer(UppercaseText::class, new UppercaseTextRenderer());
         break;
     case 'gfm':
     default:
