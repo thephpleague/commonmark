@@ -10,7 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Footnote references directly after an exclamation mark, such as `Wow![^1]`, are now recognized, as on GitHub, instead of being left as text and dropping the note. Images are still images, including ones like `![^_^](/img.png)`. Without a matching footnote, `![^label]` is still text, but Markdown inside its label is no longer parsed (#1311)
 
 ### Fixed
-- Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`, as those nodes were only added later
+- Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`; with `TableOfContents::class => ['id' => 'toc']`, for example, the table of contents now has `id="toc"`. Defaults for lists, list items and links still don't apply inside the table of contents (#1316)
 
 ## [2.13.2] - 2026-12-31
 
