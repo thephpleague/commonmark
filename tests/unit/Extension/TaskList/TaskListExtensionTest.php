@@ -145,6 +145,26 @@ EOT;
         $this->assertSame($expected, $converter->convert($input)->getContent());
     }
 
+    public function testWhitespaceInsideTaskMarkers(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new TaskListExtension());
+        $converter = new MarkdownConverter($environment);
+
+        foreach (["\t", "\x0b", "\f"] as $space) {
+            $this->assertSame(
+                "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> todo</li>\n</ul>\n",
+                $converter->convert('- [' . $space . '] todo')->getContent()
+            );
+        }
+
+        $this->assertSame(
+            "<ul>\n<li>[\t ] todo</li>\n<li>[\t]todo</li>\n<li>[]  todo</li>\n<li>[\u{a0}] todo</li>\n</ul>\n",
+            $converter->convert("- [\t ] todo\n- [\t]todo\n- []  todo\n- [\u{a0}] todo")->getContent()
+        );
+    }
+
     public function testTaskMarkersAfterAttributesAndFootnoteDefinitions(): void
     {
         $environment = new Environment();

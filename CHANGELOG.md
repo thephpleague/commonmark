@@ -11,6 +11,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed the Autolink extension not linking URLs with a scheme directly after a no-break space, Chinese or Japanese text, or any other non-ASCII character, such as `请看https://example.com`; now they're linked, as on GitHub. As with other autolinked URLs, text directly after one can become part of the link, including the closing `**` in `**官网：https://example.com/a**谢谢` (#1315)
+- Fixed task list items with a tab, vertical tab or form feed between the brackets, such as `- [→] todo` where `→` is a tab, being rendered as text instead of an unchecked checkbox (#1313)
+- Fixed event listeners being skipped when an earlier listener, such as one for `DocumentParsedEvent`, converts more Markdown with the same converter. This could remove the table of contents, heading permalinks or footnotes from the output (#1314)
+- Fixed the next renderer being skipped when a custom renderer returns `null` after rendering a node that contains another of the same type, such as a block quote in a block quote. This could throw `NoMatchingRendererException` or loop forever (#1314)
 
 ## [2.13.2] - 2026-12-31
 
