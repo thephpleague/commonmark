@@ -90,6 +90,7 @@ final class MarkdownParser implements MarkdownParserInterface
         $documentParser = new DocumentBlockParser($this->referenceMap);
         $this->activateBlockParser($documentParser);
 
+        $parsedSize     = 0;
         $preParsedEvent = new DocumentPreParsedEvent($documentParser->getBlock(), new MarkdownInput($input));
         $this->environment->dispatch($preParsedEvent);
         $markdownInput = $preParsedEvent->getMarkdown();
@@ -97,11 +98,14 @@ final class MarkdownParser implements MarkdownParserInterface
         foreach ($markdownInput->getLines() as $lineNumber => $line) {
             $this->lineNumber = $lineNumber;
             $this->parseLine($line);
+            $parsedSize += \strlen($line) + 1;
         }
 
         // finalizeAndProcess
         $this->closeBlockParsers(\count($this->activeBlockParsers), $this->lineNumber);
-        $this->processInlines(\strlen($input));
+        // A listener may have replaced the input with a longer one, whose getContent() doesn't have to match its lines.
+        // The size of those is approximate: one byte per line ending, and none after the last line.
+        $this->processInlines(\max(\strlen($input), $parsedSize - 1));
 
         $this->environment->dispatch(new DocumentParsedEvent($documentParser->getBlock()));
 
