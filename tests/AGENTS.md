@@ -46,6 +46,12 @@ Multi-layered testing approach for quality, specification compliance, and securi
 
 Pathological tests include CVE regression tests and DoS prevention (process isolation, timeouts, memory limits).
 
+## Slow inputs
+
+- Give each new case in `tests/pathological/test.php` an `expected`, and end its input with something that must still be parsed, such as a second link. Without both, a case can pass even if every link disappears, because giving up early is fast.
+- Every size gets at least 5 seconds, so choose sizes that take longer than that without your fix.
+- To find lost output with short inputs, convert them with `php -d pcre.jit=0 -d pcre.backtrack_limit=10000` and compare the output with the base branch.
+
 ## Extension Testing Structure
 
 ```

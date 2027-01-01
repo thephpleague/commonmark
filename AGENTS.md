@@ -143,8 +143,19 @@ The library uses a doubly-linked AST where all elements (including the root `Doc
 ### Before reporting a fix or PR as ready
 
 - Get a fresh independent review of the final diff. Passing your own tests is not enough.
-- For regex, delimiter or parser changes, time adversarial inputs at doubling sizes (long runs of brackets, backslashes, delimiters and nesting) to catch quadratic behaviour.
+- For regex, delimiter or parser changes, time adversarial inputs at doubling sizes (long runs of brackets, backslashes, delimiters and nesting) to catch quadratic behaviour. Compare the output and peak memory with the base branch too. Add any slow ones to `tests/pathological/test.php`, which runs each case with PCRE's JIT on and off.
+- Test the edges of the change: what comes right after and inside a match, including another parser's syntax (a mention or an email address after a URL); tabs in block quotes and lists, multibyte characters, combining marks and entities where text is measured or sliced; and nodes or option values that our own parser never creates.
+- Before you document a guarantee, such as "never" or "no breaking changes", run the code to look for a counterexample.
+- After fixing a slow or unsafe path, look for the same mistake in the other parsers and extensions.
+- Tell the maintainer about every review finding you didn't fix, with its input. If the base branch handles that input correctly and the change wasn't meant to alter it, call it a regression, however unlikely the input is.
 - State exactly what was and was not tested, including known gaps in fuzzers or generators.
+
+### PCRE limits and quadratic code
+
+- When a regex hits PCRE's backtrack, recursion or JIT stack limit, `preg_match()` returns `false` and `preg_replace()` returns `null`, with no warning. Check for those separately: treating them as "no match" silently drops links or text. In a repeated group, match long runs with a possessive class (`[^...]++`) if nothing after it needs those characters back.
+- Some hosts turn the JIT off, and a regex that is fast with it can be quadratic without it.
+- Outside regexes, quadratic work usually comes from going over the same siblings, line, paragraph or growing string again at each step, or from restarting a counter at 1.
+- Limit output size as well as time, and count such a limit across the whole document, not per table or placeholder.
 
 ## Pull requests and commits
 
