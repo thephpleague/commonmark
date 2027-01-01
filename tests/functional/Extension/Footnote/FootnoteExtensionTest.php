@@ -21,6 +21,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\Footnote\Node\Footnote;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\MarkdownConverter;
@@ -437,5 +438,41 @@ final class FootnoteExtensionTest extends TestCase
         $converter = new MarkdownConverter($environment);
 
         $this->assertSame('<p><img src="/img.png" alt="^_^" /></p>', \trim((string) $converter->convert('![^_^](/img.png =10x20)')));
+    }
+
+    /**
+     * @dataProvider provideInlineFootnotesSharingTextWithHeadings
+     *
+     * @param list<string> $expectedIds
+     */
+    #[DataProvider('provideInlineFootnotesSharingTextWithHeadings')]
+    public function testInlineFootnotesDoNotTakeHeadingSlugs(string $uniqueness, array $expectedIds): void
+    {
+        $environment = new Environment([
+            'heading_permalink' => ['apply_id_to_heading' => true, 'insert' => 'none'],
+            'slug_normalizer' => ['unique' => $uniqueness, 'reserved' => ['comments']],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+
+        $converter = new MarkdownConverter($environment);
+        $markdown  = "A^[Installation] B^[Installation] C^[Comments]\n\n# Installation";
+
+        $html = $converter->convert($markdown)->getContent() . $converter->convert($markdown)->getContent();
+
+        \preg_match_all('/ id="((?:content-|fn:)[^"]+)"/', $html, $matches);
+        $this->assertSame($expectedIds, $matches[1]);
+    }
+
+    /**
+     * @return iterable<array{string, list<string>}>
+     */
+    public static function provideInlineFootnotesSharingTextWithHeadings(): iterable
+    {
+        $document = ['content-installation', 'fn:installation', 'fn:installation-1', 'fn:comments-1'];
+
+        yield 'unique per document' => ['document', [...$document, ...$document]];
+        yield 'unique per environment' => ['environment', [...$document, 'content-installation-1', 'fn:installation-2', 'fn:installation-3', 'fn:comments-2']];
     }
 }

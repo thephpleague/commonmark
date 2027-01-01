@@ -18,10 +18,13 @@ use League\CommonMark\Environment\EnvironmentAwareInterface;
 use League\CommonMark\Environment\EnvironmentInterface;
 use League\CommonMark\Extension\Footnote\Node\FootnoteRef;
 use League\CommonMark\Normalizer\TextNormalizerInterface;
+use League\CommonMark\Normalizer\UniqueSlugNormalizer;
+use League\CommonMark\Normalizer\UniqueSlugNormalizerInterface;
 use League\CommonMark\Parser\Inline\InlineParserInterface;
 use League\CommonMark\Parser\Inline\InlineParserMatch;
 use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Reference\Reference;
+use League\CommonMark\Reference\ReferenceMapInterface;
 use League\Config\ConfigurationInterface;
 
 final class AnonymousFootnoteRefParser implements InlineParserInterface, EnvironmentAwareInterface
@@ -30,6 +33,16 @@ final class AnonymousFootnoteRefParser implements InlineParserInterface, Environ
 
     /** @psalm-readonly-allow-private-mutation */
     private TextNormalizerInterface $slugNormalizer;
+
+    /**
+     * Our own history, cleared for each parse when labels only need to be unique within one document
+     */
+    private ?UniqueSlugNormalizer $documentScopedNormalizer = null;
+
+    /**
+     * The reference map of the last parse, which tells us when a new one starts
+     */
+    private ?ReferenceMapInterface $referenceMap = null;
 
     /** @psalm-readonly */
     private BracketScanner $brackets;
@@ -60,6 +73,11 @@ final class AnonymousFootnoteRefParser implements InlineParserInterface, Environ
 
         $label = $cursor->getSubstring($start, $end - $start);
         $cursor->advanceBy($end + 1 - $cursor->getPosition());
+
+        if ($this->documentScopedNormalizer !== null && $inlineContext->getReferenceMap() !== $this->referenceMap) {
+            $this->documentScopedNormalizer->clearHistory();
+            $this->referenceMap = $inlineContext->getReferenceMap();
+        }
 
         $reference = $this->createReference($label);
         $inlineContext->getContainer()->appendChild(new FootnoteRef($reference, $label));
@@ -120,5 +138,21 @@ final class AnonymousFootnoteRefParser implements InlineParserInterface, Environ
     {
         $this->config         = $environment->getConfiguration();
         $this->slugNormalizer = $environment->getSlugNormalizer();
+
+        $instance = $this->config->get('slug_normalizer/instance');
+        \assert($instance instanceof TextNormalizerInterface);
+        if ($this->slugNormalizer === $instance) {
+            // Slugs don't need to be unique, or a custom normalizer takes care of that itself
+            return;
+        }
+
+        // Footnote IDs have their own prefix, so labels mustn't use up the slugs which headings will get
+        /** @var string[] $reserved */
+        $reserved             = $this->config->get('slug_normalizer/reserved');
+        $this->slugNormalizer = new UniqueSlugNormalizer($instance, $reserved);
+
+        if ($this->config->get('slug_normalizer/unique') === UniqueSlugNormalizerInterface::PER_DOCUMENT) {
+            $this->documentScopedNormalizer = $this->slugNormalizer;
+        }
     }
 }
