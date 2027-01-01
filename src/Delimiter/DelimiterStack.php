@@ -74,6 +74,7 @@ final class DelimiterStack
 
         $this->remainingDelimiters -= $cost;
 
+        // Remove this in 3.0, when every delimiter must have an index and there's nothing left to work out
         if ($newDelimiter->getIndex() === null) {
             // Keep these in order, even if they come from the same match
             $bracketPosition = $this->brackets === null ? -1 : $this->brackets->getPosition();
