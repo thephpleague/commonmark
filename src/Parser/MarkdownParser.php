@@ -70,9 +70,9 @@ final class MarkdownParser implements MarkdownParserInterface
         $this->environment = $environment;
     }
 
-    private function initialize(): void
+    private function initialize(ReferenceMap $referenceMap): void
     {
-        $this->referenceMap       = new ReferenceMap();
+        $this->referenceMap       = $referenceMap;
         $this->lineNumber         = 0;
         $this->activeBlockParsers = [];
         $this->closedBlockParsers = [];
@@ -85,14 +85,16 @@ final class MarkdownParser implements MarkdownParserInterface
      */
     public function parse(string $input): Document
     {
-        $this->initialize();
-
-        $documentParser = new DocumentBlockParser($this->referenceMap);
-        $this->activateBlockParser($documentParser);
+        $referenceMap   = new ReferenceMap();
+        $documentParser = new DocumentBlockParser($referenceMap);
 
         $preParsedEvent = new DocumentPreParsedEvent($documentParser->getBlock(), new MarkdownInput($input));
         $this->environment->dispatch($preParsedEvent);
         $markdownInput = $preParsedEvent->getMarkdown();
+
+        // Set up our state only now, as a listener may have used this parser to parse other Markdown
+        $this->initialize($referenceMap);
+        $this->activateBlockParser($documentParser);
 
         foreach ($markdownInput->getLines() as $lineNumber => $line) {
             $this->lineNumber = $lineNumber;

@@ -32,6 +32,7 @@ use League\CommonMark\Parser\Block\BlockStartParserInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Parser\MarkdownParser;
 use League\CommonMark\Parser\MarkdownParserStateInterface;
+use League\CommonMark\Renderer\HtmlRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -236,5 +237,30 @@ final class MarkdownParserTest extends TestCase
         yield 'empty description' => ["x\n: \n\ny", [['DescriptionList', 1, 2], ['DescriptionTerm', 1, 1], ['Description', 2, 2], ['Paragraph', 4, 4]]];
         yield 'description list after a blank line' => ["x\n\n: d\n: e", [['DescriptionList', 1, 4], ['Description', 3, 3], ['Paragraph', 3, 3], ['Description', 4, 4], ['Paragraph', 4, 4]]];
         yield 'loose description with several lines' => ["x\n\n: d\n  more", [['DescriptionList', 1, 4], ['Description', 3, 4], ['Paragraph', 3, 4]]];
+    }
+
+    public function testPreParsedListenerCanUseTheSameParser(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+
+        $parser = new MarkdownParser($environment);
+        $inner  = null;
+        $environment->addEventListener(DocumentPreParsedEvent::class, static function () use ($parser, &$inner): void {
+            static $isNested = false;
+            if ($isNested) {
+                return;
+            }
+
+            $isNested = true;
+            $inner    = $parser->parse("> [a]\n\n[a]: /inner");
+        });
+
+        $outer    = $parser->parse("# [a]\n\n[a]: /outer");
+        $renderer = new HtmlRenderer($environment);
+
+        $this->assertSame("<h1><a href=\"/outer\">a</a></h1>\n", $renderer->renderDocument($outer)->getContent());
+        \assert($inner instanceof Document);
+        $this->assertSame("<blockquote>\n<p><a href=\"/inner\">a</a></p>\n</blockquote>\n", $renderer->renderDocument($inner)->getContent());
     }
 }
