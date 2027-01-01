@@ -266,6 +266,7 @@ final class UrlAutolinkParserTest extends TestCase
 
         // A query doesn't include half of "[^1]"
         yield ['http://x.com/?a=1[^1] b', '<p><a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1] b</p>'];
+        yield ['http://x.com/?a=1.[^1] b', '<p><a href="http://x.com/?a=1">http://x.com/?a=1</a>.[^1] b</p>'];
         yield ['请看http://x.com/?a=1[^1]', '<p>请看<a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1]</p>'];
         yield ['http://x.com/?a[x]=1[^1]', '<p><a href="http://x.com/?a[x]=1">http://x.com/?a[x]=1</a>[^1]</p>'];
         yield ['[see http://x.com/?a[x]=1[^1]](/u)', '<p><a href="/u">see http://x.com/?a[x]=1[^1]</a></p>'];
