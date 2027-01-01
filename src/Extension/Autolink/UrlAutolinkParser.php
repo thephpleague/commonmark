@@ -51,15 +51,14 @@ final class UrlAutolinkParser implements InlineParserInterface
             (?::([0-9]++))?                                                       # a port (optional)
         )~ixuA';
 
-    // Matched separately after the host is validated, so a rejected host never costs a scan of a long path.
-    // Queries stop before "[^", which would otherwise split a footnote reference since "^" isn't allowed.
+    // Matched separately after the host is validated, so a rejected host never costs a scan of a long path
     private const PATH     = '(?:/ (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'()*+,;=:@/]++|%[0-9A-Fa-f]{2})*+ )?+';
-    private const QUERY    = '(?:\? (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'\]()*+,;=:@/?]++|\[(?!\^)|%[0-9A-Fa-f]{2})*+ )?+';
+    private const QUERY    = '(?:\? (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'\[\]()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
     private const FRAGMENT = '(?:\# (?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ )?+';
 
     // Used when a bracket is open. Stops at each "]", since scanning the whole query and then trimming it is quadratic
     // for inputs like "[ [ [ ](http://a.b/?c](http://a.b/?c](http://a.b/?c"
-    private const QUERY_PART = '(?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'()*+,;=:@/?]++|\[(?!\^)|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
+    private const QUERY_PART = '(?:[\pL\pN\pM\x{200C}\x{200D}\-._\~!$&\'\[()*+,;=:@/?]++|%[0-9A-Fa-f]{2})*+ (?=(?<closingBracket>\])?)';
 
     private const PATH_QUERY_FRAGMENT_REGEX = '~' . self::PATH . self::QUERY . self::FRAGMENT . '~ixuA';
     private const LINK_TEXT_REGEX           = '~' . self::PATH . '(?:\? ' . self::QUERY_PART . ')?+' . self::FRAGMENT . '~ixuA';
@@ -202,6 +201,11 @@ final class UrlAutolinkParser implements InlineParserInterface
         // or a port follows it (like in 2.10, "http://a.b:80x" links "http://a.b:80")
         if ($isValidDomain === true && $url === $matches[0] && ($matches[2] ?? '') === '' && self::continuesHost($line, $matchEnd)) {
             return false;
+        }
+
+        // Queries can contain "[" but not "^", so don't take half of something like a footnote reference
+        if (\substr($url, -1) === '[' && ($line[$position + \strlen($url)] ?? '') === '^') {
+            $url = \substr($url, 0, -1);
         }
 
         $url = self::trimTrailingDelimiters($url);
