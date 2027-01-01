@@ -213,3 +213,4 @@ $ ./tests/benchmark/benchmark.php
 [jgm/stmd]: https://github.com/jgm/stmd
 [Composer]: https://getcomposer.org/
 [PHP League]: https://thephpleague.com
+[CommonMark 规范]: http://spec.commonmark.org/
