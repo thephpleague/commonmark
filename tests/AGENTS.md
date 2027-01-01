@@ -1,50 +1,16 @@
 # Testing Guide
 
-Multi-layered testing approach for quality, specification compliance, and security.
+- `tests/unit/` mirrors the structure of `src/`.
+- `tests/functional/` converts whole documents. Each extension has its own folder in `tests/functional/Extension/`.
+- `tests/pathological/` guards against denial of service, including past CVEs. Each case runs in its own process with a time and memory limit.
 
-## Test Categories
+Data providers need both the `@dataProvider` annotation (for PHPUnit 9) and the `#[DataProvider]` attribute (for PHPUnit 12 and later).
 
-- **Unit Tests** (`tests/unit/`) - Component testing, mirrors source structure
-- **Functional Tests** (`tests/functional/`) - End-to-end with input `.md` and expected `.html` output pairs, includes `SpecTest.php`, `LocalDataTest.php`
-- **Pathological Tests** (`tests/pathological/`) - Security/DoS prevention, CVE regression tests
-- **Extension Tests** (`tests/functional/Extension/`) - Per-extension testing with multiple types
+## Data-driven tests
 
-## Test Base Classes
-
-- **AbstractLocalDataTestCase** - Data-driven testing with `.md`/`.html` pairs, supports YAML front matter
-- **AbstractSpecTestCase** - CommonMark spec compliance testing
-
-## Data-Driven Testing
-
-- **File Pairs**: `.md` input + `.html` expected output
-- **Spec Format**: CommonMark format with `example`/`.`/`expected` blocks
-- **Front Matter**: YAML config (`html_input: escape`, `max_nesting_level: 100`)
-
-## XML/AST Testing
-
-- `*XmlTest.php` files validate AST structure with `.md`/`.xml` pairs
-
-## Test Development
-
-### Commands
-- `composer test` - Full test suite
-- `composer phpunit` - PHPUnit only
-- `composer pathological` - Security/performance tests
-
-### Adding Tests
-- **Extensions**: `tests/functional/Extension/YourExtension/`
-- **Unit**: Mirror source structure in `tests/unit/`
-- **Data-driven**: Add `.md`/`.html` pairs
-
-### File Naming
-- `*Test.php` - Standard tests
-- `*XmlTest.php` - AST validation
-- `*SpecTest.php` - Spec compliance
-- `*RegressionTest.php` - Regression prevention
-
-## Security Testing
-
-Pathological tests include CVE regression tests and DoS prevention (process isolation, timeouts, memory limits).
+- `AbstractLocalDataTestCase` runs every `.md` file in a folder against the `.html` file of the same name. YAML front matter in the `.md` file sets the configuration, such as `allow_unsafe_links: false`.
+- `*XmlTest.php` files compare the AST with `.xml` files in the same way.
+- `AbstractSpecTestCase` runs the examples in a CommonMark-style `spec.txt`.
 
 ## Slow inputs
 
@@ -52,7 +18,7 @@ Pathological tests include CVE regression tests and DoS prevention (process isol
 - Every size gets at least 5 seconds, so choose sizes that take longer than that without your fix.
 - To find lost output with short inputs, convert them with `php -d pcre.jit=0 -d pcre.backtrack_limit=10000` and compare the output with the base branch.
 
-## Extension Testing Structure
+## Extension test layout
 
 ```
 tests/functional/Extension/YourExtension/

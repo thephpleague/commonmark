@@ -24,119 +24,17 @@ Run `phpcs` and `phpcbf` on PHP 7.4, the version CI uses for them. This includes
 ### Benchmarking
 - `./tests/benchmark/benchmark.php` - Compare performance against other Markdown parsers
 
-## Architecture Overview
+## Architecture
 
-### Core Components
+- Parsing has two phases: `MarkdownParser` builds the blocks line by line, then `InlineParserEngine` parses the text inside them.
+- `src/Node/` and `src/Renderer/` hold only the base classes and the core nodes (`Document`, `Paragraph`, `Text`, `Newline`). Headings, lists, emphasis, links and the rest of the CommonMark spec are in `src/Extension/CommonMark/`. Other extensions keep their own nodes, parsers and renderers.
+- Extensions are registered on first use. Adding to the `Environment` or changing its configuration after that throws an `AlreadyInitializedException`.
+- If a node class has no renderer, its parent classes' renderers are used.
+- `Cursor` positions count characters, not bytes. Use `getBytePosition()` for a byte offset.
+- To change the tree while walking it, use `$node->walker()` with `resumeAt()`. `$node->iterator()` is faster for reading.
+- Values set under `attributes/` in `$node->data` become HTML attributes in renderers that output an element.
 
-**Converters**: Main entry points using Facade pattern
-- `CommonMarkConverter` - Preconfigured with `CommonMarkCoreExtension`
-- `GithubFlavoredMarkdownConverter` - Includes GFM extensions bundle
-- `MarkdownConverter` - Base class orchestrating `MarkdownParser` + `HtmlRenderer`
-- Pattern: Factory with default configurations + Facade for complex pipeline
-
-**Environment System**: Service container and registry
-- `Environment` - Central registry managing parsers/renderers with priorities
-- Implements PSR-14 event dispatcher for pre/post processing hooks
-- Uses lazy initialization - extensions registered on first use
-- Pattern: Registry + Builder + Dependency Injection
-
-**Parser Architecture**: Two-phase recursive descent parsing
-- **Block Phase**: `MarkdownParser` processes line-by-line with active parser stack
-  - `BlockStartParserInterface` - Strategy pattern for block detection
-  - State machine with continuation tracking and reference processing
-  - Security: NUL character replacement, configurable nesting limits
-- **Inline Phase**: `InlineParserEngine` with regex pre-compilation
-  - `InlineParserInterface` - Strategy with regex-based matching
-  - Position-based parser coordination with delimiter processing
-  - Adjacent text merging optimization
-
-**AST (Abstract Syntax Tree)**: Composite pattern with doubly-linked structure
-- `Node` base class with tree navigation/manipulation methods
-- `AbstractBlock`/`AbstractInline` - Template method pattern for element types
-- `Document` - Root node with reference map storage
-- Uses `Dflydev\DotAccessData\Data` for flexible metadata storage
-- Supports multiple traversal: iterator, walker, query system
-
-**Rendering**: Visitor pattern with strategy delegation
-- `HtmlRenderer` - Traverses AST, delegates to node-specific renderers
-- `NodeRendererInterface` - Strategy pattern for extensible rendering
-- Hierarchical renderer lookup supporting inheritance
-- Pre/post-render events with configurable block separators
-
-**Extension System**: Plugin pattern with composite support
-- `ExtensionInterface` - Simple contract for environment configuration
-- `CommonMarkCoreExtension` - Complete spec implementation with priorities
-- `GithubFlavoredMarkdownExtension` - Composite bundling multiple GFM features
-- Performance: Optimized parser ordering and lazy registration
-
-### Key Directories
-
-**`src/Extension/`**: All built-in extensions
-- `CommonMark/` - Core CommonMark specification features
-- `GithubFlavoredMarkdownExtension.php` - GFM bundle extension
-- Individual feature extensions: `Table/`, `Strikethrough/`, `TaskList/`, etc.
-
-**`src/Parser/`**: Parsing logic
-- `Block/` - Block-level parsing components
-- `Inline/` - Inline parsing components
-- `MarkdownParser.php` - Main parsing coordinator
-
-**`src/Node/`**: AST node definitions
-- `Block/` and `Inline/` - Base classes and core nodes only (`Document`, `Paragraph`, `Text`, `Newline`)
-- Headings, lists, emphasis, links, etc. are in `src/Extension/CommonMark/Node/`; other extensions keep their own nodes
-
-**`src/Renderer/`**: Output rendering
-- `Block/` and `Inline/` - Renderers for the core nodes; the rest are in `src/Extension/CommonMark/Renderer/` and the other extensions
-- `HtmlRenderer.php` - Main HTML output renderer
-
-## AST (Abstract Syntax Tree) Manipulation
-
-The library uses a doubly-linked AST where all elements (including the root `Document`) extend from the `Node` class:
-
-### AST Traversal Methods
-
-- **Iterator**: `$node->iterator()` - Fastest for complete tree traversal
-- **Walker**: `$node->walker()` - Full control with enter/leave events, use `resumeAt()` for safe modifications
-- **Query**: `(new Query())->where()->findAll($node)` - Easy but memory-intensive, creates snapshots
-- **Manual**: `$node->next()`, `$node->parent()`, `$node->children()` - Best for direct relationships
-
-### AST Modification
-
-- **Adding**: `appendChild()`, `prependChild()`, `insertAfter()`, `insertBefore()`
-- **Removing**: `detach()`, `replaceWith()`, `detachChildren()`, `replaceChildren()`
-- **Data**: `$node->data->set('custom/info', $value)`, `$node->data->set('attributes/class', 'css-class')`
-
-## Extension Development
-
-### Creating Extensions
-1. Implement `ExtensionInterface` with `register(EnvironmentBuilderInterface $environment)` method
-2. Register components with priorities: `addInlineParser()`, `addBlockStartParser()`, `addRenderer()`
-3. Follow existing extension patterns in `src/Extension/`
-
-### Key Interfaces
-- **Block Parsers**: `BlockStartParserInterface` - implement `tryStart()` to detect a block; `BlockContinueParserInterface` - implement `tryContinue()` to handle its following lines
-- **Inline Parsers**: `InlineParserInterface` - implement `getMatchDefinition()` and `parse()`
-- **Delimiter Processors**: `DelimiterProcessorInterface` - for emphasis-style wrapping syntax
-- **Renderers**: `NodeRendererInterface` - implement `render()`, use `HtmlElement` for safety
-- **Events**: PSR-14 events like `DocumentParsedEvent` for AST manipulation
-- **Configuration**: `ConfigurableExtensionInterface` with `league/config` validation
-
-### Cursor Usage & Parsing
-- `Cursor` class: dual ASCII/UTF-8 paths, character caching, position state management
-- Key methods: `peek()`, `match()`, `saveState()`/`restoreState()`, `advanceBy()`
-
-## Testing Strategy
-
-### Test Categories & Commands
-- **Unit Tests** (`tests/unit/`) - Component testing, mirrors source structure
-- **Functional Tests** (`tests/functional/`) - End-to-end with `.md`/`.html` pairs
-- **Pathological Tests** (`tests/pathological/`) - Security/DoS prevention
-- **Extension Tests** (`tests/functional/Extension/`) - Per-extension testing
-
-### Running Tests
-- `composer test` - Full test suite
-- `composer phpunit` - PHPUnit tests only
-- `composer pathological` - Security/performance tests
+`docs/2.x/customization/` covers the extension points, and `tests/AGENTS.md` covers the tests.
 
 ## Verification
 
@@ -163,25 +61,7 @@ The library uses a doubly-linked AST where all elements (including the root `Doc
 
 - If a maintainer has approved a change to a contributor's PR and the fork allows maintainer edits, push it directly. Do not ask the contributor for permission in the reply.
 - Sign all commits, including those on local release branches, and verify signatures before handing a branch over.
-- PHPUnit data providers must use the `#[DataProvider]` attribute, not only the annotation.
 
-## Security Configuration (CRITICAL for Untrusted Input)
+## Security
 
-When handling untrusted user input, certain security settings are essential to prevent XSS, DoS, and other attacks. These particular ones should be checked where necessary:
-
-### HTML Input Security (`html_input`)
-
-**Implementation**: `HtmlFilter::filter()` in `HtmlBlockRenderer` and `HtmlInlineRenderer`
-**Default**: `'allow'` (unsafe for untrusted input)
-**Attack Vector**: XSS through raw HTML injection
-
-**Options**:
-- `HtmlFilter::STRIP` returns empty string
-- `HtmlFilter::ESCAPE` uses `htmlspecialchars($html, ENT_NOQUOTES)`
-- `HtmlFilter::ALLOW` returns raw HTML unchanged
-
-### Unsafe Links Protection (`allow_unsafe_links`)
-
-**Implementation**: `RegexHelper::isLinkPotentiallyUnsafe()` in `LinkRenderer` and `ImageRenderer`
-**Default**: `true` (allows unsafe links)
-**Attack Vector**: XSS through malicious protocols (javascript:, vbscript:, file:, data:)
+Raw HTML and unsafe links are allowed by default, as the spec requires. `docs/2.x/security.md` covers the main settings for untrusted input, and extensions may have their own, such as `attributes/allow`. Code that outputs raw HTML or a URL from the input must respect `html_input` and `allow_unsafe_links`, through `HtmlFilter::filter()` and `RegexHelper::isLinkPotentiallyUnsafe()`. Attributes that users can set must go through `AttributesHelper::filterAttributes()`.
