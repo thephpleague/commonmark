@@ -9,6 +9,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ### Changed
 - Footnote references directly after an exclamation mark, such as `Wow![^1]`, are now recognized, as on GitHub, instead of being left as text and dropping the note. Images are still images, including ones like `![^_^](/img.png)`. Without a matching footnote, `![^label]` is still text, but Markdown inside its label is no longer parsed (#1311)
 
+### Fixed
+- Fixed task list items with a tab, vertical tab or form feed between the brackets, such as `- [→] todo` where `→` is a tab, being rendered as text instead of an unchecked checkbox (#1313)
+
 ## [2.13.2] - 2026-12-31
 
 ### Changed
