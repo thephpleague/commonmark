@@ -31,10 +31,10 @@ final class PrioritizedList implements \IteratorAggregate
     private array $list = [];
 
     /**
-     * @var \Traversable<mixed>|null
-     * @phpstan-var \Traversable<T>|null
+     * @var array<int, mixed>|null
+     * @phpstan-var array<int, T>|null
      */
-    private ?\Traversable $optimized = null;
+    private ?array $optimized = null;
 
     /**
      * @param mixed $item
@@ -65,9 +65,12 @@ final class PrioritizedList implements \IteratorAggregate
                 }
             }
 
-            $this->optimized = new \ArrayIterator($sorted);
+            $this->optimized = $sorted;
         }
 
-        return $this->optimized;
+        // A fresh iterator each time, so nested iteration over the same
+        // list (e.g. a renderer rendering a child node of the same class)
+        // does not disturb the outer loop.
+        return new \ArrayIterator($this->optimized);
     }
 }
