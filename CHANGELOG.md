@@ -10,7 +10,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Footnote references directly after an exclamation mark, such as `Wow![^1]`, are now recognized, as on GitHub, instead of being left as text and dropping the note. Images are still images, including ones like `![^_^](/img.png)`. Without a matching footnote, `![^label]` is still text, but Markdown inside its label is no longer parsed (#1311)
 
 ### Fixed
-- Fixed the Autolink extension not linking URLs with a scheme directly after a no-break space, Chinese or Japanese text, or any other non-ASCII character, such as `请看https://example.com`; now they're linked, as on GitHub
+- Fixed the Autolink extension not linking URLs with a scheme directly after a no-break space, Chinese or Japanese text, or any other non-ASCII character, such as `请看https://example.com`; now they're linked, as on GitHub. As with other autolinked URLs, text directly after one can become part of the link, including the closing `**` in `**官网：https://example.com/a**谢谢` (#1315)
 
 ## [2.13.2] - 2026-12-31
 
