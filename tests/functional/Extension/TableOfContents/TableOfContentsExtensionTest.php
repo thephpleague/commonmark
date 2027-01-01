@@ -107,6 +107,46 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
         yield 'text after' => [' [TOC] below'];
     }
 
+    /**
+     * @dataProvider providePlaceholdersStartingWithLetters
+     */
+    #[DataProvider('providePlaceholdersStartingWithLetters')]
+    public function testPlaceholderCanStartWithALetter(string $placeholder, string $markdown): void
+    {
+        $convert = fn (string $placeholder, string $markdown): string => $this->createConverter([
+            'table_of_contents' => ['position' => 'placeholder', 'placeholder' => $placeholder],
+        ])->convert($markdown . "\n\n# Alpha\n")->getContent();
+
+        $expected = $convert('[TOC]', \str_replace($placeholder, '[TOC]', $markdown));
+
+        $this->assertStringContainsString('class="table-of-contents"', $expected);
+        $this->assertSame($expected, $convert($placeholder, $markdown));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function providePlaceholdersStartingWithLetters(): iterable
+    {
+        yield 'single word' => ['TOC', 'TOC'];
+        yield 'several words' => ['Table of contents', 'Table of contents'];
+        yield 'non-ASCII letters' => ['目次', '目次'];
+        yield 'with surrounding whitespace' => ['TOC', '   TOC '];
+        yield 'in a list item' => ['TOC', '- TOC'];
+        yield 'after a paragraph' => ['TOC', "Intro.\nTOC"];
+        yield 'above a setext heading underline' => ['TOC', "TOC\n---"];
+    }
+
+    public function testLineOnlyStartingWithThePlaceholderIsNotReplaced(): void
+    {
+        $html = $this->createConverter([
+            'table_of_contents' => ['position' => 'placeholder', 'placeholder' => 'TOC'],
+        ])->convert("TOC below\n\n# Alpha\n")->getContent();
+
+        $this->assertStringNotContainsString('class="table-of-contents"', $html);
+        $this->assertStringContainsString('<p>TOC below</p>', $html);
+    }
+
     public function testDocumentContainsOneTableOfContentsRegardlessOfPlaceholderCount(): void
     {
         $environment = new Environment(self::placeholderConfig());

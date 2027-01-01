@@ -19,6 +19,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`; with `TableOfContents::class => ['id' => 'toc']`, for example, the table of contents now has `id="toc"`. Defaults for lists, list items and links still don't apply inside the table of contents. If you still use the configuration format from before 2.10, a value for these nodes that is also a PHP function name, such as `link`, was ignored and can now throw an exception, as it does for other nodes (#1316)
 - Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub (#1319)
 - Fixed `HtmlDecorator` rendering an empty tag when the renderer it wraps returns `null`, which dropped the node's content; the next renderer is now used instead, as without the decorator. If there is no other renderer, `NoMatchingRendererException` is now thrown; return an empty string to keep the empty tag (#1321)
+- Fixed the Table of Contents extension leaving the placeholder in the output as text when `table_of_contents/placeholder` starts with a letter, like `TOC` or `Table of contents`; it's now replaced, as it was in 1.x and as `[TOC]` is. That includes a line inside a paragraph or directly above `---`, which used to be a heading (#1330)
 
 ## [2.13.2] - 2026-12-31
 
