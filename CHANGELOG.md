@@ -17,7 +17,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed the Autolink extension taking the `[` of a footnote reference directly after a URL's query, as in `https://example.com/?id=1[^1]`, which broke the link and dropped the note. As with other URLs, the link now ends before the `[^` (#1318)
 - Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`; with `TableOfContents::class => ['id' => 'toc']`, for example, the table of contents now has `id="toc"`. Defaults for lists, list items and links still don't apply inside the table of contents. If you still use the configuration format from before 2.10, a value for these nodes that is also a PHP function name, such as `link`, was ignored and can now throw an exception, as it does for other nodes (#1316)
 - Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub (#1319)
-- Fixed `HtmlDecorator` rendering an empty tag when the renderer it wraps returns `null`, which dropped the node's content; the next renderer is now used instead, as without the decorator (#PRNUM)
+- Fixed `HtmlDecorator` rendering an empty tag when the renderer it wraps returns `null`, which dropped the node's content; the next renderer is now used instead, as without the decorator (#1321)
 
 ## [2.13.2] - 2026-12-31
 
