@@ -111,6 +111,14 @@ Attribute values may be any of the following types:
 - `bool`
 - `Closure` or invokable object (parameter is the `Node`, return value may be `string|string[]|bool`, or `null` to make no changes)
 
+### Permalinks and the table of contents
+
+Since 2.13.3, the `HeadingPermalink` nodes of the [Heading Permalink extension](/2.x/extensions/heading-permalinks/) and the `TableOfContents` node of the [Table of Contents extension](/2.x/extensions/table-of-contents/) can have default attributes too.  They are applied at priority `-200`, after those nodes have been added to the document.  The `href` and `title` of a permalink always come from the Heading Permalink extension, as do its `id`, `aria-hidden` and `tabindex` if that extension sets them.
+
+Defaults for `ListBlock`, `ListItem` and `Link` are not applied to the lists and links inside the table of contents.
+
+If the table of contents replaces more than one placeholder, each copy gets the same attributes, so don't set a default `id` in that case.
+
 ### Attributes the node already has
 
 Since 2.13, a default is only used if the node doesn't have that attribute yet.  Attributes written in the Markdown with the [Attributes extension](/2.x/extensions/attributes/) are therefore kept, no matter which of the two extensions you add first.  With a default of `'loading' => 'lazy'` for images, `![](hero.jpg){loading=eager}` keeps `loading="eager"`.
@@ -121,7 +129,7 @@ This also applies to callbacks: they can read the attributes the node already ha
 
 ### Enforcing attributes
 
-Defaults can be replaced by whoever writes the Markdown, so don't rely on them to enforce something like `rel="nofollow"`.  Either configure the Attributes extension's [`allow` list](/2.x/extensions/attributes/#allow) without that attribute, or set the attribute with your own [event listener](/2.x/customization/event-dispatcher/) that runs after both extensions.  Defaults are applied at priority `-1`, so use a lower one:
+Defaults can be replaced by whoever writes the Markdown, so don't rely on them to enforce something like `rel="nofollow"`.  Either configure the Attributes extension's [`allow` list](/2.x/extensions/attributes/#allow) without that attribute, or set the attribute with your own [event listener](/2.x/customization/event-dispatcher/) that runs after both extensions.  Defaults are applied at priority `-1` (`-200` for [permalinks and the table of contents](#permalinks-and-the-table-of-contents)), so use a lower one:
 
 ```php
 use League\CommonMark\Event\DocumentParsedEvent;

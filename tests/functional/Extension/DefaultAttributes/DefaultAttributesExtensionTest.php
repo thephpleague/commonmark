@@ -24,8 +24,12 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\DefaultAttributes\DefaultAttributesExtension;
 use League\CommonMark\Extension\ExtensionInterface;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalink;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
 use League\CommonMark\Extension\Table\Table;
 use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\Extension\TableOfContents\Node\TableOfContents;
+use League\CommonMark\Extension\TableOfContents\TableOfContentsExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Block\Paragraph;
 use League\CommonMark\Node\Node;
@@ -135,6 +139,71 @@ HTML;
             '<p><a rel="nofollow" href="/url">link</a></p>',
             $this->convertWithExtensions($extensions, '[link](/url){rel=author}', [Link::class => ['rel' => 'help']], [], $listener)
         );
+    }
+
+    /**
+     * @dataProvider provideTableOfContentsPositions
+     *
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('provideTableOfContentsPositions')]
+    public function testNodesAddedByOtherExtensions(array $config, string $markdown): void
+    {
+        $environment = new Environment([
+            'table_of_contents' => $config,
+            'heading_permalink' => ['symbol' => '#', 'title' => ''],
+            'default_attributes' => [
+                'attributes' => [
+                    TableOfContents::class => ['id' => 'toc', 'class' => 'nav'],
+                    HeadingPermalink::class => ['data-slug' => static fn (HeadingPermalink $node): string => $node->getSlug()],
+                    Link::class => ['target' => '_top'],
+                ],
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DefaultAttributesExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+        $environment->addExtension(new TableOfContentsExtension());
+
+        $expectedHtml = <<<HTML
+<ul class="table-of-contents nav" id="toc">
+<li><a href="#content-foo">Foo</a></li>
+</ul>
+<h1><a data-slug="foo" id="content-foo" href="#content-foo" class="heading-permalink" aria-hidden="true" tabindex="-1" title="">#</a>Foo</h1>
+<p><a target="_top" href="/url">link</a></p>
+HTML;
+
+        $this->assertSame($expectedHtml, \rtrim((string) (new MarkdownConverter($environment))->convert($markdown)));
+    }
+
+    public function testNodeAddedBeforeTheDefaultsGetsThemOnlyOnce(): void
+    {
+        $environment = new Environment([
+            'heading_permalink' => ['insert' => 'none'],
+            'default_attributes' => ['attributes' => [HeadingPermalink::class => ['class' => 'nav']]],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new DefaultAttributesExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+
+        $permalink = new HeadingPermalink('foo');
+        $environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event) use ($permalink): void {
+            $event->getDocument()->firstChild()->appendChild($permalink);
+        });
+
+        (new MarkdownConverter($environment))->convert('# Foo');
+
+        $this->assertSame('nav', $permalink->data->get('attributes/class'));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function provideTableOfContentsPositions(): iterable
+    {
+        yield 'top' => [[], "# Foo\n\n[link](/url)"];
+        yield 'before-headings' => [['position' => 'before-headings'], "# Foo\n\n[link](/url)"];
+        yield 'placeholder' => [['position' => 'placeholder', 'placeholder' => '[TOC]'], "[TOC]\n\n# Foo\n\n[link](/url)"];
     }
 
     /**
