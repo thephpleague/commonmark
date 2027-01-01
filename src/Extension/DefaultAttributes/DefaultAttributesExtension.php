@@ -72,6 +72,10 @@ final class DefaultAttributesExtension implements ConfigurableExtensionInterface
     public function register(EnvironmentBuilderInterface $environment): void
     {
         // Runs after the Attributes extension, whichever was added first, so we can see what the author wrote
-        $environment->addEventListener(DocumentParsedEvent::class, [new ApplyDefaultAttributesProcessor(), 'onDocumentParsed'], -1);
+        $processor = new ApplyDefaultAttributesProcessor();
+        $environment->addEventListener(DocumentParsedEvent::class, [$processor, 'onDocumentParsed'], -1);
+
+        // Runs after the Heading Permalink (-100) and Table of Contents (-150) extensions have added their nodes
+        $environment->addEventListener(DocumentParsedEvent::class, [$processor, 'onNodesGenerated'], -200);
     }
 }

@@ -15,6 +15,9 @@ namespace League\CommonMark\Extension\DefaultAttributes;
 
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\Attributes\Util\AttributesHelper;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalink;
+use League\CommonMark\Extension\TableOfContents\Node\TableOfContents;
+use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\Config\ConfigurationAwareInterface;
 use League\Config\ConfigurationInterface;
@@ -22,6 +25,14 @@ use League\Config\Exception\InvalidConfigurationException;
 
 final class ApplyDefaultAttributesProcessor implements ConfigurationAwareInterface
 {
+    /**
+     * Nodes which other extensions only add to the document after the defaults were applied to its content
+     */
+    private const GENERATED_NODES = [
+        HeadingPermalink::class => true,
+        TableOfContents::class => true,
+    ];
+
     private ConfigurationInterface $config;
 
     /**
@@ -35,14 +46,33 @@ final class ApplyDefaultAttributesProcessor implements ConfigurationAwareInterfa
     {
         $this->resolved ??= $this->resolveConfiguredAttributes();
 
-        $map = $this->resolved;
+        $this->applyAttributes($event->getDocument(), \array_diff_key($this->resolved, self::GENERATED_NODES));
+    }
 
+    /**
+     * Applies the defaults of the nodes that didn't exist yet in onDocumentParsed()
+     *
+     * The lists and links in a table of contents don't get any, as defaults like a target="_blank" for links are meant
+     * for the ones in the content.
+     */
+    public function onNodesGenerated(DocumentParsedEvent $event): void
+    {
+        $this->resolved ??= $this->resolveConfiguredAttributes();
+
+        $this->applyAttributes($event->getDocument(), \array_intersect_key($this->resolved, self::GENERATED_NODES));
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $map
+     */
+    private function applyAttributes(Document $document, array $map): void
+    {
         // Don't bother iterating if no default attributes are configured
         if (! $map) {
             return;
         }
 
-        foreach ($event->getDocument()->iterator() as $node) {
+        foreach ($document->iterator() as $node) {
             // Check to see if any default attributes were defined
             if (($attributesToApply = $map[\get_class($node)] ?? []) === []) {
                 continue;
