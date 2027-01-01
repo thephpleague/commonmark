@@ -84,6 +84,30 @@ final class HtmlRendererTest extends TestCase
         $this->assertSame('::result::', $output);
     }
 
+    public function testRenderNodesFallsBackAfterRenderingNestedNodesOfTheSameClass(): void
+    {
+        $renderer1 = $this->createStub(NodeRendererInterface::class);
+        $renderer1->method('render')->willReturnCallback(static function (Paragraph $node, HtmlRenderer $childRenderer) {
+            $childRenderer->renderNodes($node->children());
+
+            return null;
+        });
+
+        $renderer2 = $this->createStub(NodeRendererInterface::class);
+        $renderer2->method('render')->willReturn('::result::');
+
+        $environment = new Environment();
+        $environment->addRenderer(Paragraph::class, $renderer1, 10);
+        $environment->addRenderer(Paragraph::class, $renderer2, 0);
+
+        $outer = new Paragraph();
+        $outer->appendChild(new Paragraph());
+
+        $renderer = new HtmlRenderer($environment);
+
+        $this->assertSame('::result::', $renderer->renderNodes([$outer]));
+    }
+
     public function testRenderNodesWithMissingRenderer(): void
     {
         $this->expectException(NoMatchingRendererException::class);
