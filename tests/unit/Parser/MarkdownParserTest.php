@@ -17,8 +17,10 @@ use League\CommonMark\Environment\Environment;
 use League\CommonMark\Event\DocumentPreParsedEvent;
 use League\CommonMark\Exception\UnexpectedEncodingException;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Table\TableExtension;
+use League\CommonMark\Input\MarkdownInput;
 use League\CommonMark\Input\MarkdownInputInterface;
 use League\CommonMark\Node\Block\AbstractBlock;
 use League\CommonMark\Node\Block\Document;
@@ -102,6 +104,72 @@ final class MarkdownParserTest extends TestCase
         yield 'fenced' => ["```\n\xff\n```"];
         yield 'indented' => ["    code\n    \xff"];
         yield 'indented blank line' => ["    code\n\n    \xca\xca"];
+    }
+
+    /**
+     * @dataProvider provideReplacedMarkdown
+     */
+    #[DataProvider('provideReplacedMarkdown')]
+    public function testReferenceExpansionLimitWithReplacedMarkdown(string $original, MarkdownInputInterface $replacement, int $expectedLinks): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addEventListener(DocumentPreParsedEvent::class, static function (DocumentPreParsedEvent $event) use ($replacement): void {
+            $event->replaceMarkdown($replacement);
+        });
+
+        $links = 0;
+        foreach ((new MarkdownParser($environment))->parse($original)->iterator() as $node) {
+            $links += $node instanceof Link ? 1 : 0;
+        }
+
+        $this->assertSame($expectedLinks, $links);
+    }
+
+    /**
+     * @return iterable<string, array{string, MarkdownInputInterface, int}>
+     */
+    public static function provideReplacedMarkdown(): iterable
+    {
+        // Each link counts as 1,000 bytes towards the limit, which is the document's size but at least 100,000 bytes
+        $document = static fn (int $links, int $size): string => \str_pad('[a]: /' . \str_repeat('u', 999) . "\n\n" . \str_repeat("[a]\n", $links) . "\n", $size - 1, "text\n") . "\n";
+
+        yield 'longer document' => ['x', new MarkdownInput($document(150, 150001)), 150];
+        yield 'longer document over the limit' => ['x', new MarkdownInput($document(1000, 150001)), 150];
+        yield 'same document without a final newline' => [\substr($document(1000, 150000), 0, -1), new MarkdownInput(\substr($document(1000, 150000), 0, -1)), 149];
+        yield 'shorter document' => [\str_repeat("text\n", 30000), new MarkdownInput($document(1000, 50000)), 150];
+        yield 'longer document below the minimum limit' => ['x', new MarkdownInput($document(1000, 50000)), 100];
+
+        $generated = new class ($document(1000, 150001)) implements MarkdownInputInterface {
+            private string $content;
+
+            public function __construct(string $content)
+            {
+                $this->content = $content;
+            }
+
+            public function getContent(): string
+            {
+                throw new \LogicException('Only the lines are needed');
+            }
+
+            /**
+             * @return iterable<int, string>
+             */
+            public function getLines(): iterable
+            {
+                foreach (\explode("\n", \rtrim($this->content, "\n")) as $i => $line) {
+                    yield $i + 1 => $line;
+                }
+            }
+
+            public function getLineCount(): int
+            {
+                return \substr_count($this->content, "\n");
+            }
+        };
+
+        yield 'custom input that generates its lines' => ['x', $generated, 150];
     }
 
     /**
