@@ -14,7 +14,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 - Fixed task list items with a tab, vertical tab or form feed between the brackets, such as `- [→] todo` where `→` is a tab, being rendered as text instead of an unchecked checkbox (#1313)
 - Fixed event listeners being skipped when an earlier listener, such as one for `DocumentParsedEvent`, converts more Markdown with the same converter. This could remove the table of contents, heading permalinks or footnotes from the output (#1314)
 - Fixed the next renderer being skipped when a custom renderer returns `null` after rendering a node that contains another of the same type, such as a block quote in a block quote. This could throw `NoMatchingRendererException` or loop forever (#1314)
-- Fixed the Autolink extension taking the `[` of a footnote reference directly after a URL's query, as in `https://example.com/?id=1[^1]`, which broke the link and dropped the note. As with other URLs, the link now ends before the `[^`
+- Fixed the Autolink extension taking the `[` of a footnote reference directly after a URL's query, as in `https://example.com/?id=1[^1]`, which broke the link and dropped the note. As with other URLs, the link now ends before the `[^` (#1318)
 
 ## [2.13.2] - 2026-12-31
 
