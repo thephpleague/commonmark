@@ -40,6 +40,11 @@ final class HtmlDecorator implements NodeRendererInterface
      */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer)
     {
-        return new HtmlElement($this->tag, $this->attributes, $this->inner->render($node, $childRenderer), $this->selfClosing);
+        $result = $this->inner->render($node, $childRenderer);
+        if ($result === null) {
+            return null;
+        }
+
+        return new HtmlElement($this->tag, $this->attributes, $result, $this->selfClosing);
     }
 }
