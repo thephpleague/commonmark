@@ -172,6 +172,17 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://é.b end', '<p><a href="http://é.b">http://é.b</a> end</p>'];
         yield ['https://x.y/a www.___ http://___ www.x.y', '<p><a href="https://x.y/a">https://x.y/a</a> www.___ http://___ <a href="http://www.x.y">www.x.y</a></p>'];
 
+        // Like on GitHub, URLs with a scheme can follow any non-ASCII character
+        yield ["Google Meet:\u{a0}https://x.y/a", "<p>Google Meet:\u{a0}<a href=\"https://x.y/a\">https://x.y/a</a></p>"];
+        yield ['请看https://x.y/a 谢谢', '<p>请看<a href="https://x.y/a">https://x.y/a</a> 谢谢</p>'];
+        yield ['官网：https://x.y/a', '<p>官网：<a href="https://x.y/a">https://x.y/a</a></p>'];
+        yield ['「https://x.y/a」', '<p>「<a href="https://x.y/a">https://x.y/a</a>」</p>'];
+        yield ['👉https://x.y/a', '<p>👉<a href="https://x.y/a">https://x.y/a</a></p>'];
+        yield ['[官网：https://x.y/a](/url)', '<p><a href="/url">官网：https://x.y/a</a></p>'];
+        yield ["Google Meet:\u{a0}www.x.y", "<p>Google Meet:\u{a0}www.x.y</p>"];
+        yield ['{% embed url="https://x.y/a" %}', '<p>{% embed url=&quot;https://x.y/a&quot; %}</p>'];
+        yield ['sftp://x.y/a', '<p>sftp://x.y/a</p>'];
+
         // Tests involving trailing characters
         yield ['Maybe you\'re interested in https://www.google.com/search?q=php+commonmark!', '<p>Maybe you\'re interested in <a href="https://www.google.com/search?q=php+commonmark">https://www.google.com/search?q=php+commonmark</a>!</p>'];
         yield ['Or perhaps you\'re looking for my personal website https://www.colinodell.com...?', '<p>Or perhaps you\'re looking for my personal website <a href="https://www.colinodell.com">https://www.colinodell.com</a>...?</p>'];
