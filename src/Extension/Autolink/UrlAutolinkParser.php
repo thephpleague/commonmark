@@ -21,7 +21,7 @@ use League\CommonMark\Parser\InlineParserContext;
 
 final class UrlAutolinkParser implements InlineParserInterface
 {
-    private const ALLOWED_AFTER = [null, ' ', "\t", "\n", "\x0b", "\x0c", "\x0d", '*', '_', '~', '('];
+    private const ALLOWED_AFTER = [' ', "\t", "\n", "\x0b", "\x0c", "\x0d", '*', '_', '~', '('];
 
     private const TRAILING_PUNCTUATION = ['?' => true, '!' => true, '.' => true, ',' => true, ':' => true, '*' => true, '_' => true, '~' => true, "'" => true, '"' => true];
 
@@ -116,12 +116,6 @@ final class UrlAutolinkParser implements InlineParserInterface
     {
         $cursor = $inlineContext->getCursor();
 
-        // Autolinks can only come at the beginning of a line, after whitespace, or certain delimiting characters
-        $previousChar = $cursor->peek(-1);
-        if (! \in_array($previousChar, self::ALLOWED_AFTER, true)) {
-            return false;
-        }
-
         if ($this->failedCursor !== null && $this->failedCursor->get() === $cursor) {
             return false;
         }
@@ -132,6 +126,13 @@ final class UrlAutolinkParser implements InlineParserInterface
         // The prefixes are matched case-insensitively so schemes like "HTTP://" work, but GFM only recognizes a lowercase "www."
         $isWww = \substr_compare($line, 'www.', $position, 4, true) === 0;
         if ($isWww && \substr_compare($line, 'www.', $position, 4) !== 0) {
+            return false;
+        }
+
+        // Autolinks can only come at the beginning of a line, after whitespace, or certain delimiting characters. Like on
+        // GitHub, those with a scheme can also follow any non-ASCII character, such as a no-break space or "：".
+        $previousChar = $cursor->peek(-1) ?? "\n";
+        if (! \in_array($previousChar, self::ALLOWED_AFTER, true) && ($isWww || \ord($previousChar) < 0x80)) {
             return false;
         }
 
