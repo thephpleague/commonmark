@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed the Table of Contents extension splitting a nested list in two when a heading follows a deeper one that skipped a level, as in `## A`, `#### B`, `### C`. With the default `relative` normalization, `B` and `C` are now in one list under `A`, so with the `ordered` style they're numbered 1 and 2 instead of both being 1 (#1334)
+- Fixed attributes directly above or below a footnote definition, such as `[^1]: Note` with `{.small}` on the next line, being added to an unrelated block before or after it, or to the container around the footnotes; now they're added to the footnote. The Attributes extension's `DocumentParsedEvent` listener therefore runs at priority `50` instead of `0`, before the ones of the Footnote extension
+- Fixed the footnote backlink being put after the last paragraph of a note instead of inside it when that paragraph has attributes on the line below
 
 ## [2.13.3] - 2027-01-01
 
