@@ -22,3 +22,5 @@ Paragraph with *emphasis*{.chello}
 {#a}{#b}{.c}
 
 x {#a}y {#b}
+
+Text {#intro}{.lead}
