@@ -18,7 +18,7 @@ redirect_from:
 
 The `AttributesExtension` allows HTML attributes to be added from within the document.
 
-**Security warning:** Allowing untrusted users to inject arbitrary HTML attributes could lead to XSS vulnerabilities, styling issues, or other problems. Consider [disabling unsafe links](/2.x/security/#unsafe-links), [configuring allowed attributes](#configuration), and/or [using additional filtering](/2.x/security/#additional-filtering).
+**Security warning:** Allowing untrusted users to inject arbitrary HTML attributes could lead to XSS vulnerabilities, styling issues, or other problems. If you render untrusted input, set a short [`allow`](#allow) list; see the [security](/2.x/security/#attributes) section for details.
 
 ## Attribute Syntax
 
