@@ -49,4 +49,6 @@ $environment->addExtension(new InlinesOnlyExtension());
 // Instantiate the converter engine and start converting some Markdown!
 $converter = new MarkdownConverter($environment);
 echo $converter->convert('**Hello World!**');
+
+// <strong>Hello World!</strong>
 ```

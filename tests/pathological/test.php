@@ -80,6 +80,29 @@ $cases = [
         'sizes' => [100_000, 200_000, 400_000],
         'input' => static fn($n) => 'http://a.b/' . \str_repeat('(www.a/%2f', $n),
     ],
+    'URL autolink host that alternates letters and symbols' => [
+        'extension' => 'autolink',
+        'sizes' => [10_000, 100_000, 600_000],
+        'input' => static fn($n) => 'www.' . \str_repeat('a+', $n) . '.com www.x.com',
+        'expected' => static fn($n) => '<p><a href="http://www.' . \str_repeat('a+', $n) . '.com">www.' . \str_repeat('a+', $n) . ".com</a> <a href=\"http://www.x.com\">www.x.com</a></p>\n",
+    ],
+    'Repeated autolink prefixes with no dot or tag after them' => [
+        'extension' => 'autolink',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('(http://a+', $n),
+    ],
+    'URL autolinks with many opening brackets in the query' => [
+        // Without the JIT, matching these one at a time would reach PCRE's backtrack limit
+        'extension' => 'autolink',
+        'sizes' => [3_000, 30_000, 300_000],
+        'input' => static fn($n) => 'http://a.b/?' . \str_repeat('a[', $n) . "^ http://c.d\n\n[a http://a.b/?" . \str_repeat('a[', $n) . '^ http://c.d',
+        'expected' => static function ($n) {
+            $url   = 'http://a.b/?' . \str_repeat('a[', $n - 1) . 'a';
+            $links = '<a href="' . $url . '">' . $url . '</a>[^ <a href="http://c.d">http://c.d</a></p>';
+
+            return '<p>' . $links . "\n<p>[a " . $links;
+        },
+    ],
     'Repeated invalid autolink prefixes on an ASCII line' => [
         'extension' => 'autolink',
         'sizes' => [10_000, 40_000, 160_000],
@@ -176,6 +199,12 @@ $cases = [
         'extension' => 'transparent-delimiters',
         'sizes' => [1_000, 10_000, 50_000],
         'input' => static fn($n) => \str_repeat('@=^', $n),
+    ],
+    'Delimiters without an index' => [
+        'extension' => 'delimiters-without-index',
+        'sizes' => [1_000, 10_000, 50_000],
+        'input' => static fn($n) => \str_repeat('{{a ', $n) . '[{{y}}](/u)',
+        'expected' => static fn($n) => '<p>' . \str_repeat('{{a ', $n) . '<a href="/u">Y</a></p>',
     ],
     'Highlight closers with varying run lengths' => [
         // As above, but the pile is made of '*' openers which no '=' closer can ever match.

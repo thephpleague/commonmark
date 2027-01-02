@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace League\CommonMark\Tests\Functional\Extension\Footnote;
 
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
 use League\CommonMark\Extension\Autolink\AutolinkExtension;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\DescriptionList\DescriptionListExtension;
 use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\Extension\Footnote\Node\Footnote;
@@ -23,6 +25,9 @@ use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\Extension\Strikethrough\StrikethroughExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\Query;
+use League\CommonMark\Parser\Inline\InlineParserInterface;
+use League\CommonMark\Parser\Inline\InlineParserMatch;
+use League\CommonMark\Parser\InlineParserContext;
 use League\CommonMark\Parser\MarkdownParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -146,6 +151,41 @@ final class FootnoteExtensionTest extends TestCase
         $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
 
         $this->assertStringStartsWith("<p><a href=\"/f\">a(ref) http://example.com/?d=e</a></p>\n", $html);
+    }
+
+    /**
+     * @dataProvider dataForTestFootnoteAfterAutolinkedUrl
+     */
+    #[DataProvider('dataForTestFootnoteAfterAutolinkedUrl')]
+    public function testFootnoteAfterAutolinkedUrl(string $string, string $expected): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AutolinkExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $html = (string) (new MarkdownConverter($environment))->convert($string . "\n\n[^1]: first\n\n[^2]: second");
+        $html = (string) \preg_replace('/<sup.*?<\/sup>/', '(ref)', $html);
+
+        $this->assertStringStartsWith($expected . "\n<div class=\"footnotes\"", $html);
+        $this->assertStringContainsString('first', $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function dataForTestFootnoteAfterAutolinkedUrl(): iterable
+    {
+        yield 'path' => ['See http://a.b/c[^1]', '<p>See <a href="http://a.b/c">http://a.b/c</a>(ref)</p>'];
+        yield 'query' => ['See http://a.b/?c=1[^1].', '<p>See <a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref).</p>'];
+        yield 'query with brackets' => ['See http://a.b/?c[]=1&d[e]=2[^1]', '<p>See <a href="http://a.b/?c[]=1&amp;d[e]=2">http://a.b/?c[]=1&amp;d[e]=2</a>(ref)</p>'];
+        yield 'www' => ['www.a.b/?c=1[^1]', '<p><a href="http://www.a.b/?c=1">www.a.b/?c=1</a>(ref)</p>'];
+        yield 'after non-ASCII text' => ['请看http://a.b/?c=1[^1]', '<p>请看<a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)</p>'];
+        yield 'two footnotes' => ['http://a.b/?c=1[^1][^2]', '<p><a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)(ref)</p>'];
+        yield 'two URLs' => ['http://a.b/?c=1[^1] http://a.b/?c=2[^2]', '<p><a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref) <a href="http://a.b/?c=2">http://a.b/?c=2</a>(ref)</p>'];
+        yield 'link text' => ['[see http://a.b/?c=1[^1]](/u)', '<p><a href="/u">see http://a.b/?c=1(ref)</a></p>'];
+        yield 'link text, query with brackets' => ['[see http://a.b/?c[d]=1[^1]](/u)', '<p><a href="/u">see http://a.b/?c[d]=1(ref)</a></p>'];
+        yield 'unmatched bracket' => ['[see http://a.b/?c=1[^1]', '<p>[see <a href="http://a.b/?c=1">http://a.b/?c=1</a>(ref)</p>'];
     }
 
     public function testApostropheAfterFootnote(): void
@@ -357,5 +397,45 @@ final class FootnoteExtensionTest extends TestCase
         yield 'several paragraphs' => ["[^1]: a\n\n    b\n    c\n\n", 6];
         yield 'nested blocks' => ["[^1]: a\n\n    > - b\n    > - c\n\nd\n", 6];
         yield 'empty' => ["[^1]:\n\nb\n", 3];
+    }
+
+    public function testImageWithBracketInAttributesIsNotTakenForFootnote(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AttributesExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame('<p><img src="/img.png" alt="^" /></p>', \trim((string) $converter->convert('![^{title="]"}](/img.png)')));
+    }
+
+    public function testOtherParsersCanHandleImagesFirst(): void
+    {
+        $parser = new class implements InlineParserInterface {
+            public function getMatchDefinition(): InlineParserMatch
+            {
+                return InlineParserMatch::regex('!\[([^\]]*)\]\((\S+) =\d+x\d+\)');
+            }
+
+            public function parse(InlineParserContext $inlineContext): bool
+            {
+                [$alt, $url] = $inlineContext->getSubMatches();
+                $inlineContext->getCursor()->advanceBy($inlineContext->getFullMatchLength());
+                $inlineContext->getContainer()->appendChild(new Image($url, $alt));
+
+                return true;
+            }
+        };
+
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new FootnoteExtension());
+        $environment->addInlineParser($parser, 20);
+
+        $converter = new MarkdownConverter($environment);
+
+        $this->assertSame('<p><img src="/img.png" alt="^_^" /></p>', \trim((string) $converter->convert('![^_^](/img.png =10x20)')));
     }
 }

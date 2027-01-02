@@ -172,6 +172,31 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['http://é.b end', '<p><a href="http://é.b">http://é.b</a> end</p>'];
         yield ['https://x.y/a www.___ http://___ www.x.y', '<p><a href="https://x.y/a">https://x.y/a</a> www.___ http://___ <a href="http://www.x.y">www.x.y</a></p>'];
 
+        // Like on GitHub, URLs with a scheme can follow any non-ASCII character
+        yield ["Google Meet:\u{a0}https://x.y/a", "<p>Google Meet:\u{a0}<a href=\"https://x.y/a\">https://x.y/a</a></p>"];
+        yield ['请看https://x.y/a 谢谢', '<p>请看<a href="https://x.y/a">https://x.y/a</a> 谢谢</p>'];
+        yield ['官网：https://x.y/a', '<p>官网：<a href="https://x.y/a">https://x.y/a</a></p>'];
+        yield ['「https://x.y/a」', '<p>「<a href="https://x.y/a">https://x.y/a</a>」</p>'];
+        yield ['👉https://x.y/a', '<p>👉<a href="https://x.y/a">https://x.y/a</a></p>'];
+        yield ['[官网：https://x.y/a](/url)', '<p><a href="/url">官网：https://x.y/a</a></p>'];
+        yield ["Google Meet:\u{a0}www.x.y", "<p>Google Meet:\u{a0}www.x.y</p>"];
+        yield ['{% embed url="https://x.y/a" %}', '<p>{% embed url=&quot;https://x.y/a&quot; %}</p>'];
+        yield ['sftp://x.y/a', '<p>sftp://x.y/a</p>'];
+
+        // The host ends at "<", so a tag after it isn't part of the link
+        yield ['www.a.com<br>www.b.com', '<p><a href="http://www.a.com">www.a.com</a><br>www.b.com</p>'];
+        yield ['http://www.a.com<br>b.com', '<p><a href="http://www.a.com">http://www.a.com</a><br>b.com</p>'];
+        yield ['www.a.com<b>www.b.com</b>', '<p><a href="http://www.a.com">www.a.com</a><b>www.b.com</b></p>'];
+        yield ['http://localhost<br>b.com', '<p><a href="http://localhost">http://localhost</a><br>b.com</p>'];
+        yield ['http://a.com:80<br>b.com', '<p><a href="http://a.com:80">http://a.com:80</a><br>b.com</p>'];
+        yield ['http://☎.a<br>b.com', '<p><a href="http://☎.a">http://☎.a</a><br>b.com</p>'];
+        yield ['http://a<b.com', '<p><a href="http://a">http://a</a>&lt;b.com</p>'];
+        yield ['www.<br>b.com', '<p>www.<br>b.com</p>'];
+
+        // Like on GitHub, other symbols are allowed in the host
+        yield ['http://☎.com www.a💩b.com', '<p><a href="http://☎.com">http://☎.com</a> <a href="http://www.a💩b.com">www.a💩b.com</a></p>'];
+        yield ['www.a$b+c=d>e^f`g|h~i.com', '<p><a href="http://www.a$b+c=d&gt;e^f`g|h~i.com">www.a$b+c=d&gt;e^f`g|h~i.com</a></p>'];
+
         // Tests involving trailing characters
         yield ['Maybe you\'re interested in https://www.google.com/search?q=php+commonmark!', '<p>Maybe you\'re interested in <a href="https://www.google.com/search?q=php+commonmark">https://www.google.com/search?q=php+commonmark</a>!</p>'];
         yield ['Or perhaps you\'re looking for my personal website https://www.colinodell.com...?', '<p>Or perhaps you\'re looking for my personal website <a href="https://www.colinodell.com">https://www.colinodell.com</a>...?</p>'];
@@ -249,6 +274,16 @@ final class UrlAutolinkParserTest extends TestCase
         yield ['[see http://x.com/?filter[name]=x]', '<p>[see <a href="http://x.com/?filter[name]=x">http://x.com/?filter[name]=x</a>]</p>'];
         yield ['[see http://x.com/?a[b][c]=1', '<p>[see <a href="http://x.com/?a[b][c]=1">http://x.com/?a[b][c]=1</a></p>'];
         yield ['http://x.com/?a=]x', '<p><a href="http://x.com/?a=]x">http://x.com/?a=]x</a></p>'];
+        yield ['http://x.com/?a[]=1&b[x]=2', '<p><a href="http://x.com/?a[]=1&amp;b[x]=2">http://x.com/?a[]=1&amp;b[x]=2</a></p>'];
+        yield ['[http://x.com/?a[x]=1](/u)', '<p><a href="/u">http://x.com/?a[x]=1</a></p>'];
+        yield ['http://x.com/?a[ b', '<p><a href="http://x.com/?a[">http://x.com/?a[</a> b</p>'];
+
+        // A query doesn't include half of "[^1]"
+        yield ['http://x.com/?a=1[^1] b', '<p><a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1] b</p>'];
+        yield ['http://x.com/?a=1.[^1] b', '<p><a href="http://x.com/?a=1">http://x.com/?a=1</a>.[^1] b</p>'];
+        yield ['请看http://x.com/?a=1[^1]', '<p>请看<a href="http://x.com/?a=1">http://x.com/?a=1</a>[^1]</p>'];
+        yield ['http://x.com/?a[x]=1[^1]', '<p><a href="http://x.com/?a[x]=1">http://x.com/?a[x]=1</a>[^1]</p>'];
+        yield ['[see http://x.com/?a[x]=1[^1]](/u)', '<p><a href="/u">see http://x.com/?a[x]=1[^1]</a></p>'];
 
         // Issue 492: underscores in URLs (see https://github.com/thephpleague/commonmark/issues/492)
         yield ['http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)', '<p><a href="http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)">http://wiki/Puncutation_in_links:_why_its_bad_(and_should_be_avoided)</a></p>'];

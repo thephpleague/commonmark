@@ -26,7 +26,7 @@ final class TaskListItemMarkerParser implements InlineParserInterface
 {
     public function getMatchDefinition(): InlineParserMatch
     {
-        return InlineParserMatch::oneOf('[ ]', '[x]');
+        return InlineParserMatch::regex('\[[x \t\x0b\f]\]');
     }
 
     public function parse(InlineParserContext $inlineContext): bool
@@ -61,7 +61,7 @@ final class TaskListItemMarkerParser implements InlineParserInterface
             return false;
         }
 
-        $isChecked = $inlineContext->getFullMatch() !== '[ ]';
+        $isChecked = \strtolower($inlineContext->getFullMatch()) === '[x]';
 
         $container->appendChild(new TaskListItemMarker($isChecked));
 

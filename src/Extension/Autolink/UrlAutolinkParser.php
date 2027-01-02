@@ -21,7 +21,7 @@ use League\CommonMark\Parser\InlineParserContext;
 
 final class UrlAutolinkParser implements InlineParserInterface
 {
-    private const ALLOWED_AFTER = [null, ' ', "\t", "\n", "\x0b", "\x0c", "\x0d", '*', '_', '~', '('];
+    private const ALLOWED_AFTER = [' ', "\t", "\n", "\x0b", "\x0c", "\x0d", '*', '_', '~', '('];
 
     private const TRAILING_PUNCTUATION = ['?' => true, '!' => true, '.' => true, ',' => true, ':' => true, '*' => true, '_' => true, '~' => true, "'" => true, '"' => true];
 
@@ -37,7 +37,7 @@ final class UrlAutolinkParser implements InlineParserInterface
                 (?:
                     (?:xn--[a-z0-9-]++\.)*+xn--[a-z0-9-]++            # a domain name using punycode
                         |
-                    (?:[\pL\pN\pS\pM\-\_]++\.){1,127}[\pL\pN\pM]++(?:-++[\pL\pN\pM]++)*+ # a multi-level domain name; total length must be 253 bytes or less
+                    (?:(?![^\s.:/<]*+<)[\pL\pN\pS\pM\-\_]++\.){1,127}[\pL\pN\pM]++(?:-++[\pL\pN\pM]++)*+ # a multi-level domain name, with any symbol but "<"; total length must be 253 bytes or less
                         |
                     [\pL\pN\pM\-\_]++                                 # a single-level domain name
                 )\.?
@@ -116,12 +116,6 @@ final class UrlAutolinkParser implements InlineParserInterface
     {
         $cursor = $inlineContext->getCursor();
 
-        // Autolinks can only come at the beginning of a line, after whitespace, or certain delimiting characters
-        $previousChar = $cursor->peek(-1);
-        if (! \in_array($previousChar, self::ALLOWED_AFTER, true)) {
-            return false;
-        }
-
         if ($this->failedCursor !== null && $this->failedCursor->get() === $cursor) {
             return false;
         }
@@ -132,6 +126,13 @@ final class UrlAutolinkParser implements InlineParserInterface
         // The prefixes are matched case-insensitively so schemes like "HTTP://" work, but GFM only recognizes a lowercase "www."
         $isWww = \substr_compare($line, 'www.', $position, 4, true) === 0;
         if ($isWww && \substr_compare($line, 'www.', $position, 4) !== 0) {
+            return false;
+        }
+
+        // Autolinks can only come at the beginning of a line, after whitespace, or certain delimiting characters. Like on
+        // GitHub, those with a scheme can also follow any non-ASCII character, such as a no-break space or "：".
+        $previousChar = $cursor->peek(-1) ?? "\n";
+        if (! \in_array($previousChar, self::ALLOWED_AFTER, true) && ($isWww || \ord($previousChar) < 0x80)) {
             return false;
         }
 
@@ -200,6 +201,11 @@ final class UrlAutolinkParser implements InlineParserInterface
         // or a port follows it (like in 2.10, "http://a.b:80x" links "http://a.b:80")
         if ($isValidDomain === true && $url === $matches[0] && ($matches[2] ?? '') === '' && self::continuesHost($line, $matchEnd)) {
             return false;
+        }
+
+        // Queries can contain "[" but not "^", so don't take half of something like a footnote reference
+        if (\substr($url, -1) === '[' && ($line[$position + \strlen($url)] ?? '') === '^') {
+            $url = \substr($url, 0, -1);
         }
 
         $url = self::trimTrailingDelimiters($url);

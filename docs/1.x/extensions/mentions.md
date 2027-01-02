@@ -151,9 +151,9 @@ $environment->mergeConfig([
 
 // Instantiate the converter engine and start converting some Markdown!
 $converter = new MarkdownConverter($environment);
-echo $converter->convertToHtml('Follow me on Twitter: @colinodell');
+echo $converter->convertToHtml('Follow me on GitHub: @colinodell');
 // Output:
-// <p>Follow me on Twitter: <a href="https://www.github.com/colinodell">@colinodell</a></p>
+// <p>Follow me on GitHub: <a href="https://www.github.com/colinodell">@colinodell</a></p>
 ```
 
 When implementing `MentionGeneratorInterface` or a simple callable, you'll receive a single `Mention` parameter and must either:

@@ -40,6 +40,12 @@ final class DelimiterStack
      */
     private $missingIndexCache;
 
+    /**
+     * @deprecated This property will be removed in 3.0 once all delimiters MUST have an index/position
+     *
+     * @psalm-readonly-allow-private-mutation
+     */
+    private int $matchPosition = -1;
 
     private int $remainingDelimiters = 0;
 
@@ -68,6 +74,14 @@ final class DelimiterStack
 
         $this->remainingDelimiters -= $cost;
 
+        // Remove this in 3.0, when every delimiter must have an index and there's nothing left to work out
+        if ($newDelimiter->getIndex() === null) {
+            // Keep these in order, even if they come from the same match
+            $bracketPosition = $this->brackets === null ? -1 : $this->brackets->getPosition();
+
+            $this->missingIndexCache[$newDelimiter] = \max($this->getIndex($this->top), $bracketPosition, $this->matchPosition) + 1;
+        }
+
         $newDelimiter->setPrevious($this->top);
 
         if ($this->top !== null) {
@@ -75,6 +89,17 @@ final class DelimiterStack
         }
 
         $this->top = $newDelimiter;
+    }
+
+    /**
+     * Sets where the text being parsed starts, which is used for delimiters that are added without an index
+     *
+     * @internal
+     * @deprecated This method will be dropped in 3.0 once all delimiters MUST have an index/position
+     */
+    public function setMatchPosition(int $position): void
+    {
+        $this->matchPosition = $position;
     }
 
     /**
@@ -413,34 +438,7 @@ final class DelimiterStack
             return $this->missingIndexCache[$delimiter];
         }
 
-        $prev = $delimiter->getPrevious();
-        $next = $delimiter->getNext();
-
-        $i = 0;
-        do {
-            $i++;
-            if ($prev === null) {
-                break;
-            }
-
-            if ($prev->getIndex() !== null) {
-                return $this->missingIndexCache[$delimiter] = $prev->getIndex() + $i;
-            }
-        } while ($prev = $prev->getPrevious());
-
-        $j = 0;
-        do {
-            $j++;
-            if ($next === null) {
-                break;
-            }
-
-            if ($next->getIndex() !== null) {
-                return $this->missingIndexCache[$delimiter] = $next->getIndex() - $j;
-            }
-        } while ($next = $next->getNext());
-
-        // No index was defined on this delimiter, and none could be guesstimated based on the stack.
-        return $this->missingIndexCache[$delimiter] = $this->getIndex($delimiter->getPrevious()) + 1;
+        // This delimiter isn't on the stack, either because it was removed or because it was never pushed
+        return $this->getIndex($delimiter->getPrevious()) + 1;
     }
 }

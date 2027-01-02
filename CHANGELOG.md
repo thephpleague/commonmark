@@ -6,6 +6,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+## [2.13.3] - 2027-01-01
+
+### Changed
+- Footnote references directly after an exclamation mark, such as `Wow![^1]`, are now recognized, as on GitHub, instead of being left as text and dropping the note. Images are still images, including ones like `![^_^](/img.png)`. Without a matching footnote, `![^label]` is still text, but Markdown inside its label is no longer parsed (#1311)
+
+### Fixed
+- Fixed `HtmlDecorator` not passing the configuration or environment to the renderer it wraps, so that wrapping one which needs them, such as `LinkRenderer` or `ImageRenderer`, threw an `Error` when rendering. If you configure the wrapped renderer yourself or share it with another environment, `addRenderer()` now replaces its configuration, including `html_input` and `allow_unsafe_links`, as it does without the decorator; call `setConfiguration()` after `addRenderer()` to keep yours (#1327)
+- Fixed the Autolink extension not linking URLs with a scheme directly after a no-break space, Chinese or Japanese text, or any other non-ASCII character, such as `请看https://example.com`; now they're linked, as on GitHub. As with other autolinked URLs, text directly after one can become part of the link, including the closing `**` in `**官网：https://example.com/a**谢谢` (#1315)
+- Fixed task list items with a tab, vertical tab or form feed between the brackets, such as `- [→] todo` where `→` is a tab, being rendered as text instead of an unchecked checkbox (#1313)
+- Fixed event listeners being skipped when an earlier listener, such as one for `DocumentParsedEvent`, converts more Markdown with the same converter. This could remove the table of contents, heading permalinks or footnotes from the output (#1314)
+- Fixed the next renderer being skipped when a custom renderer returns `null` after rendering a node that contains another of the same type, such as a block quote in a block quote. This could throw `NoMatchingRendererException` or loop forever (#1314)
+- Fixed the Autolink extension taking the `[` of a footnote reference directly after a URL's query, as in `https://example.com/?id=1[^1]`, which broke the link and dropped the note. As with other URLs, the link now ends before the `[^` (#1318)
+- Fixed the Default Attributes extension ignoring the attributes configured for `TableOfContents` and `HeadingPermalink`; with `TableOfContents::class => ['id' => 'toc']`, for example, the table of contents now has `id="toc"`. Defaults for lists, list items and links still don't apply inside the table of contents. If you still use the configuration format from before 2.10, a value for these nodes that is also a PHP function name, such as `link`, was ignored and can now throw an exception, as it does for other nodes (#1316)
+- Fixed the Autolink extension including an HTML tag in the link when it directly follows the host and the text after it has a dot, as in `www.example.com<br>www.example.org`; now the link ends at the `<`, as on GitHub (#1319)
+- Fixed `HtmlDecorator` rendering an empty tag when the renderer it wraps returns `null`, which dropped the node's content; the next renderer is now used instead, as without the decorator. If there is no other renderer, `NoMatchingRendererException` is now thrown; return an empty string to keep the empty tag (#1321)
+- Fixed custom delimiters losing their text, or being left as plain text, inside links and images when the inline parser that adds them creates the `Delimiter` without an index; for a parser that handles `{{`, `[{{y}}](/u)` rendered a link without the `y`. This was broken since 2.6.0. Many such delimiters in one paragraph no longer take quadratic time either. The index will be required in 3.0, so parsers should still pass `$cursor->getPosition()`, after moving the cursor past the delimiter (#1333)
+- Fixed reference links and images being left as text when a `DocumentPreParsedEvent` listener replaces the Markdown with a longer document, such as one with other files included; a single embedded image of about 75 KB in a reference definition was enough. The limit on how much URL and title text references can add to the output (100,000 bytes, or the size of the document if that's larger) now takes the new document's size into account (#1331)
+- Fixed the Table of Contents extension leaving the placeholder in the output as text when `table_of_contents/placeholder` starts with a letter, like `TOC` or `Table of contents`; it's now replaced, as it was in 1.x and as `[TOC]` is. That includes a line inside a paragraph or directly above `---`, which used to be a heading (#1330)
+
 ## [2.13.2] - 2026-12-31
 
 ### Changed
@@ -1165,7 +1184,8 @@ No changes were introduced since the previous release.
     - Alternative 1: Use `CommonMarkConverter` or `GithubFlavoredMarkdownConverter` if you don't need to customize the environment
     - Alternative 2: Instantiate a new `Environment` and add the necessary extensions yourself
 
-[unreleased]: https://github.com/thephpleague/commonmark/compare/2.13.2...HEAD
+[unreleased]: https://github.com/thephpleague/commonmark/compare/2.13.3...HEAD
+[2.13.3]: https://github.com/thephpleague/commonmark/compare/2.13.2...2.13.3
 [2.13.2]: https://github.com/thephpleague/commonmark/compare/2.13.1...2.13.2
 [2.13.1]: https://github.com/thephpleague/commonmark/compare/2.13.0...2.13.1
 [2.13.0]: https://github.com/thephpleague/commonmark/compare/2.12.2...2.13.0

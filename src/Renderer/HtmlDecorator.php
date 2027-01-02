@@ -13,10 +13,14 @@ declare(strict_types=1);
 
 namespace League\CommonMark\Renderer;
 
+use League\CommonMark\Environment\EnvironmentAwareInterface;
+use League\CommonMark\Environment\EnvironmentInterface;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Util\HtmlElement;
+use League\Config\ConfigurationAwareInterface;
+use League\Config\ConfigurationInterface;
 
-final class HtmlDecorator implements NodeRendererInterface
+final class HtmlDecorator implements NodeRendererInterface, ConfigurationAwareInterface, EnvironmentAwareInterface
 {
     private NodeRendererInterface $inner;
     private string $tag;
@@ -40,6 +44,25 @@ final class HtmlDecorator implements NodeRendererInterface
      */
     public function render(Node $node, ChildNodeRendererInterface $childRenderer)
     {
-        return new HtmlElement($this->tag, $this->attributes, $this->inner->render($node, $childRenderer), $this->selfClosing);
+        $result = $this->inner->render($node, $childRenderer);
+        if ($result === null) {
+            return null;
+        }
+
+        return new HtmlElement($this->tag, $this->attributes, $result, $this->selfClosing);
+    }
+
+    public function setConfiguration(ConfigurationInterface $configuration): void
+    {
+        if ($this->inner instanceof ConfigurationAwareInterface) {
+            $this->inner->setConfiguration($configuration);
+        }
+    }
+
+    public function setEnvironment(EnvironmentInterface $environment): void
+    {
+        if ($this->inner instanceof EnvironmentAwareInterface) {
+            $this->inner->setEnvironment($environment);
+        }
     }
 }

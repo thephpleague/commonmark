@@ -47,4 +47,20 @@ final class PrioritizedListTest extends TestCase
         $this->assertEquals('foo', $items[1]);
         $this->assertEquals('baz', $items[2]);
     }
+
+    public function testNestedIteration(): void
+    {
+        $list = new PrioritizedList();
+        $list->add('foo', 10);
+        $list->add('bar', 0);
+
+        $pairs = [];
+        foreach ($list as $outer) {
+            foreach ($list as $inner) {
+                $pairs[] = $outer . '/' . $inner;
+            }
+        }
+
+        $this->assertSame(['foo/foo', 'foo/bar', 'bar/foo', 'bar/bar'], $pairs);
+    }
 }

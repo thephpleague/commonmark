@@ -36,7 +36,7 @@ $environment->addDelimiterProcessor(new MyCustomDelimiterProcessor());
 
 These two methods tell the engine which characters are used to delineate your custom syntax.  Generally these will be the same, such as when using `*emphasis*`, but they can be different; for example, maybe you want to use `{this syntax}`.  Simply tell the engine which characters you'd like to use.
 
-### `getMinimumLength()`
+### `getMinLength()`
 
 This method tells the engine the minimum number of characters needed to match or "activate" your processor. For example, if you want to match {% raw %}`{{example}}`{% endraw %} and not `{example}`, set this to `2`.
 
@@ -80,7 +80,7 @@ Basic delimiter processors, as covered above, do not require any custom inline p
 
 ### Inline Parsers and the Delimiter Stack
 
-As your identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
+As your parser identifies potential delimiter-based inlines, it should create a new `AbstractStringContainer` node (either `Text` or something custom) with the inner contents and also push a new `DelimiterInterface` onto the `DelimiterStack`:
 
 ```php
 $node = new Text($cursor->getPreviousText(), [

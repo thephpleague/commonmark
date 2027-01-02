@@ -23,7 +23,8 @@ The CommonMark parser is designed to be highly configurable.  You can disable ce
 You cannot disable an already-registered parser, but you can prevent it from being registered with
 the [`Environment`](/2.x/customization/environment/) in the first place.  This is exactly how the
 [`InlinesOnlyExtension`](/2.x/extensions/inlines-only/) works - it's a copy of the `CommonMarkCoreExtension` class but
-with the parsers we don't want removed.
+with the parsers we don't want removed.  (It also replaces the `Document` and `Paragraph` renderers, so that no `<p>`
+tags are output.)
 
 You can mirror this approach by defining your own [custom extension class](/2.x/customization/extensions/) that registers
 only the specific parsers, renderers, etc. that you want.

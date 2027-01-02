@@ -345,10 +345,70 @@ final class DelimiterStackTest extends TestCase
         $method     = $reflection->getMethod('getIndex');
         $method->setAccessible(true);
 
-        $this->assertSame(9, $method->invoke($stack, $delim1));
+        $this->assertSame(0, $method->invoke($stack, $delim1));
         $this->assertSame(10, $method->invoke($stack, $delim2));
         $this->assertSame(20, $method->invoke($stack, $delim3));
         $this->assertSame(21, $method->invoke($stack, $delim4));
         $this->assertSame(22, $method->invoke($stack, $delim5));
+    }
+
+    public function testGetIndexWithBrackets(): void
+    {
+        $stack = new DelimiterStack();
+
+        $stack->addBracket(new Text('['), 5, false);
+        $stack->push($delim1 = new Delimiter('*', 1, new Text('*'), true, false));
+        $stack->push($delim2 = new Delimiter('*', 1, new Text('*'), false, true));
+        $stack->addBracket(new Text('['), 20, false);
+        $stack->push($delim3 = new Delimiter('*', 1, new Text('*'), true, false));
+        $stack->removeBracket();
+        $stack->push($delim4 = new Delimiter('*', 1, new Text('*'), false, true));
+
+        $reflection = new \ReflectionClass($stack);
+        $method     = $reflection->getMethod('getIndex');
+        $method->setAccessible(true);
+
+        $this->assertSame(6, $method->invoke($stack, $delim1));
+        $this->assertSame(7, $method->invoke($stack, $delim2));
+        $this->assertSame(21, $method->invoke($stack, $delim3));
+        $this->assertSame(22, $method->invoke($stack, $delim4));
+    }
+
+    public function testGetIndexWhenNotOnTheStack(): void
+    {
+        $delim = new Delimiter('*', 1, new Text('*'), true, false);
+        $stack = new DelimiterStack();
+        $stack->addBracket(new Text('['), 5, false);
+
+        $reflection = new \ReflectionClass($stack);
+        $method     = $reflection->getMethod('getIndex');
+        $method->setAccessible(true);
+
+        $this->assertSame(0, $method->invoke($stack, $delim));
+
+        $stack->push($delim);
+        $this->assertSame(6, $method->invoke($stack, $delim));
+
+        $stack->removeDelimiter($delim);
+        $this->assertSame(0, $method->invoke($stack, $delim));
+    }
+
+    public function testGetIndexWithMatchPosition(): void
+    {
+        $stack = new DelimiterStack();
+
+        $stack->setMatchPosition(5);
+        $stack->push($delim1 = new Delimiter('*', 1, new Text('*'), true, false));
+        $stack->push($delim2 = new Delimiter('*', 1, new Text('*'), true, false));
+        $stack->setMatchPosition(9);
+        $stack->push($delim3 = new Delimiter('*', 1, new Text('*'), false, true));
+
+        $reflection = new \ReflectionClass($stack);
+        $method     = $reflection->getMethod('getIndex');
+        $method->setAccessible(true);
+
+        $this->assertSame(6, $method->invoke($stack, $delim1));
+        $this->assertSame(7, $method->invoke($stack, $delim2));
+        $this->assertSame(10, $method->invoke($stack, $delim3));
     }
 }
