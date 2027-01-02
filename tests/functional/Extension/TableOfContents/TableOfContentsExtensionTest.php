@@ -232,8 +232,6 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
 
         $html = $converter->convert("## Alpha\n\n#### Bravo\n\n### Charlie\n")->getContent();
 
-        // Bravo and Charlie are both children of Alpha, so they must share a
-        // single list - splitting them would restart the numbering at 1
         $this->assertStringContainsString(
             "<ol>\n<li><a href=\"#content-bravo\">Bravo</a></li>\n<li><a href=\"#content-charlie\">Charlie</a></li>\n</ol>",
             $html

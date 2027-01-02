@@ -36,41 +36,24 @@ final class RelativeNormalizerStrategy implements NormalizerStrategyInterface
 
     public function addItem(int $level, ListItem $listItemToAdd): void
     {
-        $previousLevel = \array_key_last($this->listItemStack);
+        $sibling = null;
 
-        // Pop the stack if we're too deep
-        while ($previousLevel !== null && $level < $previousLevel) {
-            \array_pop($this->listItemStack);
-            $previousLevel = \array_key_last($this->listItemStack);
+        // Leave any items which can't contain this one; the last of them is its sibling
+        while ($this->listItemStack !== [] && \array_key_last($this->listItemStack) >= $level) {
+            $sibling = \array_pop($this->listItemStack);
         }
 
-        $lastListItem = \end($this->listItemStack);
+        $parentListItem = \end($this->listItemStack);
 
-        // Need to go one level deeper? Add that level, unless a previous
-        // deeper heading already created a list to hold this item - reusing
-        // it keeps siblings in a single list instead of splitting them
-        // across several (which would restart ordered list numbering)
-        if ($lastListItem !== false && $level > $previousLevel) {
-            $targetListBlock = null;
-            foreach ($lastListItem->children() as $child) {
-                if ($child instanceof ListBlock) {
-                    $targetListBlock = $child;
-                }
-            }
-
-            if ($targetListBlock === null) {
-                $targetListBlock = new ListBlock($lastListItem->getListData());
-                $targetListBlock->setStartLine($listItemToAdd->getStartLine());
-                $targetListBlock->setEndLine($listItemToAdd->getEndLine());
-                $lastListItem->appendChild($targetListBlock);
-            }
-        // Otherwise we're at the right level
-        // If there's no stack we're adding this item directly to the TOC element
-        } elseif ($lastListItem === false) {
+        if ($sibling !== null) {
+            $targetListBlock = $sibling->parent();
+        } elseif ($parentListItem === false) {
             $targetListBlock = $this->toc;
-        // Otherwise add it to the last list item
         } else {
-            $targetListBlock = $lastListItem->parent();
+            $targetListBlock = new ListBlock($parentListItem->getListData());
+            $targetListBlock->setStartLine($listItemToAdd->getStartLine());
+            $targetListBlock->setEndLine($listItemToAdd->getEndLine());
+            $parentListItem->appendChild($targetListBlock);
         }
 
         $targetListBlock->appendChild($listItemToAdd);
