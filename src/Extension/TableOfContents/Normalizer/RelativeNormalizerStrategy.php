@@ -36,29 +36,24 @@ final class RelativeNormalizerStrategy implements NormalizerStrategyInterface
 
     public function addItem(int $level, ListItem $listItemToAdd): void
     {
-        $previousLevel = \array_key_last($this->listItemStack);
+        $sibling = null;
 
-        // Pop the stack if we're too deep
-        while ($previousLevel !== null && $level < $previousLevel) {
-            \array_pop($this->listItemStack);
-            $previousLevel = \array_key_last($this->listItemStack);
+        // Leave any items which can't contain this one; the last of them is its sibling
+        while ($this->listItemStack !== [] && \array_key_last($this->listItemStack) >= $level) {
+            $sibling = \array_pop($this->listItemStack);
         }
 
-        $lastListItem = \end($this->listItemStack);
+        $parentListItem = \end($this->listItemStack);
 
-        // Need to go one level deeper? Add that level
-        if ($lastListItem !== false && $level > $previousLevel) {
-            $targetListBlock = new ListBlock($lastListItem->getListData());
+        if ($sibling !== null) {
+            $targetListBlock = $sibling->parent();
+        } elseif ($parentListItem === false) {
+            $targetListBlock = $this->toc;
+        } else {
+            $targetListBlock = new ListBlock($parentListItem->getListData());
             $targetListBlock->setStartLine($listItemToAdd->getStartLine());
             $targetListBlock->setEndLine($listItemToAdd->getEndLine());
-            $lastListItem->appendChild($targetListBlock);
-        // Otherwise we're at the right level
-        // If there's no stack we're adding this item directly to the TOC element
-        } elseif ($lastListItem === false) {
-            $targetListBlock = $this->toc;
-        // Otherwise add it to the last list item
-        } else {
-            $targetListBlock = $lastListItem->parent();
+            $parentListItem->appendChild($targetListBlock);
         }
 
         $targetListBlock->appendChild($listItemToAdd);

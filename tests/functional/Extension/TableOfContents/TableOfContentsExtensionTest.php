@@ -224,6 +224,20 @@ final class TableOfContentsExtensionTest extends AbstractLocalDataTestCase
         yield 'placeholder' => ['placeholder', "Intro.\n\n[TOC]\n\n# Alpha\n\n## Bravo\n", $intro . $toc . $headings];
     }
 
+    public function testRelativeNormalizationKeepsSiblingsInOneOrderedList(): void
+    {
+        $converter = $this->createConverter([
+            'table_of_contents' => ['position' => 'top', 'normalize' => 'relative', 'style' => 'ordered'],
+        ]);
+
+        $html = $converter->convert("## Alpha\n\n#### Bravo\n\n### Charlie\n")->getContent();
+
+        $this->assertStringContainsString(
+            "<ol>\n<li><a href=\"#content-bravo\">Bravo</a></li>\n<li><a href=\"#content-charlie\">Charlie</a></li>\n</ol>",
+            $html
+        );
+    }
+
     public function testHeadingsWithNothingToLinkToAreNotListed(): void
     {
         $converter = $this->createConverter(['heading_permalink' => ['insert' => 'none']]);

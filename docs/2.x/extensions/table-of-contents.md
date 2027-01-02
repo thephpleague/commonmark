@@ -207,8 +207,6 @@ Applies nesting, but handles edge cases (like incorrect nesting levels) as you'd
             <li>
                 <a href="#content-level-4-heading">Level 4 Heading</a>
             </li>
-        </ul>
-        <ul>
             <li>
                 <a href="#content-level-3-heading">Level 3 Heading</a>
             </li>

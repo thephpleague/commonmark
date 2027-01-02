@@ -47,8 +47,6 @@
                                 </item>
                             </list>
                         </item>
-                    </list>
-                    <list type="bullet" tight="false">
                         <item>
                             <link destination="#content-and-then-a-level-3" title="">
                                 <text>And then a level 3</text>
@@ -73,8 +71,6 @@
                                 <text>Followed by a level 6</text>
                             </link>
                         </item>
-                    </list>
-                    <list type="bullet" tight="false">
                         <item>
                             <link destination="#content-then-another-level-3" title="">
                                 <text>Then another level 3</text>
@@ -85,8 +81,6 @@
                                         <text>Then level 5</text>
                                     </link>
                                 </item>
-                            </list>
-                            <list type="bullet" tight="false">
                                 <item>
                                     <link destination="#content-level-4" title="">
                                         <text>Level 4</text>
