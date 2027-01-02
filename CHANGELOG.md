@@ -7,6 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
+- Fixed the Attributes extension dropping a list written right after another one at the end of a block, as in `Text {#intro}{.lead}` (#1339)
 - Fixed the Table of Contents extension splitting a nested list in two when a heading follows a deeper one that skipped a level, as in `## A`, `#### B`, `### C`. With the default `relative` normalization, `B` and `C` are now in one list under `A`, so with the `ordered` style they're numbered 1 and 2 instead of both being 1 (#1334)
 
 ## [2.13.3] - 2027-01-01
