@@ -214,6 +214,17 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
         $this->assertSame("<p>«It’s the first paragraph.</p>\n<p>«And ‹the› last.» <em>a</em>»</p>\n", $html);
     }
 
+    public function testApostropheInsideSingleQuotesWithCustomQuoteCharacters(): void
+    {
+        $environment = new Environment(['smartpunct' => ['single_quote_opener' => '‹', 'single_quote_closer' => '›']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert("'I can't believe it,' he said.")->getContent();
+
+        $this->assertSame("<p>‹I can’t believe it,› he said.</p>\n", $html);
+    }
+
     public function testStraightQuotesCanBeConfigured(): void
     {
         $environment = new Environment(['smartpunct' => ['double_quote_opener' => '„', 'double_quote_closer' => '"', 'single_quote_opener' => "'", 'single_quote_closer' => "'"]]);

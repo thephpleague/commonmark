@@ -65,6 +65,16 @@ final class QuoteParser implements InlineParserInterface
             $canOpen = false;
         }
 
+        // A single quote between letters or digits is an apostrophe, as in `can't`, so it must not
+        // close a quotation around it; otherwise the real closing quote is left unpaired
+        if (
+            $char === Quote::SINGLE_QUOTE
+            && \preg_match('/^[\p{L}\p{N}]$/u', $charBefore) === 1
+            && \preg_match('/^[\p{L}\p{N}]$/u', $charAfter) === 1
+        ) {
+            $canClose = false;
+        }
+
         // Kept so an unpaired double quote can still be turned into the right opening or closing quote
         $node = new Quote($char, ['delim' => true, 'can_close' => $canClose]);
         $inlineContext->getContainer()->appendChild($node);
