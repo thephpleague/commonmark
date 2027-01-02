@@ -61,7 +61,7 @@ final class QuoteProcessor implements NonWrappingDelimiterProcessorInterface
     public function process(AbstractStringContainer $opener, AbstractStringContainer $closer, int $delimiterUse): void
     {
         $opener->insertAfter(new Quote($this->openerCharacter, ['paired' => true]));
-        $closer->insertBefore(new Quote($this->closerCharacter, ['paired' => true]));
+        $closer->insertBefore(new Quote($this->closerCharacter, ['paired' => true, 'in_word' => $closer->data->get('in_word', false)]));
     }
 
     /**

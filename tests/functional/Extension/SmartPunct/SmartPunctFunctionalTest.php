@@ -22,6 +22,7 @@ use League\CommonMark\Extension\SmartPunct\SmartPunctExtension;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Tests\Functional\AbstractSpecTestCase;
 use League\CommonMark\Util\SpecReader;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests the parser against the CommonMark spec
@@ -212,6 +213,46 @@ final class SmartPunctFunctionalTest extends AbstractSpecTestCase
         $html = (new MarkdownConverter($environment))->convert("\"It's the first paragraph.\n\n\"And 'the' last.\" *a*\"")->getContent();
 
         $this->assertSame("<p>«It’s the first paragraph.</p>\n<p>«And ‹the› last.» <em>a</em>»</p>\n", $html);
+    }
+
+    /**
+     * @dataProvider provideSingleQuotesNextToLetters
+     */
+    #[DataProvider('provideSingleQuotesNextToLetters')]
+    public function testSingleQuotesNextToLettersWithCustomQuoteCharacters(string $markdown, string $expected): void
+    {
+        $environment = new Environment(['smartpunct' => ['single_quote_opener' => '‹', 'single_quote_closer' => '›']]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new SmartPunctExtension());
+
+        $html = (new MarkdownConverter($environment))->convert($markdown)->getContent();
+
+        $this->assertSame('<p>' . $expected . "</p>\n", $html);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideSingleQuotesNextToLetters(): iterable
+    {
+        yield 'apostrophe in a quotation' => ["'I can't believe it,' he said.", '‹I can’t believe it,› he said.'];
+        yield 'several apostrophes' => ["'We'll use Jane's boat,' Jenna said.", '‹We’ll use Jane’s boat,› Jenna said.'];
+        yield 'apostrophe in emphasis' => ["'I *can't* go,' he said.", '‹I <em>can’t</em> go,› he said.'];
+        yield 'apostrophe before a non-ASCII letter' => ["'L'été' est beau", '‹L’été› est beau'];
+        yield 'apostrophe after a digit' => ["the '60's' music", 'the ‹60’s› music'];
+        yield 'apostrophe after a combining mark' => ["'cafe\u{0301}'s taste'", "‹cafe\u{0301}’s taste›"];
+        yield 'apostrophes in nested quotations' => ["'I can't say 'it's' now'", '‹I can’t say ‹it’s› now›'];
+        yield 'quotation after the apostrophe' => ["'I can't say 'foo' now'", '‹I can’t say ‹foo› now›'];
+        yield 'apostrophe in each of two quotations' => ["'don't' 'won't'", '‹don’t› ‹won’t›'];
+        yield 'letter after the closing quote' => ["The 'A's and 'B's here", 'The ‹A›s and ‹B›s here'];
+
+        // Known limitation: nothing reliably tells the possessive apart from a closing quote
+        yield 'possessive after a quotation followed by a letter' => ["two 'A's in his parents' school", 'two ‹A’s in his parents› school'];
+
+        yield 'closing quote in another paragraph' => ["'I can't\n\nthe dogs' bone", '‹I can›t</p>' . "\n" . '<p>the dogs’ bone'];
+        yield 'closing quote before a Korean particle' => ["그는 '사과'를 먹었다.", '그는 ‹사과›를 먹었다.'];
+        yield 'closing quote between a Latin and a Korean letter' => ["'I can't'라고", '‹I can’t›라고'];
+        yield 'closing quote between Chinese characters' => ["他说，'你好'然后走了", '他说，‹你好›然后走了'];
     }
 
     public function testStraightQuotesCanBeConfigured(): void
