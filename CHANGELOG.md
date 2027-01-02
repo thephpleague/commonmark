@@ -7,7 +7,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 ## [Unreleased][unreleased]
 
 ### Fixed
-- Fixed SmartPunct letting the apostrophe in a word such as `can't` close a single-quoted passage, which showed when other quote characters are configured (#1337)
+- Fixed SmartPunct letting the apostrophe in a word such as `can't` close a single-quoted passage when a later quote can close it instead. With `‹` and `›` as the single quotes, `'I can't go,' he said` is now `‹I can’t go,› he said` instead of `‹I can›t go,’ he said`. The output with the default characters stays the same (#1337)
 - Fixed the Table of Contents extension splitting a nested list in two when a heading follows a deeper one that skipped a level, as in `## A`, `#### B`, `### C`. With the default `relative` normalization, `B` and `C` are now in one list under `A`, so with the `ordered` style they're numbered 1 and 2 instead of both being 1 (#1334)
 
 ## [2.13.3] - 2027-01-01

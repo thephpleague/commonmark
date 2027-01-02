@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace League\CommonMark\Extension\SmartPunct;
 
 use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Node\Block\AbstractBlock;
+use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Inline\AdjacentTextMerger;
 use League\CommonMark\Node\Inline\Text;
 use League\CommonMark\Node\Query;
@@ -37,6 +39,8 @@ final class ReplaceUnpairedQuotesListener
 
     public function __invoke(DocumentParsedEvent $event): void
     {
+        $this->moveClosersOffApostrophes($event->getDocument());
+
         $query = (new Query())->where(Query::type(Quote::class));
         foreach ($query->findAll($event->getDocument()) as $quote) {
             \assert($quote instanceof Quote);
@@ -53,6 +57,36 @@ final class ReplaceUnpairedQuotesListener
 
             $quote->replaceWith($new = new Text($literal));
             AdjacentTextMerger::mergeWithDirectlyAdjacentNodes($new);
+        }
+    }
+
+    /**
+     * Quotes are paired as in cmark, where the apostrophe in `'I can't go,' he said` closes the quotation.
+     * If a later quote that can close is left without a pair, it takes the place of the apostrophe. That's a guess:
+     * in `two 'A's in his parents' school`, the later quote is the apostrophe.
+     */
+    private function moveClosersOffApostrophes(Document $document): void
+    {
+        $apostrophes = [];
+        $query       = (new Query())->where(Query::type(Quote::class))->orWhere(Query::type(AbstractBlock::class));
+        foreach ($query->findAll($document) as $node) {
+            if (! $node instanceof Quote) {
+                // Quotes are never paired across blocks
+                $apostrophes = [];
+                continue;
+            }
+
+            $paired = $node->data->get('paired', false);
+            $inWord = $node->data->get('in_word', false);
+            if ($paired && $inWord) {
+                $apostrophes[] = $node;
+            } elseif (! $paired && ! $inWord && $node->getLiteral() === Quote::SINGLE_QUOTE && $node->data->get('can_close', false) && $apostrophes !== []) {
+                $apostrophe = \array_pop($apostrophes);
+                $node->setLiteral($apostrophe->getLiteral());
+                $node->data->set('paired', true);
+                $apostrophe->setLiteral(Quote::SINGLE_QUOTE);
+                $apostrophe->data->set('paired', false);
+            }
         }
     }
 }
