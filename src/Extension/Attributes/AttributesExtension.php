@@ -39,6 +39,7 @@ final class AttributesExtension implements ConfigurableExtensionInterface
 
         $environment->addBlockStartParser(new AttributesBlockStartParser());
         $environment->addInlineParser(new AttributesInlineParser());
-        $environment->addEventListener(DocumentParsedEvent::class, [new AttributesListener($allowList, $allowUnsafeLinks), 'processDocument']);
+        // Must run before the Footnote extension's listeners, which move footnotes away from the attributes next to them
+        $environment->addEventListener(DocumentParsedEvent::class, [new AttributesListener($allowList, $allowUnsafeLinks), 'processDocument'], 50);
     }
 }

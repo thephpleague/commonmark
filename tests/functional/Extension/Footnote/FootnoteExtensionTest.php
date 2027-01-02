@@ -438,4 +438,53 @@ final class FootnoteExtensionTest extends TestCase
 
         $this->assertSame('<p><img src="/img.png" alt="^_^" /></p>', \trim((string) $converter->convert('![^_^](/img.png =10x20)')));
     }
+
+    /**
+     * @dataProvider provideAttributesNextToFootnoteDefinitions
+     */
+    #[DataProvider('provideAttributesNextToFootnoteDefinitions')]
+    public function testAttributesNextToFootnoteDefinitionsAreNotAppliedToOtherBlocks(string $markdown, string $expected): void
+    {
+        foreach ([[new AttributesExtension(), new FootnoteExtension()], [new FootnoteExtension(), new AttributesExtension()]] as $extensions) {
+            $environment = new Environment();
+            $environment->addExtension(new CommonMarkCoreExtension());
+            foreach ($extensions as $extension) {
+                $environment->addExtension($extension);
+            }
+
+            $this->assertSame($expected, (string) (new MarkdownConverter($environment))->convert($markdown));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function provideAttributesNextToFootnoteDefinitions(): iterable
+    {
+        $body = "<p>Text<sup id=\"fnref:1\"><a class=\"footnote-ref\" href=\"#fn:1\" role=\"doc-noteref\">1</a></sup></p>\n";
+        $note = '<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="%sfootnote" id="fn:1"><p%s>Note&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li></ol></div>' . "\n";
+
+        yield 'below the definition' => ["Text[^1]\n\n[^1]: Note\n{.x}\n", $body . \sprintf($note, 'x ', '')];
+        yield 'below the definition, at the start of the document' => ["[^1]: Note\n{.x}\n\nText[^1]\n", $body . \sprintf($note, 'x ', '')];
+        yield 'above the definition' => ["Text[^1]\n\n{.x}\n[^1]: Note\n", $body . \sprintf($note, 'x ', '')];
+        yield 'on the line of the definition' => ["Text[^1]\n\n[^1]: Note {.x}\n", $body . \sprintf($note, '', ' class="x"')];
+        yield 'inside the note' => ["Text[^1]\n\n[^1]: Note\n    {.x}\n", $body . \sprintf($note, '', ' class="x"')];
+        yield 'below an unused definition' => ["Text\n\n[^1]: Note\n{.x}\n", "<p>Text</p>\n"];
+        yield 'above an unused definition' => ["{.x}\n[^1]: Note\n\nText\n", "<p>Text</p>\n"];
+    }
+
+    public function testAttributesOfRepeatedReferencesAndInlineFootnotesAreKept(): void
+    {
+        $environment = new Environment();
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new AttributesExtension());
+        $environment->addExtension(new FootnoteExtension());
+
+        $converter = new MarkdownConverter($environment);
+        $html      = (string) $converter->convert("a[^1]{.x} b[^1]{.y} c^[inline]{.z}\n\n[^1]: Note");
+
+        $this->assertStringContainsString('<sup id="fnref:1"><a class="x footnote-ref"', $html);
+        $this->assertStringContainsString('<sup id="fnref:1__2"><a class="y footnote-ref"', $html);
+        $this->assertStringContainsString('<sup id="fnref:inline"><a class="z footnote-ref"', $html);
+    }
 }
