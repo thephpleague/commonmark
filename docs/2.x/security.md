@@ -23,6 +23,7 @@ In order to be fully compliant with the CommonMark spec, certain security settin
 - `max_nesting_level`: Protect against long render times or segfaults
 - `max_delimiters_per_line`: Protect against long parse times or rendering segfaults
 - `xml/max_indentation_level`: Protect against oversized XML output (only relevant if you render XML)
+- `attributes/allow`: Which HTML attributes users can add (only relevant if you use the [Attributes extension](/2.x/extensions/attributes/))
 
 Further information about each option can be found below.  Your PHP environment and the size of the input also matter; see [PCRE JIT and Input Size](#pcre-jit-and-input-size).
 
@@ -129,6 +130,40 @@ Pretty-printed XML indents each element by one level per step of nesting depth, 
 The `xml/max_indentation_level` option (default: `16`) caps how far elements are indented, which keeps the output size proportional to the size of the document.  Elements nested beyond that limit are still rendered in full - indentation is cosmetic, so the resulting XML remains well-formed and semantically identical.  Set the option to `0` for compact, unindented output.
 
 Note that `max_nesting_level` is *not* sufficient on its own here, as it only constrains how deeply **blocks** may nest - deeply-nested inlines (like `_______...`) can still produce a deep tree unless `max_delimiters_per_line` is also set.
+
+## Attributes
+
+This only applies if you're using the [Attributes extension](/2.x/extensions/attributes/).
+
+This extension lets users add HTML attributes to most elements.  By default, it allows all of them except those starting with `on`, such as `onclick`.  The other settings on this page don't limit this much: `html_input` doesn't apply to these attributes, and `allow_unsafe_links` only checks the ones named `href` and `src`.
+
+When rendering untrusted input, set `attributes/allow` to a short list of the attributes your users need.  An empty list (the default) doesn't limit anything further; if your users don't need attributes, don't add this extension.
+
+```php
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\Attributes\AttributesExtension;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\MarkdownConverter;
+
+$environment = new Environment([
+    'html_input' => 'strip',
+    'allow_unsafe_links' => false,
+    'attributes' => [
+        'allow' => ['class', 'id'],
+    ],
+]);
+$environment->addExtension(new CommonMarkCoreExtension());
+$environment->addExtension(new AttributesExtension());
+
+$converter = new MarkdownConverter($environment);
+echo $converter->convert('# Hello {.intro style="color: red"}');
+
+// <h1 class="intro">Hello</h1>
+```
+
+Only list attributes that are safe for anyone to set on your site.  Even `class` and `id` can matter: users can apply any class in your stylesheet, or reuse an `id` that your JavaScript looks for.
+
+Take extra care with [custom renderers](/2.x/customization/rendering/) that copy a node's attributes onto a different element, such as one that shows images as an `<iframe>`.  Any attribute the user was allowed to add is copied too, and some that do nothing on an image can run scripts on other elements.  Copy only the attributes you need.
 
 ## Table of Contents Placeholders
 
