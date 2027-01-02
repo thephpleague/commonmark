@@ -65,6 +65,8 @@ A definition starts with the label in brackets, followed by a colon and the text
 
 A reference can directly follow an exclamation mark, as in `Wow![^1]`, unless that makes it an image: `![^1](/img.png)` is still an image whose alt text is `^1`.
 
+Links take precedence over references too, as on GitHub: `[^1](/page)` is a link whose text is `^1`, even if there is a footnote with that label.
+
 Labels are matched regardless of letter case, so `[^Note]` refers to `[^note]:`. If a label is defined more than once, only the first definition is used.
 
 A note can have several paragraphs, or contain other blocks such as lists. Put a blank line before each one and indent it by four spaces more than the definition:

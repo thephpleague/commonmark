@@ -6,9 +6,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## [Unreleased][unreleased]
 
+### Changed
+- A footnote reference directly followed by a link target is now a link, as on GitHub, even if there's a footnote with that label: `[^1](/url)`, `[^1](word)` and `[^1][ref]`, where `[ref]` is defined, used to be a footnote followed by text or another link. If nothing else references the footnote, it's left out of the output. To keep the footnote, add a space after it or escape the next character, as in `[^1]\(word)`. See the [upgrading guide](https://commonmark.thephpleague.com/2.x/upgrading/) (#1335)
+
 ### Fixed
 - Fixed SmartPunct letting the apostrophe in a word such as `can't` close a single-quoted passage when a later quote can close it instead. With `‹` and `›` as the single quotes, `'I can't go,' he said` is now `‹I can’t go,› he said` instead of `‹I can›t go,’ he said`. The output with the default characters stays the same (#1337)
 - Fixed the Table of Contents extension splitting a nested list in two when a heading follows a deeper one that skipped a level, as in `## A`, `#### B`, `### C`. With the default `relative` normalization, `B` and `C` are now in one list under `A`, so with the `ordered` style they're numbered 1 and 2 instead of both being 1 (#1334)
+- Fixed links whose text starts with `^` and has no spaces or brackets, such as `[^_^](/url)` or `[^top](#top)`, being left as text when the Footnote extension is used; now they're links, as on GitHub (#1335)
 
 ## [2.13.3] - 2027-01-01
 

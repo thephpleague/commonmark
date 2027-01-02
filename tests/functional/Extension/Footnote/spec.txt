@@ -213,6 +213,35 @@ If a second label follows, it's the one that has to be defined for an image:
 <div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>Used&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a></p></li></ol></div>
 ````````````````````````````````
 
+Links take precedence in the same way:
+
+```````````````````````````````` example
+[^1](/url) [^1](/url "title") [^1](<>) [^1][link] [^_^](/url) [^*top*](#top) [^link]
+[^`]`](/url) [^a[b](/url)](/url2)
+
+[link]: /url
+[ ^link]: /url2
+
+[^1]: Not used
+[^link]: Not used
+.
+<p><a href="/url">^1</a> <a href="/url" title="title">^1</a> <a href="">^1</a> <a href="/url">^1</a> <a href="/url">^_^</a> <a href="#top">^<em>top</em></a> <a href="/url2">^link</a>
+<a href="/url">^<code>]</code></a> [^a<a href="/url">b</a>](/url2)</p>
+````````````````````````````````
+
+Parentheses or brackets that don't make it a link are left as they are:
+
+```````````````````````````````` example
+One[^1](not a link), two[^1][undefined], three[^1] (/url), four[^1][^2]
+
+[^1]: One
+[^2]: Two
+.
+<p>One<sup id="fnref:1"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup>(not a link), two<sup id="fnref:1__2"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup>[undefined], three<sup id="fnref:1__3"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup> (/url), four<sup id="fnref:1__4"><a class="footnote-ref" href="#fn:1" role="doc-noteref">1</a></sup><sup id="fnref:2"><a class="footnote-ref" href="#fn:2" role="doc-noteref">2</a></sup></p>
+<div class="footnotes" role="doc-endnotes"><hr /><ol><li class="footnote" id="fn:1"><p>One&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1" role="doc-backlink">↩</a>&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1__2" role="doc-backlink">↩</a>&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1__3" role="doc-backlink">↩</a>&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:1__4" role="doc-backlink">↩</a></p></li>
+<li class="footnote" id="fn:2"><p>Two&nbsp;<a class="footnote-backref" rev="footnote" href="#fnref:2" role="doc-backlink">↩</a></p></li></ol></div>
+````````````````````````````````
+
 Without a matching footnote, the text is left as is:
 
 ```````````````````````````````` example
