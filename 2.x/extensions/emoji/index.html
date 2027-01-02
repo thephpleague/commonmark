@@ -1,0 +1,557 @@
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+        <meta name="description" content="The EmojiExtension converts shortcodes like :heart: to emoji">
+    
+    <meta name="docsearch:version" content="2.x">
+    
+        <title>Emoji Extension - CommonMark for PHP</title>
+    
+    <link rel="icon" type="image/x-icon" href="//theme.thephpleague.com/img/favicon.ico" />
+    <link rel="apple-touch-icon-precomposed" href="//theme.thephpleague.com/img/apple-touch-icon-precomposed.png">
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@thephpleague" />
+    <meta name="twitter:creator" content="@colinodell" />
+    <meta property="og:url" content="https://commonmark.thephpleague.com/2.x/extensions/emoji/" />
+    
+        <meta property="og:title" content="Emoji Extension - CommonMark for PHP" />
+    
+    
+        <meta property="og:description" content="The EmojiExtension converts shortcodes like :heart: to emoji" />
+    
+    <meta property="og:image" content="https://commonmark.thephpleague.com/images/commonmark-social.png" />
+    <link rel="stylesheet" href="//theme.thephpleague.com/css/all.css?">
+    <link rel="stylesheet" href="/custom.css?">
+    <link rel="stylesheet" href="/global.css?">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsearch.js@2/dist/cdn/docsearch.min.css">
+    <link rel="stylesheet" href="/support.css?">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css" integrity="sha256-h20CPZ0QyXlBuAw7A+KluUYx/3pK+c7lYEpqLTlxjYQ=" crossorigin="anonymous" />
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-137970568-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'UA-137970568-1');
+    </script>
+</head>
+<body>
+<header>
+    <div class="header-content">
+        <h1 class="title">
+            <a class="logo" href="/">
+            <span class="name">
+                <em>League\</em>CommonMark
+            </span>
+            </a>
+        </h1>
+        <div class="search"><input type="search" id="doc-search" placeholder="search the docs..."></div>
+        <nav class="versions">
+            <h2>v2.x &#9662;</h2>
+            <ul>
+            
+                <li class="selected"><a href="/2.x/extensions/emoji/">v2.x</a></li>
+            
+                <li ><a href="/1.x/">v1.x</a></li>
+            
+                <li ><a href="/releases/">Notes</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<input type="checkbox" id="menu">
+<label for="menu" onclick>
+    <div class="closed">&#9776;</div>
+    <div class="open">&#10799;</div>
+</label>
+
+<main>
+    <menu>
+        <div class="versions-small">
+        <h2>Versions</h2>
+            <ul>
+        
+                <li class="selected">
+                    <a href="/2.x/">2.x</a>
+                </li>
+        
+                <li >
+                    <a href="/1.x/">1.x</a>
+                </li>
+        
+                <li ><a href="/releases/">Releases Notes</a></li>
+            </ul>
+        </div>
+
+        
+            
+            <div class="menu-section">
+                <h2>Getting Started</h2>
+                <ul>
+                    
+                        <li >
+                            <a href="/2.x/">Overview</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/installation/">Installation</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/upgrading/">Upgrading</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/changelog/">Changelog</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/support/">Support</a>
+                        </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="menu-section">
+                <h2>Usage</h2>
+                <ul>
+                    
+                        <li >
+                            <a href="/2.x/basic-usage/">Basic Usage</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/configuration/">Configuration</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/security/">Security</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/xml/">XML</a>
+                        </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="menu-section">
+                <h2>Extensions</h2>
+                <ul>
+                    
+                        <li >
+                            <a href="/2.x/extensions/overview/">Overview</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/commonmark/">CommonMark</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/github-flavored-markdown/">GitHub-Flavored Markdown</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/attributes/">Attributes</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/autolinks/">Autolinks</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/default-attributes/">Default Attributes</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/description-lists/">Description Lists</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/disallowed-raw-html/">Disallowed Raw HTML</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/embed/">Embed</a>
+                        </li>
+                    
+                        <li class="selected">
+                            <a href="/2.x/extensions/emoji/">Emoji</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/external-links/">External Links</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/footnotes/">Footnotes</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/front-matter/">Front Matter</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/heading-permalinks/">Heading Permalinks</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/highlight/">Highlight</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/inlines-only/">Inlines Only</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/mentions/">Mentions</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/normalize-headings/">Normalize Headings</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/smart-punctuation/">Smart Punctuation</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/strikethrough/">Strikethrough</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/table-of-contents/">Table of Contents</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/tables/">Tables</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/extensions/task-lists/">Task Lists</a>
+                        </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="menu-section">
+                <h2>Customization</h2>
+                <ul>
+                    
+                        <li >
+                            <a href="/2.x/customization/overview/">Overview</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/environment/">Environment</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/extensions/">Extensions</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/configuration/">Configuration</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/event-dispatcher/">Event Dispatcher</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/cursor/">Cursor</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/block-parsing/">Block Parsing</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/inline-parsing/">Inline Parsing</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/delimiter-processing/">Delimiter Processing</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/abstract-syntax-tree/">Abstract Syntax Tree</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/rendering/">Rendering</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/slug-normalizer/">Slug Normalizer</a>
+                        </li>
+                    
+                        <li >
+                            <a href="/2.x/customization/disabling-features/">Disabling Features</a>
+                        </li>
+                    
+                </ul>
+            </div>
+            
+        
+    </menu>
+    <article>
+    
+
+    
+
+    
+
+        <h1 id="emoji-extension">Emoji Extension</h1>
+
+<p>This extension adds support for emoji shortcodes, like the ones used by GitHub. For example, the Markdown:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code>I :heart: Markdown!
+</code></pre></div></div>
+
+<p>Would be rendered to HTML as:</p>
+
+<div class="language-html highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;p&gt;</span>I ❤️ Markdown!<span class="nt">&lt;/p&gt;</span>
+</code></pre></div></div>
+
+<h2 id="installation">Installation</h2>
+
+<p>This extension is bundled with <code class="language-plaintext highlighter-rouge">league/commonmark</code> starting in 2.13.0. Use Composer to install the library.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>composer require league/commonmark
+</code></pre></div></div>
+
+<p>See the <a href="/2.x/installation/">installation</a> section for more details.</p>
+
+<h2 id="usage">Usage</h2>
+
+<p>This extension can be added to any new <code class="language-plaintext highlighter-rouge">Environment</code>. Note that it is not part of the <a href="/2.x/extensions/github-flavored-markdown/">GitHub-Flavored Markdown extension</a>, as emoji are not included in that specification.</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">use</span> <span class="nc">League\CommonMark\Environment\Environment</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\EmojiExtension</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\MarkdownConverter</span><span class="p">;</span>
+
+<span class="c1">// Define your configuration, if needed</span>
+<span class="nv">$config</span> <span class="o">=</span> <span class="p">[];</span>
+
+<span class="c1">// Configure the Environment with all the CommonMark parsers/renderers</span>
+<span class="nv">$environment</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">Environment</span><span class="p">(</span><span class="nv">$config</span><span class="p">);</span>
+<span class="nv">$environment</span><span class="o">-&gt;</span><span class="nf">addExtension</span><span class="p">(</span><span class="k">new</span> <span class="nc">CommonMarkCoreExtension</span><span class="p">());</span>
+
+<span class="c1">// Add this extension</span>
+<span class="nv">$environment</span><span class="o">-&gt;</span><span class="nf">addExtension</span><span class="p">(</span><span class="k">new</span> <span class="nc">EmojiExtension</span><span class="p">());</span>
+
+<span class="c1">// Instantiate the converter engine and start converting some Markdown!</span>
+<span class="nv">$converter</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MarkdownConverter</span><span class="p">(</span><span class="nv">$environment</span><span class="p">);</span>
+<span class="k">echo</span> <span class="nv">$converter</span><span class="o">-&gt;</span><span class="nf">convert</span><span class="p">(</span><span class="s1">'I :heart: Markdown!'</span><span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="syntax">Syntax</h2>
+
+<p>By default, all of <a href="https://github.com/github/gemoji/blob/v4.1.0/db/emoji.json">GitHub’s shortcodes</a> for Unicode emoji are supported. Shortcodes are case-sensitive. Unknown ones are not converted, but any other Markdown in them still works as usual: <code class="language-plaintext highlighter-rouge">:_x_:</code> becomes <code class="language-plaintext highlighter-rouge">:&lt;em&gt;x&lt;/em&gt;:</code>.</p>
+
+<p>Shortcodes are not converted:</p>
+
+<ul>
+  <li>Within code, HTML blocks and tags, link destinations, and <a href="/2.x/extensions/autolinks/">autolinks</a>. Without the Autolink extension, bare URLs follow the ordinary shortcode rules</li>
+  <li>Within <a href="/2.x/extensions/footnotes/#inline-footnotes">inline footnotes</a>, whose text isn’t parsed</li>
+  <li>When escaped, like <code class="language-plaintext highlighter-rouge">\:heart:</code></li>
+  <li>Directly beside letters, digits, or combining marks that are part of a word. For example, <code class="language-plaintext highlighter-rouge">:heart:text</code> stays as text. Chinese and Japanese writing can touch a shortcode, as in <code class="language-plaintext highlighter-rouge">你好:heart:世界</code>. A shortcode can also follow an existing emoji, as in <code class="language-plaintext highlighter-rouge">❤️:heart:</code></li>
+  <li>Directly after <code class="language-plaintext highlighter-rouge">:</code>, <code class="language-plaintext highlighter-rouge">/</code>, <code class="language-plaintext highlighter-rouge">)</code>, <code class="language-plaintext highlighter-rouge">]</code>, or an escaped <code class="language-plaintext highlighter-rouge">\_</code> in plain text, which preserves file positions like <code class="language-plaintext highlighter-rouge">foo.php(12):100:5</code> and route patterns like <code class="language-plaintext highlighter-rouge">/users/:id:/posts</code></li>
+  <li>Directly after a <code class="language-plaintext highlighter-rouge">[</code> preceded by a cased letter, number, or underscore, as in <code class="language-plaintext highlighter-rouge">a[:-1:]</code> and <code class="language-plaintext highlighter-rouge">a[:100:, 0]</code>. This also applies to a link label in <code class="language-plaintext highlighter-rouge">See[:heart:](/docs)</code>. Add a space before the bracket to convert it, as in <code class="language-plaintext highlighter-rouge">See [:heart:](/docs)</code></li>
+</ul>
+
+<p>A preceding code span, link, or emphasis delimiter still lets an emoji start there, as in <code class="language-plaintext highlighter-rouge">**hello**:heart:</code>. An unescaped underscore is also allowed before a shortcode, as in <code class="language-plaintext highlighter-rouge">_:heart:_</code>, even if it doesn’t end up creating emphasis.</p>
+
+<h3 id="differences-from-github">Differences from GitHub</h3>
+
+<p>Some things work differently than they do on GitHub:</p>
+
+<ul>
+  <li>The extension converts <code class="language-plaintext highlighter-rouge">(:heart:)</code> to <code class="language-plaintext highlighter-rouge">(❤️)</code>. GitHub leaves <code class="language-plaintext highlighter-rouge">(:heart:)</code> literal</li>
+  <li>The extension leaves <code class="language-plaintext highlighter-rouge">:heart:text</code> literal. GitHub converts it, even though a word directly follows the shortcode</li>
+  <li>The extension leaves the attached shortcode literal in <code class="language-plaintext highlighter-rouge">:unknown:heart:</code> and <code class="language-plaintext highlighter-rouge">:heart: main.c:100:5</code>. GitHub converts it in both examples</li>
+  <li>Escaping the first colon prevents the conversion</li>
+  <li>Image descriptions, like <code class="language-plaintext highlighter-rouge">![:heart:](heart.png)</code>, are converted</li>
+  <li>GitHub’s own custom emoji, like <code class="language-plaintext highlighter-rouge">:octocat:</code>, are not included as those are images hosted by GitHub</li>
+</ul>
+
+<h2 id="configuration">Configuration</h2>
+
+<p>This extension can be configured by providing an <code class="language-plaintext highlighter-rouge">emoji</code> array with one option:</p>
+
+<h3 id="provider"><code class="language-plaintext highlighter-rouge">provider</code></h3>
+
+<p>An object implementing <code class="language-plaintext highlighter-rouge">EmojiProviderInterface</code> or a callable that receives a shortcode and returns an <code class="language-plaintext highlighter-rouge">Emoji</code> or <code class="language-plaintext highlighter-rouge">null</code>. The extension wraps callables in <code class="language-plaintext highlighter-rouge">CallbackEmojiProvider</code>. The default is <code class="language-plaintext highlighter-rouge">GitHubEmojiProvider</code>.</p>
+
+<h2 id="types-of-emoji">Types of Emoji</h2>
+
+<p>The <a href="/2.x/customization/abstract-syntax-tree/">AST</a> uses a single <code class="language-plaintext highlighter-rouge">Emoji</code> node for Unicode and custom emoji. Its literal is the Unicode text when available. For custom emoji, the literal is the provider’s shortcode wrapped in colons. <code class="language-plaintext highlighter-rouge">getUnicode()</code> returns <code class="language-plaintext highlighter-rouge">null</code> for custom emoji, and <code class="language-plaintext highlighter-rouge">getShortcode()</code> can return <code class="language-plaintext highlighter-rouge">null</code> for Unicode emoji without a known shortcode.</p>
+
+<p>The XML renderer uses <code class="language-plaintext highlighter-rouge">&lt;emoji&gt;</code> for both Unicode and custom emoji. It includes a <code class="language-plaintext highlighter-rouge">shortcode</code> attribute when one is known.</p>
+
+<p>The <a href="#provider">provider</a> decides which shortcodes create nodes. An unknown shortcode is parsed as ordinary Markdown.</p>
+
+<h2 id="custom-emoji">Custom Emoji</h2>
+
+<p>Shortcodes may contain ASCII letters, digits, <code class="language-plaintext highlighter-rouge">_</code>, <code class="language-plaintext highlighter-rouge">+</code> and <code class="language-plaintext highlighter-rouge">-</code>, and must be given without the surrounding colons.</p>
+
+<p>Use a callback to add shortcodes or override GitHub’s defaults. Return an <code class="language-plaintext highlighter-rouge">Emoji</code> with Unicode text for <code class="language-plaintext highlighter-rouge">love</code> and omit the Unicode text for a custom emoji such as <code class="language-plaintext highlighter-rouge">partyparrot</code>. Use the GitHub provider as a fallback:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\Node\Emoji</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\Provider\GitHubEmojiProvider</span><span class="p">;</span>
+
+<span class="nv">$github</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">GitHubEmojiProvider</span><span class="p">();</span>
+<span class="nv">$custom</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'love'</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="nc">Emoji</span><span class="p">(</span><span class="s1">'love'</span><span class="p">,</span> <span class="s1">'❤️'</span><span class="p">),</span>
+    <span class="s1">'partyparrot'</span> <span class="o">=&gt;</span> <span class="k">new</span> <span class="nc">Emoji</span><span class="p">(</span><span class="s1">'partyparrot'</span><span class="p">),</span>
+<span class="p">];</span>
+
+<span class="nv">$config</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'emoji'</span> <span class="o">=&gt;</span> <span class="p">[</span>
+        <span class="s1">'provider'</span> <span class="o">=&gt;</span> <span class="k">static</span> <span class="k">fn</span> <span class="p">(</span><span class="kt">string</span> <span class="nv">$shortcode</span><span class="p">):</span> <span class="kt">?Emoji</span> <span class="o">=&gt;</span> <span class="nv">$custom</span><span class="p">[</span><span class="nv">$shortcode</span><span class="p">]</span> <span class="o">??</span> <span class="nv">$github</span><span class="o">-&gt;</span><span class="nf">getEmoji</span><span class="p">(</span><span class="nv">$shortcode</span><span class="p">),</span>
+    <span class="p">],</span>
+<span class="p">];</span>
+</code></pre></div></div>
+
+<h3 id="creating-your-own-provider">Creating Your Own Provider</h3>
+
+<p>To use a provider object, implement <code class="language-plaintext highlighter-rouge">EmojiProviderInterface</code>. Its <code class="language-plaintext highlighter-rouge">getEmoji()</code> method receives the shortcode and returns an <code class="language-plaintext highlighter-rouge">Emoji</code> or <code class="language-plaintext highlighter-rouge">null</code> for an unknown shortcode.</p>
+
+<p>With PHP 8.2 or higher and <code class="language-plaintext highlighter-rouge">ext-intl</code>, you can use <a href="https://symfony.com/doc/current/emoji.html"><code class="language-plaintext highlighter-rouge">symfony/emoji</code></a> to support Slack’s or GitLab’s shortcodes:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\Node\Emoji</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\Provider\EmojiProviderInterface</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">Symfony\Component\Emoji\EmojiTransliterator</span><span class="p">;</span>
+
+<span class="k">final</span> <span class="kd">class</span> <span class="nc">SymfonyEmojiProvider</span> <span class="kd">implements</span> <span class="nc">EmojiProviderInterface</span>
+<span class="p">{</span>
+    <span class="k">private</span> <span class="kt">EmojiTransliterator</span> <span class="nv">$transliterator</span><span class="p">;</span>
+
+    <span class="cd">/**
+     * @param string $id Either "slack-emoji" or "gitlab-emoji"
+     */</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="n">__construct</span><span class="p">(</span><span class="kt">string</span> <span class="nv">$id</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="n">transliterator</span> <span class="o">=</span> <span class="nc">EmojiTransliterator</span><span class="o">::</span><span class="nf">create</span><span class="p">(</span><span class="nv">$id</span><span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">getEmoji</span><span class="p">(</span><span class="kt">string</span> <span class="nv">$shortcode</span><span class="p">):</span> <span class="kt">?Emoji</span>
+    <span class="p">{</span>
+        <span class="nv">$syntax</span> <span class="o">=</span> <span class="s1">':'</span> <span class="mf">.</span> <span class="nv">$shortcode</span> <span class="mf">.</span> <span class="s1">':'</span><span class="p">;</span>
+        <span class="nv">$emoji</span>  <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="n">transliterator</span><span class="o">-&gt;</span><span class="nf">transliterate</span><span class="p">(</span><span class="nv">$syntax</span><span class="p">);</span>
+
+        <span class="k">return</span> <span class="nv">$emoji</span> <span class="o">===</span> <span class="kc">false</span> <span class="o">||</span> <span class="nv">$emoji</span> <span class="o">===</span> <span class="nv">$syntax</span> <span class="o">?</span> <span class="kc">null</span> <span class="o">:</span> <span class="k">new</span> <span class="nc">Emoji</span><span class="p">(</span><span class="nv">$shortcode</span><span class="p">,</span> <span class="nv">$emoji</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<p>Note that this library only has one shortcode for each of GitLab’s emoji, so <code class="language-plaintext highlighter-rouge">:thumbsup:</code> would work but <code class="language-plaintext highlighter-rouge">:+1:</code> would not.</p>
+
+<h2 id="rendering-images">Rendering Images</h2>
+
+<p>Before the first conversion, register a <a href="/2.x/customization/rendering/">custom renderer</a> for <code class="language-plaintext highlighter-rouge">Emoji</code> to handle Unicode emoji, custom emoji, or both. This example renders custom emoji as images:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">use</span> <span class="nc">League\CommonMark\Extension\Emoji\Node\Emoji</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Node\Node</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Renderer\ChildNodeRendererInterface</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Renderer\NodeRendererInterface</span><span class="p">;</span>
+<span class="kn">use</span> <span class="nc">League\CommonMark\Util\HtmlElement</span><span class="p">;</span>
+
+<span class="k">final</span> <span class="kd">class</span> <span class="nc">CustomEmojiRenderer</span> <span class="kd">implements</span> <span class="nc">NodeRendererInterface</span>
+<span class="p">{</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="n">render</span><span class="p">(</span><span class="kt">Node</span> <span class="nv">$node</span><span class="p">,</span> <span class="kt">ChildNodeRendererInterface</span> <span class="nv">$childRenderer</span><span class="p">)</span>
+    <span class="p">{</span>
+        <span class="nc">Emoji</span><span class="o">::</span><span class="nf">assertInstanceOf</span><span class="p">(</span><span class="nv">$node</span><span class="p">);</span>
+
+        <span class="nv">$shortcode</span> <span class="o">=</span> <span class="nv">$node</span><span class="o">-&gt;</span><span class="nf">getShortcode</span><span class="p">();</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nv">$node</span><span class="o">-&gt;</span><span class="nf">getUnicode</span><span class="p">()</span> <span class="o">!==</span> <span class="kc">null</span> <span class="o">||</span> <span class="nv">$shortcode</span> <span class="o">===</span> <span class="kc">null</span><span class="p">)</span> <span class="p">{</span>
+            <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="k">new</span> <span class="nc">HtmlElement</span><span class="p">(</span><span class="s1">'img'</span><span class="p">,</span> <span class="p">[</span>
+            <span class="s1">'class'</span> <span class="o">=&gt;</span> <span class="s1">'emoji'</span><span class="p">,</span>
+            <span class="s1">'src'</span> <span class="o">=&gt;</span> <span class="s1">'/images/emoji/'</span> <span class="mf">.</span> <span class="nb">rawurlencode</span><span class="p">(</span><span class="nv">$shortcode</span><span class="p">)</span> <span class="mf">.</span> <span class="s1">'.png'</span><span class="p">,</span>
+            <span class="s1">'alt'</span> <span class="o">=&gt;</span> <span class="nv">$node</span><span class="o">-&gt;</span><span class="nf">getLiteral</span><span class="p">(),</span>
+        <span class="p">],</span> <span class="s1">''</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Use a priority higher than 0 so that this is used instead of the default renderer</span>
+<span class="nv">$environment</span><span class="o">-&gt;</span><span class="nf">addRenderer</span><span class="p">(</span><span class="nc">Emoji</span><span class="o">::</span><span class="n">class</span><span class="p">,</span> <span class="k">new</span> <span class="nc">CustomEmojiRenderer</span><span class="p">(),</span> <span class="mi">10</span><span class="p">);</span>
+</code></pre></div></div>
+
+<p>Your renderer can return <code class="language-plaintext highlighter-rouge">null</code> to have the default renderer handle that emoji instead.</p>
+
+<h2 id="heading-permalinks-and-table-of-contents">Heading Permalinks and Table of Contents</h2>
+
+<p>The <a href="/2.x/extensions/heading-permalinks/">Heading Permalink extension</a> uses the shortcode that was typed. Shortcodes that would otherwise be plain text keep the same slug, so <code class="language-plaintext highlighter-rouge"># Hello :tada:</code> has the slug <code class="language-plaintext highlighter-rouge">hello-tada</code> either way. A slug can still change if another extension would have handled or changed the shortcode, for example when using the <a href="/2.x/extensions/mentions/">Mention extension</a> with <code class="language-plaintext highlighter-rouge">:</code> as a prefix, or when a custom shortcode contains <code class="language-plaintext highlighter-rouge">--</code> and the <a href="/2.x/extensions/smart-punctuation/">Smart Punctuation extension</a> is used.</p>
+
+<p>The <a href="/2.x/extensions/table-of-contents/">Table of Contents extension</a> only shows the text of each heading, so custom renderers aren’t used there. Custom emoji will appear as <code class="language-plaintext highlighter-rouge">:shortcode:</code>.</p>
+
+
+        <hr>
+
+        <p>
+            <a class="btn btn-sm btn-black" href="https://github.com/thephpleague/commonmark/edit/2.x/docs/2.x/extensions/emoji.md" title="Edit this page on GitHub" target="_blank" rel="noopener"><i class="fas fa-edit"></i> Edit this page</a>
+        </p>
+    </article>
+
+    <aside class="support-banner-wrapper" x-data="{ show: false }" x-show.transition="show" x-init="h = localStorage.getItem('hideBanner'); (h === null || h < (new Date().getTime())) ? (setTimeout(() => show = true, 500)) : (show = false)">
+        <div class="support-banner">
+            <p class="support-banner-left">
+                <strong>Love PHP Commonmark?</strong>
+                <span class="hidden sm:inline-block lg:hidden">
+                    Show your support!
+                </span>
+
+                <span class="hidden lg:inline-block">
+                    Support development via monthly sponsorship or a one-time donation!
+                </span>
+            </p>
+
+            <div class="support-banner-right">
+                <a href="https://github.com/sponsors/colinodell" class="btn btn-pink btn-block">
+                    <i class="fas fa-heart fa-fw" aria-hidden="true"></i> Sponsor
+                </a>
+
+                <a href="https://www.paypal.me/colinpodell/10.00" class="btn btn-green btn-block">
+                    <i class="fas fa-donate fa-fw" aria-hidden="true"></i> Donate
+                </a>
+            </div>
+
+            <button x-on:click="localStorage.setItem('hideBanner', new Date().getTime() + (7*24*60*60*1000)); show = false" class="support-banner-close">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+    </aside>
+</main>
+
+<footer>
+    <span>&copy; Copyright <a href="https://www.colinodell.com">Colin O'Dell</a> &amp; <a href="//thephpleague.com">The League of Extraordinary Packages</a>.</span>
+    <span>Site design by <a href="//reinink.ca">Jonathan Reinink</a> and <a href="//nyamsprod.com">Ignace Nyamagana Butera</a>.</span>
+</footer>
+<script src="/custom.js?"></script>
+<script src="https://cdn.jsdelivr.net/npm/docsearch.js@2/dist/cdn/docsearch.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.x.x/dist/alpine.min.js" defer></script>
+<script> docsearch({
+    apiKey: 'f8a60b0120292f75f23d313f6cebba05',
+    appId: '5WPQI5503X',
+    indexName: 'commonmark-thephpleague',
+    inputSelector: '#doc-search',
+    algoliaOptions: { 'facetFilters': ["version:v2.x"] },
+    debug: false // Set debug to true if you want to inspect the dropdown
+});
+</script>
+</body>
+</html>
