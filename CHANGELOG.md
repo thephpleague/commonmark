@@ -11,7 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ### Fixed
 - Fixed the Table of Contents extension splitting a nested list in two when a heading follows a deeper one that skipped a level, as in `## A`, `#### B`, `### C`. With the default `relative` normalization, `B` and `C` are now in one list under `A`, so with the `ordered` style they're numbered 1 and 2 instead of both being 1 (#1334)
-- Fixed links whose text starts with `^` and has no spaces, such as `[^_^](/url)` or `[^top](#top)`, being left as text when the Footnote extension is used; now they're links, as on GitHub (#1335)
+- Fixed links whose text starts with `^` and has no spaces or brackets, such as `[^_^](/url)` or `[^top](#top)`, being left as text when the Footnote extension is used; now they're links, as on GitHub (#1335)
 
 ## [2.13.3] - 2027-01-01
 

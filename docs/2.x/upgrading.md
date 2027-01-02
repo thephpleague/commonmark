@@ -91,6 +91,7 @@ that label:
 - `[^1](/url)` is now a link; previously it was a footnote reference followed by `(/url)`.  The same goes for a single
   word, as in `[^1](word)`, but not for `[^1](several words)`.
 - `[^1][ref]` is now a link if `[ref]` is defined; previously it was a footnote reference followed by a link.
+- In `[see [^1](word) here](/url)`, only the inner brackets are a link now, because links can't contain other links.
 
 The footnote is left out of the output if nothing else references it.  To keep it, add a space after the reference, or
 escape the character that follows it: `[^1]\(word)`.
