@@ -82,6 +82,20 @@ This changes the output of some documents where such a line follows a link defin
 - Lines that follow the definition can now be part of the footnote.  In particular, a link reference definition directly
   below it no longer defines a link.  To avoid that, add a blank line between them.
 
+### Links That Look Like Footnote References
+
+Starting in 2.13.4, the [Footnote extension](/2.x/extensions/footnotes/) leaves links alone if their text looks like a
+footnote reference, like on GitHub.  That fixes links like `[^_^](/url)`, but it also applies if there is a footnote with
+that label:
+
+- `[^1](/url)` is now a link; previously it was a footnote reference followed by `(/url)`.  The same goes for a single
+  word, as in `[^1](word)`, but not for `[^1](several words)`.
+- `[^1][ref]` is now a link if `[ref]` is defined; previously it was a footnote reference followed by a link.
+- In `[see [^1](word) here](/url)`, only the inner brackets are a link now, because links can't contain other links.
+
+The footnote is left out of the output if nothing else references it.  To keep it, add a space after the reference, or
+escape the character that follows it: `[^1]\(word)`.
+
 ## Upgrading from 2.11 to 2.12
 
 There are no breaking API changes when upgrading from 2.11 to 2.12, but the Embed extension behaves differently and some

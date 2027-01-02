@@ -47,6 +47,10 @@ final class FootnoteRefParser implements InlineParserInterface, ConfigurationAwa
             return false;
         }
 
+        if (LinkTargetDetector::isLinkOrImage($inlineContext, '^' . $label)) {
+            return false;
+        }
+
         $cursor->advanceBy($inlineContext->getFullMatchLength());
         $inlineContext->getContainer()->appendChild(new FootnoteRef($this->createReference($label)));
 
