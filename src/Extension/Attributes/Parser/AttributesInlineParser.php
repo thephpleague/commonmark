@@ -38,7 +38,8 @@ final class AttributesInlineParser implements InlineParserInterface
             return false;
         }
 
-        if ($char === ' ' && ($prev = $inlineContext->getContainer()->lastChild()) instanceof StringContainerInterface) {
+        $prev = $inlineContext->getContainer()->lastChild();
+        if ($char === ' ' && $prev instanceof StringContainerInterface) {
             $prev->setLiteral(\rtrim($prev->getLiteral(), ' '));
         }
 
@@ -46,7 +47,9 @@ final class AttributesInlineParser implements InlineParserInterface
             $cursor->advanceToNextNonSpaceOrNewline();
         }
 
-        $node = new AttributesInline($attributes, $char === ' ' || $char === '');
+        // A list directly after a block-level list applies to the same block
+        $isBlock = $char === ' ' || $char === '' || ($prev instanceof AttributesInline && $prev->isBlock());
+        $node    = new AttributesInline($attributes, $isBlock);
         $inlineContext->getContainer()->appendChild($node);
 
         return true;
