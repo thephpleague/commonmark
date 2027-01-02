@@ -137,7 +137,7 @@ This only applies if you're using the [Attributes extension](/2.x/extensions/att
 
 This extension lets users add HTML attributes to most elements.  By default, it allows all of them except those starting with `on`, such as `onclick`.  The other settings on this page don't limit this much: `html_input` doesn't apply to these attributes, and `allow_unsafe_links` only checks the ones named `href` and `src`.
 
-When rendering untrusted input, set `attributes/allow` to a short list of the attributes your users need.  An empty list (the default) doesn't limit anything further; if your users don't need attributes, don't add this extension.
+If your users don't need attributes, don't add this extension.  Otherwise, when rendering untrusted input, set `attributes/allow` to a short list of the attributes they need.  An empty list (the default) doesn't limit anything further.
 
 ```php
 use League\CommonMark\Environment\Environment;
